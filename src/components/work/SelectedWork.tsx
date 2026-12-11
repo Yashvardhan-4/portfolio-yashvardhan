@@ -4,11 +4,9 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   carouselPlaceholderProjects,
-  archiveProjects,
   ProjectItem,
 } from "@/data/carouselProjects";
 import { ShivkushDiagram } from "./ProjectDiagrams";
-import { FeyArchiveCards } from "./FeyArchiveCards";
 import { SplitFlapBoard } from "@/components/ui/SplitFlapBoard";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { MagneticPill } from "@/components/ui/MagneticPill";
@@ -50,29 +48,24 @@ function OrigamiProjectCard({
   setSpreadRef,
 }: OrigamiProjectCardProps) {
   const isLast = index === total - 1;
-  const segStart = index / total + 0.03;
-  const segEnd = Math.min(1, (index + 1.05) / total);
-  const targetScale = 0.905 + index * 0.016;
+  const cardStart = Math.min(0.92, index / total + 0.04);
+  const targetScale = 1 - (total - 1 - index) * 0.032; // 0.872 -> 0.904 -> 0.936 -> 0.968 -> 1.0
+  const targetDim = (total - 1 - index) * 0.075; // 0.30 -> 0.225 -> 0.15 -> 0.075 -> 0
 
   const scale = useTransform(
     deckProgress,
-    [segStart, segEnd],
+    [cardStart, 1],
     isLast || !isDesktop ? [1, 1] : [1, targetScale]
   );
   const rotateX = useTransform(
     deckProgress,
-    [segStart, segEnd],
-    isLast || !isDesktop ? [0, 0] : [0, -3.5]
-  );
-  const foldY = useTransform(
-    deckProgress,
-    [segStart, segEnd],
-    isLast || !isDesktop ? [0, 0] : [0, -12]
+    [cardStart, Math.min(1, cardStart + 0.28)],
+    isLast || !isDesktop ? [0, 0] : [0, -1.5]
   );
   const dimOpacity = useTransform(
     deckProgress,
-    [segStart, segEnd],
-    isLast || !isDesktop ? [0, 0] : [0, 0.22]
+    [cardStart, 1],
+    isLast || !isDesktop ? [0, 0] : [0, targetDim]
   );
 
   const isRealUiCapture = project.id !== "cardiomamba-em";
@@ -85,7 +78,7 @@ function OrigamiProjectCard({
       ref={setSpreadRef}
       style={
         isDesktop
-          ? { top: `${82 + index * 22}px`, zIndex: 10 + index }
+          ? { top: `${108 + index * 22}px`, zIndex: 10 + index }
           : undefined
       }
       className="lg:sticky transition-shadow duration-300"
@@ -94,12 +87,21 @@ function OrigamiProjectCard({
         style={{
           scale,
           rotateX,
-          y: foldY,
           transformPerspective: 1200,
           transformOrigin: "top center",
         }}
         className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] shadow-[0_24px_64px_rgba(0,0,0,0.16)] will-change-transform transition-colors duration-300 hover:border-[var(--accent)]/60"
       >
+        {/* Top Stacked Folder Tab Strip (peeks cleanly above overlapping cards) */}
+        <div className="relative z-10 border-b border-[var(--border)] bg-[var(--surface)]/85 px-5 sm:px-8 py-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
+          <span className="font-semibold text-[var(--fg)] truncate">
+            {project.index} · {project.title}
+          </span>
+          <span className="text-[var(--fg-muted)] hidden sm:inline shrink-0 ml-4 tabular-nums">
+            {project.roleOrType} · {project.year}
+          </span>
+        </div>
+
         {/* Ambient fold dim veil as deeper plates stack beneath */}
         <motion.div
           aria-hidden="true"
@@ -107,7 +109,7 @@ function OrigamiProjectCard({
           className="pointer-events-none absolute inset-0 z-20 bg-black"
         />
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center p-5 sm:p-8 lg:p-10">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-center p-5 sm:p-7 lg:p-8">
           {/* Visual Column (7 Cols): Real Screenshot inside Minimal Browser Frame */}
           <div className="lg:col-span-7">
             <div
@@ -164,7 +166,7 @@ function OrigamiProjectCard({
                 </span>
               </div>
 
-              <h3 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] text-[var(--fg)] tracking-[-0.025em] leading-[1.02]">
+              <h3 className="font-serif text-3xl sm:text-4xl lg:text-[2.6rem] text-[var(--fg)] tracking-[-0.025em] leading-[1.02]">
                 {project.title}
               </h3>
 
@@ -357,7 +359,7 @@ export function SelectedWork() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-16 pt-12 sm:pt-16">
         {/* Section Editorial Header with Split-Flap Mechanical Status Board */}
-        <div className="mb-12 sm:mb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-10 border-b border-[var(--border)]">
+        <div className="mb-14 sm:mb-18 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-10 border-b border-[var(--border)]">
           <div className="lg:col-span-6">
             <span className="font-mono text-[11px] text-[var(--accent)] tracking-[0.14em] uppercase font-semibold flex items-center gap-2">
               {isLight && <span aria-hidden="true">🌿</span>}
@@ -370,16 +372,26 @@ export function SelectedWork() {
 
           <div className="lg:col-span-6 flex flex-col justify-end lg:items-end gap-4">
             <SplitFlapBoard />
-            <p className="font-sans text-sm leading-[1.65] text-[var(--fg-muted)] max-w-prose lg:text-right [text-wrap:pretty]">
-              Live web platforms, desktop tools, financial intelligence, and cardiac deep learning — stacked in an origami deck.
-            </p>
+            <div className="flex flex-col lg:items-end gap-2">
+              <p className="font-sans text-sm leading-[1.65] text-[var(--fg-muted)] max-w-prose lg:text-right [text-wrap:pretty]">
+                Live web platforms, desktop tools, financial intelligence, and cardiac deep learning — stacked in an origami deck.
+              </p>
+              <Link
+                href="/projects"
+                data-cursor-label="FULL ARCHIVE"
+                className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"
+              >
+                <span>View Complete Register (8 Projects)</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
 
-        {/* PART A: ORIGAMI DEPTH-FOLDING STICKY PROJECT DECK */}
+        {/* ORIGAMI DEPTH-FOLDING STICKY PROJECT DECK */}
         <div
           ref={deckRef}
-          className="relative space-y-10 sm:space-y-14 lg:space-y-24 pb-8"
+          className="relative space-y-12 sm:space-y-16 lg:space-y-32 pb-12"
         >
           {carouselPlaceholderProjects.map((project, index) => (
             <OrigamiProjectCard
@@ -395,30 +407,6 @@ export function SelectedWork() {
               }}
             />
           ))}
-        </div>
-
-        {/* PART B: FEY LUMINOUS DEPTH CARDS ("More Verified Works") */}
-        <div className="mt-20 sm:mt-28 pt-14 border-t border-[var(--border)] relative">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold block">
-                More Verified Works
-              </span>
-              <h3 className="mt-1 font-serif text-3xl sm:text-4xl text-[var(--fg)] tracking-tight">
-                Hackathons &amp; Foundations
-              </h3>
-            </div>
-            <Link
-              href="/projects"
-              data-cursor-label="FULL ARCHIVE"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"
-            >
-              <span>View Complete Register (8 Projects)</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <FeyArchiveCards items={archiveProjects} />
         </div>
       </div>
 

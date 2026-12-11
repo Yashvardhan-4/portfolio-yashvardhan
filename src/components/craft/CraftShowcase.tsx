@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { LOGO_MAP, BRAND_LOGOS, BrandLogoMeta } from "./BrandLogos";
 
 type DirectionEdge = "left" | "right" | "top" | "bottom";
-type StackFilter = "all" | "ai" | "eng";
 
 interface SelectionRect {
   x: number;
@@ -107,21 +106,11 @@ function SelectableLayerToken({
   );
 }
 
-const AI_COUNT = BRAND_LOGOS.filter((l) => l.aiNative).length;
-const ENG_COUNT = BRAND_LOGOS.length - AI_COUNT;
-
-const FILTER_TABS: { id: StackFilter; label: string }[] = [
-  { id: "all", label: `All Stack (${BRAND_LOGOS.length})` },
-  { id: "ai", label: `AI & Agents (${AI_COUNT})` },
-  { id: "eng", label: `Engineering & Cloud (${ENG_COUNT})` },
-];
-
 export function CraftShowcase() {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [activeId, setActiveId] = useState<string>("antigravity");
   const [direction, setDirection] = useState<DirectionEdge>("left");
   const [selectionRect, setSelectionRect] = useState<SelectionRect | null>(null);
-  const [stackFilter, setStackFilter] = useState<StackFilter>("all");
 
   const measureToken = useCallback((el: HTMLButtonElement) => {
     const parent = canvasRef.current;
@@ -159,12 +148,6 @@ export function CraftShowcase() {
       window.removeEventListener("resize", syncInitial);
     };
   }, [measureToken]);
-
-  const filteredLogos = useMemo(() => {
-    if (stackFilter === "ai") return BRAND_LOGOS.filter((l) => l.aiNative);
-    if (stackFilter === "eng") return BRAND_LOGOS.filter((l) => !l.aiNative);
-    return BRAND_LOGOS;
-  }, [stackFilter]);
 
   return (
     <section
@@ -231,8 +214,8 @@ export function CraftShowcase() {
             />
             <span> and </span>
             <SelectableLayerToken
-              logo={LOGO_MAP["gemini"]}
-              active={activeId === "gemini"}
+              logo={LOGO_MAP["chatgpt"]}
+              active={activeId === "chatgpt"}
               direction={direction}
               onSelect={handleSelectLayer}
             />
@@ -263,48 +246,18 @@ export function CraftShowcase() {
 
         {/* PART B: ONE CALM SINGLE-LINE SEAMLESS TECH & AI CAROUSEL */}
         <div className="border-t border-[var(--border)] pt-10 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-1">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold block">
-                02B · Full Toolchain
-              </span>
-              <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)]">
-                AI agents, protocols &amp; production runtimes — hover to pause ({BRAND_LOGOS.length} tools).
-              </p>
-            </div>
-
-            {/* Quiet Category Switcher */}
-            <div
-              role="tablist"
-              aria-label="Filter toolchain category"
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--bg)] self-start md:self-auto"
-            >
-              {FILTER_TABS.map((tab) => {
-                const isSelected = stackFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setStackFilter(tab.id)}
-                    className={`px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-[var(--fg)] text-[var(--bg)] font-semibold"
-                        : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="space-y-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold block">
+              02B · Full Toolchain
+            </span>
+            <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)]">
+              AI agents, protocols &amp; production runtimes — hover to pause ({BRAND_LOGOS.length} tools).
+            </p>
           </div>
 
           <div className="relative overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
             <div
-              key={stackFilter}
-              style={{ animationDuration: `${Math.max(24, filteredLogos.length * 2.1)}s` }}
+              style={{ animationDuration: `${BRAND_LOGOS.length * 2.1}s` }}
               className="flex w-max marquee-track animate-logo-scroll-left"
             >
               {[0, 1].map((dupIdx) => (
@@ -313,7 +266,7 @@ export function CraftShowcase() {
                   aria-hidden={dupIdx === 1}
                   className="flex shrink-0 items-center gap-3 pr-3"
                 >
-                  {filteredLogos.map((logo) => (
+                  {BRAND_LOGOS.map((logo) => (
                     <div
                       key={`${dupIdx}-${logo.id}`}
                       className="group relative flex items-center gap-3 px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] transition-colors duration-300 shrink-0"

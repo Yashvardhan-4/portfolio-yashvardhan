@@ -550,6 +550,19 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
 
 export const CRAFT_PILLAR_LOGOS: BrandLogoMeta[] = [
   {
+    id: "chatgpt",
+    name: "ChatGPT",
+    role: "OpenAI Assistant",
+    brandColor: "#10A37F",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="10.5" stroke="#10A37F" strokeWidth="2" />
+        <polygon points="16,7 24,11.5 24,20.5 16,25 8,20.5 8,11.5" stroke="#10A37F" strokeWidth="1.8" fill="none" />
+        <circle cx="16" cy="16" r="2.8" fill="#10A37F" />
+      </svg>
+    ),
+  },
+  {
     id: "first-principles",
     name: "First Principles",
     role: "Core Fundamentals",

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { motion, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/context/ThemeContext";
 import Threads from "./Threads";
 import BouncingDotsLoader from "./BouncingDotsLoader";
@@ -26,21 +26,29 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Water-like smooth spring physics for the diagonal split line
+  // Water-like smooth spring physics for the diagonal split line (zero React re-renders)
   const rawSplit = useMotionValue(50);
   const smoothSplit = useSpring(rawSplit, {
-    damping: 32,
-    stiffness: 160,
-    mass: 0.7,
+    damping: 30,
+    stiffness: 210,
+    mass: 0.55,
   });
 
-  const [splitDisplay, setSplitDisplay] = useState(50);
+  const darkClip = useTransform(smoothSplit, (v) => {
+    const slant = 6 + ((v - 50) / 22) * 3;
+    const top = Math.max(0, Math.min(100, v + slant));
+    const bottom = Math.max(0, Math.min(100, v - slant));
+    return `polygon(0% 0%, ${top}% 0%, ${bottom}% 100%, 0% 100%)`;
+  });
 
-  useEffect(() => {
-    return smoothSplit.on("change", (v) => {
-      setSplitDisplay(v);
-    });
-  }, [smoothSplit]);
+  const lightClip = useTransform(smoothSplit, (v) => {
+    const slant = 6 + ((v - 50) / 22) * 3;
+    const top = Math.max(0, Math.min(100, v + slant));
+    const bottom = Math.max(0, Math.min(100, v - slant));
+    return `polygon(${top}% 0%, 100% 0%, 100% 100%, ${bottom}% 100%)`;
+  });
+
+  const centerPillLeft = useTransform(smoothSplit, (v) => `${v}%`);
 
   // Check if preloader should play on initial mount (with URL override support)
   const checkShouldPlay = useCallback(() => {
@@ -74,12 +82,13 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
     setPhase("CALIBRATION");
     setIsDissolving(false);
     rawSplit.set(50);
+    smoothSplit.jump(50);
 
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setPhase("DUALITY");
     }, 1150);
-  }, [rawSplit]);
+  }, [rawSplit, smoothSplit]);
 
   const skipIntro = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -148,7 +157,7 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
     };
   }, [startPreloaderSequence]);
 
-  // Mouse move on Duality stage -> water-like spring response
+  // Mouse move on Duality stage -> water-like spring response (guarded state updates)
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (phase !== "DUALITY") return;
     const { innerWidth } = window;
@@ -158,13 +167,9 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
     const target = 28 + (xPct / 100) * 44;
     rawSplit.set(target);
 
-    if (xPct < 48) {
-      setHoveredSide("dark");
-    } else if (xPct > 52) {
-      setHoveredSide("light");
-    } else {
-      setHoveredSide(null);
-    }
+    const nextSide: "dark" | "light" | null =
+      xPct < 48 ? "dark" : xPct > 52 ? "light" : null;
+    setHoveredSide((prev) => (prev === nextSide ? prev : nextSide));
   };
 
   // Keyboard navigation
@@ -192,6 +197,7 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
     setClickPos({ x: xPct, y: yPct });
     setSelectedRealm(choice);
     setTheme(choice);
+    rawSplit.set(choice === "dark" ? 120 : -20);
     setPhase("PORTAL_EXPANDING");
     setIsDissolving(false);
 
@@ -212,11 +218,6 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
   };
 
   if (!mounted || phase === "COMPLETE") return null;
-
-  // Slanted diagonal geometry leaning smoothly toward hovered realm
-  const slant = 6 + ((splitDisplay - 50) / 22) * 3;
-  const topCut = splitDisplay + slant;
-  const bottomCut = splitDisplay - slant;
 
   return (
     <div
@@ -329,22 +330,18 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
               onClick={(e) => triggerRealmSelection("dark", e.clientX, e.clientY)}
               initial={false}
               animate={{
-                clipPath:
-                  phase === "PORTAL_EXPANDING"
-                    ? selectedRealm === "dark"
-                      ? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
-                      : `polygon(0 0, ${topCut}% 0, ${bottomCut}% 100%, 0 100%)`
-                    : `polygon(0 0, ${topCut}% 0, ${bottomCut}% 100%, 0 100%)`,
                 opacity: phase === "PORTAL_EXPANDING" && selectedRealm === "light" ? 0 : 1,
                 zIndex: selectedRealm === "dark" ? 40 : 20,
               }}
               transition={{
-                duration: phase === "PORTAL_EXPANDING" ? 0.7 : 0.25,
-                ease: [0.19, 1, 0.22, 1],
+                duration: 0.45,
+                ease: [0.16, 1, 0.3, 1],
               }}
               className="absolute inset-0 cursor-pointer overflow-hidden"
               style={{
                 backgroundColor: "#05060A",
+                clipPath: darkClip,
+                willChange: "clip-path",
               }}
             >
               {/* ReactBits Real-time Flowing WebGL Threads (Obsidian Royal Purple) */}
@@ -452,22 +449,18 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
               onClick={(e) => triggerRealmSelection("light", e.clientX, e.clientY)}
               initial={false}
               animate={{
-                clipPath:
-                  phase === "PORTAL_EXPANDING"
-                    ? selectedRealm === "light"
-                      ? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
-                      : `polygon(${topCut}% 0, 100% 0, 100% 100%, ${bottomCut}% 100%)`
-                    : `polygon(${topCut}% 0, 100% 0, 100% 100%, ${bottomCut}% 100%)`,
                 opacity: phase === "PORTAL_EXPANDING" && selectedRealm === "dark" ? 0 : 1,
                 zIndex: selectedRealm === "light" ? 40 : 20,
               }}
               transition={{
-                duration: phase === "PORTAL_EXPANDING" ? 0.7 : 0.25,
-                ease: [0.19, 1, 0.22, 1],
+                duration: 0.45,
+                ease: [0.16, 1, 0.3, 1],
               }}
               className="absolute inset-0 cursor-pointer overflow-hidden"
               style={{
                 backgroundColor: "#FAF8F5",
+                clipPath: lightClip,
+                willChange: "clip-path",
               }}
             >
               {/* Studio Ghibli Summer Sky Landscape */}
@@ -563,9 +556,9 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
                 initial={{ opacity: 1, scale: 1 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-50 flex flex-col items-center gap-2"
+                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-50 flex flex-col items-center gap-2"
                 style={{
-                  left: `${(topCut + bottomCut) / 2}%`,
+                  left: centerPillLeft,
                 }}
               >
                 <div className="flex items-center gap-3 px-5 py-2.5 rounded-full backdrop-blur-2xl border border-white/20 bg-black/60 text-white shadow-2xl">
