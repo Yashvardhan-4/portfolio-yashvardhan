@@ -5,7 +5,6 @@ import { ArrowUpRight, Check, Copy, RotateCcw, Mail, MapPin, Sparkles, AlertCirc
 import { motion } from "framer-motion";
 import { MagneticPill } from "@/components/ui/MagneticPill";
 import { useTheme } from "@/context/ThemeContext";
-import { playStampThud } from "@/lib/tactileSound";
 
 export function ConversationalInquiryForm() {
   const { theme } = useTheme();
@@ -114,7 +113,6 @@ export function ConversationalInquiryForm() {
     setServerDelivered(deliveredDirect);
     setSubmitted(true);
     setIsSending(false);
-    playStampThud();
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("sprout-postcard-sent"));
     }

@@ -1,5 +1,5 @@
-# ASSET MANIFEST - Yashvardhan Borude Portfolio (V3 Tactile Exhibition)
-# Zero placeholder policy enforced. All assets are verified local files.
+# ASSET MANIFEST - Yashvardhan Borude Portfolio (V4 Zero-Slop Edition)
+# Zero placeholder policy enforced. Real website captures used wherever available.
 
 [HERO & 3D LANYARD PASS]
 - /images/yashvardhan-cutout.webp : Optimized WebP cutout portrait used for Dark Mode generative halftone matrix
@@ -8,22 +8,17 @@
 - /images/lanyard-back.png : Light Mode 3D badge pass back (YB seal, Antigravity/Claude/Gemini/PyTorch/Next.js stack)
 - /images/lanyard-strap.png : Woven forest strap texture for 3D lanyard
 
-[ACT 2A & ACT 5 EXHIBITION ARTWORK]
-- /images/manifesto-sculpture.webp : Minimalist blown-glass lens & botanical leaf sculpture (900x900)
-- /images/portal-horizon-light.webp : Panoramic Ghibli-inspired sunlit hills & clouds vista (1920x1080)
-- /images/portal-horizon-dark.webp : Panoramic obsidian twilight sky over calm starlit water (1920x1080)
+[FLAGSHIP PROJECT VISUALS — 1600x1000 WEBP]
+- /projects/cardiomamba.webp : CardioMamba-EM cardiac waveform & translucent sculpture visual (awaiting local screenshot)
+- /projects/tracex.webp : Real live website screenshot captured from https://frontend-chi-pied-40.vercel.app
+- /projects/shivkush.webp : Real Shivkush Hi-Tech Nursery bilingual storefront & 3D plant portal screenshot
+- /projects/turboidm.webp : Real TurboIDM desktop download manager landing interface screenshot
+- /projects/inkless.webp : Real Inkless local-first digital journal landing interface screenshot
 
-[FLAGSHIP PROJECT COVERS — 1600x1000 WEBP]
-- /projects/cardiomamba.webp : CardioMamba-EM translucent crimson acoustic glass sculpture
-- /projects/tracex.webp : TRACE-X smoked-emerald & obsidian prism optical caustics
-- /projects/shivkush.webp : Shivkush Nursery frosted fluted glass conservatory monolith
-- /projects/turboidm.webp : TurboIDM dark-chrome aerodynamic parallel light ribbons
-- /projects/inkless.webp : Inkless ivory deckle-edge archival paper & violet-amber ink bead
-
-[ARCHIVE SHUTTER GALLERY COVERS — 1000x1250 WEBP]
-- /projects/pralayveer.webp : PralayVeer warm amber & emerald glass beacon atop layered topographical relief
-- /projects/graph-suite.webp : Algorithmic Graph Suite crystal & obsidian octahedrons with glowing optical filaments
-- /projects/valuation.webp : Startup Valuation brushed brass armillary rings & quartz equilibrium sculpture
+[ARCHIVE CASE STUDY VISUALS — 1000x1250 WEBP]
+- /projects/pralayveer.webp : PralayVeer disaster response visual cover (awaiting live screenshot)
+- /projects/graph-suite.webp : Algorithmic Graph Theory Suite visual cover (awaiting benchmark capture)
+- /projects/valuation.webp : Startup Valuation Predictor visual cover
 
 [SITE ICONS & BRANDING]
 - /favicon.ico : Multi-resolution site favicon
@@ -32,7 +27,5 @@
 
 [STUDIO GHIBLI & OBSIDIAN ATMOSPHERE]
 - /images/ghibli-countryside-summer.jpg : Summer rolling hills (Light Mode Hero & Milestones backdrop)
-- /images/ghibli-mossy-waterfall.jpg : Mossy waterfall grotto (Light Mode SelectedWork subtle veil)
-- /images/ghibli-mossy-waterfall.gif : Looping waterfall scene (Light Mode Contact Postcard window)
+- /images/ghibli-mossy-waterfall.jpg : Mossy waterfall grotto (Light Mode SelectedWork ambient veil)
 - /images/ghibli-rain-puddle-ripples.gif : Animated rain ripples (Light Mode ContactColophon footer)
-- /images/obsidian-purple-aesthetic.gif : Obsidian twilight animation (Dark Mode Contact Postcard window)

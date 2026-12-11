@@ -91,7 +91,7 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     year: "Sep 2026",
     roleOrType: "Full Stack & Graph Analytics",
     src: "/projects/tracex.webp",
-    alt: "Smoked-emerald glass prisms refracting warm amber light threads representing TRACE-X financial crime clarity",
+    alt: "TRACE-X live investigation overview studio interface showing forensic risk cases and validation benchmarks",
     humanHook:
       "Turning tangled banking logs and late-night permission overrides into an interactive visual story investigators can explore.",
     humanStory:
@@ -131,7 +131,7 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     year: "Dec 2025 – May 2026",
     roleOrType: "Sole Full Stack Engineer",
     src: "/projects/shivkush.webp",
-    alt: "Frosted fluted botanical glass conservatory monolith representing Shivkush Nursery platform",
+    alt: "Shivkush Hi-Tech Nursery live Marathi and English agricultural platform featuring interactive 3D plant preview",
     humanHook:
       "Helping a rural agricultural business run billing, stock, and 3D plant orders reliably — even on patchy countryside mobile networks.",
     humanStory:
@@ -171,7 +171,7 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     year: "Jun 2026",
     roleOrType: "Systems & Desktop Product",
     src: "/projects/turboidm.webp",
-    alt: "Dark chrome and smoked glass aerodynamic light ribbons representing TurboIDM parallel performance",
+    alt: "TurboIDM desktop download accelerator landing page comparing single-thread browser vs 32 parallel TCP streams",
     humanHook:
       "Making sluggish file downloads finish in seconds — with zero awkward stalling once the progress bar hits 100%.",
     humanStory:
@@ -210,7 +210,7 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     year: "Sep 2026",
     roleOrType: "Local-First Web App",
     src: "/projects/inkless.webp",
-    alt: "Handcrafted deckle-edge archival paper and suspended violet-amber liquid ink droplet representing Inkless",
+    alt: "Inkless local-first digital journal live landing canvas and typography preview",
     humanHook:
       "A calm place to think that saves every word instantly to your device — never losing a single sentence even when Wi-Fi vanishes.",
     humanStory:

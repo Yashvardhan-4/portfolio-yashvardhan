@@ -10,8 +10,6 @@ import {
   Sun,
   Moon,
   Sparkles,
-  Volume2,
-  VolumeX,
   Compass,
   ArrowUpRight,
   Check,
@@ -20,7 +18,6 @@ import {
 import { useTheme } from "@/context/ThemeContext";
 import { carouselPlaceholderProjects } from "@/data/carouselProjects";
 import { profile } from "@/data/profile";
-import { isSoundEnabled, toggleSound, playSoftClick } from "@/lib/tactileSound";
 
 interface CommandAction {
   id: string;
@@ -36,27 +33,15 @@ export function CommandPalette() {
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
-    setSoundOn(isSoundEnabled());
-    const onSoundChange = (e: Event) => {
-      const detail = (e as CustomEvent<{ enabled: boolean }>).detail;
-      setSoundOn(Boolean(detail?.enabled));
-    };
-    window.addEventListener("tactile-sound-change", onSoundChange);
-    return () => window.removeEventListener("tactile-sound-change", onSoundChange);
-  }, []);
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
         e.preventDefault();
-        playSoftClick();
         setOpen((prev) => !prev);
       } else if (e.key === "Escape" && open) {
         e.preventDefault();
@@ -64,7 +49,6 @@ export function CommandPalette() {
       }
     };
     const onCustomOpen = () => {
-      playSoftClick();
       setOpen(true);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -86,7 +70,6 @@ export function CommandPalette() {
 
   const jumpTo = (hash: string) => {
     setOpen(false);
-    playSoftClick();
     if (window.location.pathname !== "/") {
       router.push(`/${hash}`);
       return;
@@ -110,7 +93,6 @@ export function CommandPalette() {
         icon: <FileText className="h-4 w-4 text-[var(--accent)]" />,
         run: () => {
           setOpen(false);
-          playSoftClick();
           window.dispatchEvent(new CustomEvent("open-resume-modal"));
         },
       },
@@ -127,7 +109,6 @@ export function CommandPalette() {
         run: () => {
           navigator.clipboard?.writeText(profile.email);
           setCopiedEmail(true);
-          playSoftClick();
           setTimeout(() => {
             setCopiedEmail(false);
             setOpen(false);
@@ -154,20 +135,6 @@ export function CommandPalette() {
         },
       },
       {
-        id: "toggle-sound",
-        label: soundOn ? "Mute Tactile Soundscape" : "Enable Tactile Soundscape",
-        hint: soundOn ? "Audio On" : "Muted",
-        group: "Actions",
-        icon: soundOn ? (
-          <Volume2 className="h-4 w-4 text-[var(--accent)]" />
-        ) : (
-          <VolumeX className="h-4 w-4 text-[var(--fg-muted)]" />
-        ),
-        run: () => {
-          toggleSound();
-        },
-      },
-      {
         id: "open-sprout",
         label: "Ask Sprout AI Companion",
         hint: "Portfolio Q&A",
@@ -175,22 +142,13 @@ export function CommandPalette() {
         icon: <Sparkles className="h-4 w-4 text-emerald-500" />,
         run: () => {
           setOpen(false);
-          playSoftClick();
           window.dispatchEvent(new CustomEvent("open-sprout-ai"));
         },
       },
       {
-        id: "nav-story",
-        label: "Jump to Human Story",
-        hint: "Act 02",
-        group: "Navigate",
-        icon: <Compass className="h-4 w-4 text-[var(--fg-muted)]" />,
-        run: () => jumpTo("#story"),
-      },
-      {
         id: "nav-craft",
-        label: "Jump to Zero-Gravity Tool Tray",
-        hint: "Act 02B · Logos",
+        label: "Jump to Tools & Stack",
+        hint: "Act 02",
         group: "Navigate",
         icon: <Compass className="h-4 w-4 text-[var(--fg-muted)]" />,
         run: () => jumpTo("#craft"),
@@ -213,8 +171,8 @@ export function CommandPalette() {
       },
       {
         id: "nav-contact",
-        label: "Jump to Postcard & Contact",
-        hint: "Act 06",
+        label: "Jump to Contact Globe",
+        hint: "Act 05",
         group: "Navigate",
         icon: <Compass className="h-4 w-4 text-[var(--fg-muted)]" />,
         run: () => jumpTo("#contact"),
@@ -227,12 +185,11 @@ export function CommandPalette() {
         icon: <ArrowUpRight className="h-4 w-4 text-[var(--accent)]" />,
         run: () => {
           setOpen(false);
-          playSoftClick();
           router.push(`/projects/${p.slug}`);
         },
       })),
     ],
-    [copiedEmail, theme, soundOn, toggleTheme, router]
+    [copiedEmail, theme, toggleTheme, router]
   );
 
   const filtered = useMemo(() => {
@@ -292,7 +249,7 @@ export function CommandPalette() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Jump to project, open resume, toggle theme or audio..."
+                placeholder="Jump to project, open resume, toggle theme..."
                 className="w-full bg-transparent text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:outline-none"
               />
               <button

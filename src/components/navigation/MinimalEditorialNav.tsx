@@ -2,26 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu, X, Volume2, VolumeX, Search } from "lucide-react";
+import { ArrowUpRight, Menu, X, Search } from "lucide-react";
 import { AnimatedSVGUnderline } from "@/components/ui/AnimatedSVGUnderline";
 import { useTheme } from "@/context/ThemeContext";
-import { isSoundEnabled, toggleSound, playSoftClick } from "@/lib/tactileSound";
 
 export function MinimalEditorialNav() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
   const { theme, toggleTheme } = useTheme();
-
-  useEffect(() => {
-    setSoundOn(isSoundEnabled());
-    const onSoundChange = (e: Event) => {
-      const detail = (e as CustomEvent<{ enabled: boolean }>).detail;
-      setSoundOn(Boolean(detail?.enabled));
-    };
-    window.addEventListener("tactile-sound-change", onSoundChange);
-    return () => window.removeEventListener("tactile-sound-change", onSoundChange);
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -111,13 +99,12 @@ export function MinimalEditorialNav() {
           </button>
         </nav>
 
-        {/* Right: Quick Search (xl), Tactile Audio (xl), Theme Switcher & Direct Let's Talk CTA */}
+        {/* Right: Quick Search (xl), Theme Switcher & Direct Let's Talk CTA */}
         <div className="hidden md:flex items-center gap-2 lg:gap-2.5 shrink-0 whitespace-nowrap">
           {/* Quick Command Palette Trigger (xl+ to keep tablet 768px uncrowded) */}
           <button
             type="button"
             onClick={() => {
-              playSoftClick();
               window.dispatchEvent(new CustomEvent("open-command-palette"));
             }}
             data-cursor-label="QUICK JUMP"
@@ -126,18 +113,6 @@ export function MinimalEditorialNav() {
           >
             <Search className="h-3 w-3" />
             <span>⌘K</span>
-          </button>
-
-          {/* Opt-In Tactile Soundscape Toggle (xl+ on desktop) */}
-          <button
-            type="button"
-            onClick={() => toggleSound()}
-            data-cursor-label={soundOn ? "MUTE AUDIO" : "SOUND ON"}
-            aria-label={soundOn ? "Mute tactile sound effects" : "Enable tactile sound effects"}
-            title={soundOn ? "Sound On" : "Sound Off"}
-            className="hidden xl:inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/70 text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--accent)] transition-colors cursor-pointer"
-          >
-            {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" /> : <VolumeX className="h-3.5 w-3.5" />}
           </button>
 
           {/* Tactile Ghibli Petrichor Theme Switcher */}

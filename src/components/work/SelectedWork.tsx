@@ -8,11 +8,11 @@ import {
   ProjectItem,
 } from "@/data/carouselProjects";
 import { ShivkushDiagram } from "./ProjectDiagrams";
-import { LiquidArtPlane } from "./LiquidArtPlane";
+import { FeyArchiveCards } from "./FeyArchiveCards";
+import { SplitFlapBoard } from "@/components/ui/SplitFlapBoard";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { MagneticPill } from "@/components/ui/MagneticPill";
 import { useTheme } from "@/context/ThemeContext";
-import { playPaperFlick, playSoftClick } from "@/lib/tactileSound";
 import {
   ArrowUpRight,
   Github,
@@ -75,6 +75,11 @@ function OrigamiProjectCard({
     isLast || !isDesktop ? [0, 0] : [0, 0.22]
   );
 
+  const isRealUiCapture = project.id !== "cardiomamba-em";
+  const displayHost = project.liveUrl
+    ? project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
+    : `${project.slug}.dev`;
+
   return (
     <div
       ref={setSpreadRef}
@@ -103,7 +108,7 @@ function OrigamiProjectCard({
         />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center p-5 sm:p-8 lg:p-10">
-          {/* Interactive Liquid-Silk WebGL Artwork (7 Cols) */}
+          {/* Visual Column (7 Cols): Real Screenshot inside Minimal Browser Frame */}
           <div className="lg:col-span-7">
             <div
               role="button"
@@ -117,26 +122,39 @@ function OrigamiProjectCard({
               }}
               data-cursor-label="UNFOLD STORY"
               aria-label={`Open full story for ${project.title}`}
-              className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
-              <LiquidArtPlane src={project.src} alt={project.alt} />
+              {/* Clean Browser Chrome Bar for Real Site Captures */}
+              <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-3.5 py-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]/80" />
+                </div>
 
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 via-black/15 to-transparent"
-              />
-              <div className="pointer-events-none absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between text-white/90 font-mono text-[10px] uppercase tracking-[0.14em]">
-                <span className="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 tabular-nums">
-                  {project.index} · {project.category}
+                <span className="font-mono text-[10px] text-[var(--fg-muted)] px-2.5 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] truncate max-w-[220px] sm:max-w-xs">
+                  {displayHost}
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15">
+
+                <span className="font-mono text-[10px] text-[var(--fg-subtle)] tabular-nums">
                   {project.year}
                 </span>
+              </div>
+
+              {/* Crisp Unblurred Screenshot */}
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--bg)]">
+                <img
+                  src={project.src}
+                  alt={project.alt}
+                  className={`w-full h-full object-cover ${
+                    isRealUiCapture ? "object-top" : "object-center"
+                  } transition-transform duration-700 ease-out group-hover:scale-[1.025]`}
+                />
               </div>
             </div>
           </div>
 
-          {/* Concise Recruiter Narrative + Proof Points (5 Cols) */}
+          {/* Narrative Column (5 Cols) */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
             <div className="space-y-3">
               <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
@@ -230,7 +248,6 @@ export function SelectedWork() {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [modalTab, setModalTab] = useState<"story" | "engineering">("story");
   const [isDesktop, setIsDesktop] = useState(false);
-  const [activeShutter, setActiveShutter] = useState(0);
 
   const deckRef = useRef<HTMLDivElement | null>(null);
   const spreadRefs = useRef<(HTMLElement | null)[]>([]);
@@ -250,7 +267,6 @@ export function SelectedWork() {
     return () => window.removeEventListener("resize", checkViewport);
   }, []);
 
-  // Track active chapter mood wash
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
     const observers: IntersectionObserver[] = [];
@@ -272,7 +288,6 @@ export function SelectedWork() {
     return () => observers.forEach((o) => o.disconnect());
   }, []);
 
-  // Close case study modal cleanly on Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && activeProject) {
@@ -284,7 +299,6 @@ export function SelectedWork() {
   });
 
   const openProjectModal = (project: ProjectItem) => {
-    playPaperFlick();
     setActiveProject(project);
     setModalTab("story");
     if (typeof window !== "undefined") {
@@ -296,19 +310,11 @@ export function SelectedWork() {
   };
 
   const closeProjectModal = () => {
-    playSoftClick();
     setActiveProject(null);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
         new CustomEvent("sprout-inspect-modal", { detail: { open: false } })
       );
-    }
-  };
-
-  const handleShutterActivate = (idx: number) => {
-    if (activeShutter !== idx) {
-      setActiveShutter(idx);
-      playPaperFlick();
     }
   };
 
@@ -320,7 +326,7 @@ export function SelectedWork() {
     <section
       id="work"
       aria-label="Selected Projects and Stories"
-      className="relative w-full bg-[var(--bg)] pb-24 sm:pb-36 scroll-mt-16 transition-colors duration-500"
+      className="relative w-full bg-[var(--bg)] pb-24 sm:pb-32 scroll-mt-16 transition-colors duration-500"
     >
       {/* Elastic Silk Arch Boundary */}
       <ElasticDivider fill="var(--bg)" className="-mt-10 sm:-mt-16 relative z-20" />
@@ -332,7 +338,7 @@ export function SelectedWork() {
           aria-hidden="true"
         >
           <div
-            className="absolute inset-0 w-full h-full bg-cover bg-center opacity-22 mix-blend-multiply"
+            className="absolute inset-0 w-full h-full bg-cover bg-center opacity-20 mix-blend-multiply"
             style={{ backgroundImage: `url('/images/ghibli-mossy-waterfall.jpg')` }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[var(--bg)] via-transparent to-[var(--bg)] opacity-90" />
@@ -350,9 +356,9 @@ export function SelectedWork() {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-16 pt-12 sm:pt-16">
-        {/* Section Editorial Header */}
+        {/* Section Editorial Header with Split-Flap Mechanical Status Board */}
         <div className="mb-12 sm:mb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-10 border-b border-[var(--border)]">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <span className="font-mono text-[11px] text-[var(--accent)] tracking-[0.14em] uppercase font-semibold flex items-center gap-2">
               {isLight && <span aria-hidden="true">🌿</span>}
               03 · Selected Works
@@ -362,9 +368,10 @@ export function SelectedWork() {
             </h2>
           </div>
 
-          <div className="lg:col-span-5 flex flex-col justify-end lg:items-end">
-            <p className="font-sans text-sm sm:text-base leading-[1.65] text-[var(--fg-muted)] max-w-prose [text-wrap:pretty]">
-              Five flagship stories stacked as an interactive archival deck — scroll to fold each plate into depth, or unfold any story.
+          <div className="lg:col-span-6 flex flex-col justify-end lg:items-end gap-4">
+            <SplitFlapBoard />
+            <p className="font-sans text-sm leading-[1.65] text-[var(--fg-muted)] max-w-prose lg:text-right [text-wrap:pretty]">
+              Live web platforms, desktop tools, financial intelligence, and cardiac deep learning — stacked in an origami deck.
             </p>
           </div>
         </div>
@@ -390,9 +397,9 @@ export function SelectedWork() {
           ))}
         </div>
 
-        {/* PART B: KINETIC ACCORDION SHUTTER GALLERY ("More Verified Works") */}
+        {/* PART B: FEY LUMINOUS DEPTH CARDS ("More Verified Works") */}
         <div className="mt-20 sm:mt-28 pt-14 border-t border-[var(--border)] relative">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold block">
                 More Verified Works
@@ -411,101 +418,7 @@ export function SelectedWork() {
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] overflow-hidden flex flex-col lg:flex-row lg:h-[460px] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border)] shadow-xl">
-            {archiveProjects.map((item, idx) => {
-              const isActive = activeShutter === idx;
-              const numLabel = `0${idx + 6}`;
-
-              return (
-                <div
-                  key={item.id}
-                  onMouseEnter={() => handleShutterActivate(idx)}
-                  onFocus={() => handleShutterActivate(idx)}
-                  onClick={() => handleShutterActivate(idx)}
-                  tabIndex={0}
-                  data-cursor-label={isActive ? "OPEN CASE STUDY" : "EXPAND SHUTTER"}
-                  className={`group relative overflow-hidden cursor-pointer transition-[flex-grow,min-height] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none ${
-                    isActive
-                      ? "min-h-[340px] lg:min-h-0 lg:flex-[3.4]"
-                      : "min-h-[110px] lg:min-h-0 lg:flex-[1]"
-                  }`}
-                >
-                  {/* Full-bleed Dedicated Nano Banana 3 Cover */}
-                  <img
-                    src={item.previewImage}
-                    alt={item.title}
-                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      isActive
-                        ? "scale-100 opacity-100 brightness-95"
-                        : "scale-110 opacity-45 grayscale-[30%] brightness-50"
-                    }`}
-                  />
-
-                  {/* Scrim Overlay */}
-                  <div
-                    aria-hidden="true"
-                    className={`absolute inset-0 transition-opacity duration-500 ${
-                      isActive
-                        ? "bg-gradient-to-t from-black/85 via-black/35 to-black/15"
-                        : "bg-black/55"
-                    }`}
-                  />
-
-                  {/* Active Panel Expanded Content */}
-                  {isActive ? (
-                    <div className="relative z-10 h-full flex flex-col justify-between p-6 sm:p-8 text-white">
-                      <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em]">
-                        <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 tabular-nums">
-                          {numLabel} · {item.category}
-                        </span>
-                        <span className="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 tabular-nums">
-                          {item.year}
-                        </span>
-                      </div>
-
-                      <div className="space-y-3 max-w-lg">
-                        <h4 className="font-serif text-2xl sm:text-4xl tracking-tight leading-tight text-white">
-                          {item.title}
-                        </h4>
-                        <p className="font-sans text-xs sm:text-sm text-white/85 leading-relaxed">
-                          {item.summary}
-                        </p>
-                        <div className="pt-2 flex flex-wrap items-center gap-3">
-                          <Link
-                            href={`/projects/${item.slug}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              playSoftClick();
-                            }}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-black font-mono text-xs font-semibold hover:bg-white/90 transition-colors"
-                          >
-                            <span>Read Case Study</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </Link>
-                          <span className="font-mono text-[11px] text-white/75">
-                            {item.outcome}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    /* Inactive Shutter Spine */
-                    <div className="relative z-10 h-full flex lg:flex-col items-center justify-between p-5 sm:p-6 text-white/80">
-                      <span className="font-mono text-xs tracking-[0.16em] tabular-nums font-semibold">
-                        {numLabel}
-                      </span>
-                      <span className="font-serif text-lg sm:text-xl tracking-tight text-white/90 lg:[writing-mode:vertical-rl] lg:rotate-180 truncate max-w-[260px]">
-                        {item.title}
-                      </span>
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-white/60 tabular-nums">
-                        {item.year}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <FeyArchiveCards items={archiveProjects} />
         </div>
       </div>
 
@@ -528,7 +441,6 @@ export function SelectedWork() {
               transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
               className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-[var(--border)] bg-[var(--surface)] shadow-2xl p-5 sm:p-9 space-y-6"
             >
-              {/* Modal Top Bar */}
               <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
                 <div>
                   <span className="font-mono text-[11px] text-[var(--accent)] uppercase tracking-[0.14em] font-semibold block">
@@ -559,10 +471,7 @@ export function SelectedWork() {
               <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3 font-mono text-xs">
                 <button
                   type="button"
-                  onClick={() => {
-                    playSoftClick();
-                    setModalTab("story");
-                  }}
+                  onClick={() => setModalTab("story")}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
                     modalTab === "story"
                       ? "bg-[var(--fg)] text-[var(--bg)] font-semibold"
@@ -574,10 +483,7 @@ export function SelectedWork() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    playSoftClick();
-                    setModalTab("engineering");
-                  }}
+                  onClick={() => setModalTab("engineering")}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
                     modalTab === "engineering"
                       ? "bg-[var(--fg)] text-[var(--bg)] font-semibold"
@@ -589,14 +495,15 @@ export function SelectedWork() {
                 </button>
               </div>
 
-              {/* Tab 1: Plain-English Human Story */}
               {modalTab === "story" && (
                 <div className="space-y-6">
                   <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
                     <img
                       src={activeProject.src}
                       alt={activeProject.alt}
-                      className="w-full h-full object-cover object-center"
+                      className={`w-full h-full object-cover ${
+                        activeProject.id !== "cardiomamba-em" ? "object-top" : "object-center"
+                      }`}
                     />
                   </div>
 
@@ -624,7 +531,6 @@ export function SelectedWork() {
                 </div>
               )}
 
-              {/* Tab 2: Deep Technical Breakdown for SWE Reviewers */}
               {modalTab === "engineering" && (
                 <div className="space-y-6">
                   <div className="space-y-3">
@@ -666,7 +572,6 @@ export function SelectedWork() {
                 </div>
               )}
 
-              {/* Modal Bottom Action Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
                 <div className="flex flex-wrap items-center gap-2.5">
                   {activeProject.liveUrl && (

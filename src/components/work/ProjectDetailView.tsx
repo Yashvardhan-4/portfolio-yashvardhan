@@ -7,7 +7,6 @@ import { carouselPlaceholderProjects } from "@/data/carouselProjects";
 import { MinimalEditorialNav } from "@/components/navigation/MinimalEditorialNav";
 import { ShivkushDiagram } from "@/components/work/ProjectDiagrams";
 import { MagneticPill } from "@/components/ui/MagneticPill";
-import { playSoftClick } from "@/lib/tactileSound";
 import {
   ArrowLeft,
   ArrowRight,
@@ -42,7 +41,7 @@ export function ProjectDetailView({
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4 font-mono text-xs">
           <Link
             href="/projects"
-            onClick={() => playSoftClick()}
+            onClick={() => {}}
             className="inline-flex items-center gap-2 text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -134,7 +133,6 @@ export function ProjectDetailView({
           <button
             type="button"
             onClick={() => {
-              playSoftClick();
               setTab("story");
             }}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full transition-colors cursor-pointer ${
@@ -149,7 +147,6 @@ export function ProjectDetailView({
           <button
             type="button"
             onClick={() => {
-              playSoftClick();
               setTab("engineering");
             }}
             className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full transition-colors cursor-pointer ${
@@ -265,7 +262,7 @@ export function ProjectDetailView({
         >
           <Link
             href={`/projects/${prevProject.slug}`}
-            onClick={() => playSoftClick()}
+            onClick={() => {}}
             className="group bg-[var(--surface)] p-6 sm:p-7 flex flex-col justify-between hover:bg-[var(--bg)] transition-colors"
           >
             <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)] inline-flex items-center gap-1.5">
@@ -279,7 +276,7 @@ export function ProjectDetailView({
 
           <Link
             href={`/projects/${nextProject.slug}`}
-            onClick={() => playSoftClick()}
+            onClick={() => {}}
             className="group bg-[var(--surface)] p-6 sm:p-7 flex flex-col justify-between items-end text-right hover:bg-[var(--bg)] transition-colors"
           >
             <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)] inline-flex items-center gap-1.5">

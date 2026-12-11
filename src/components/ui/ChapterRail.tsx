@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { playSoftClick } from "@/lib/tactileSound";
 
 interface ChapterNode {
   id: string;
@@ -11,11 +10,10 @@ interface ChapterNode {
 
 const CHAPTERS: ChapterNode[] = [
   { id: "hero", num: "01", label: "Intro" },
-  { id: "story", num: "02", label: "Story" },
-  { id: "craft", num: "03", label: "Craft" },
-  { id: "work", num: "04", label: "Work" },
-  { id: "about", num: "05", label: "Milestones" },
-  { id: "contact", num: "06", label: "Postcard" },
+  { id: "craft", num: "02", label: "Craft" },
+  { id: "work", num: "03", label: "Work" },
+  { id: "about", num: "04", label: "Milestones" },
+  { id: "contact", num: "05", label: "Contact" },
 ];
 
 export function ChapterRail() {
@@ -31,7 +29,10 @@ export function ChapterRail() {
 
     const observers: IntersectionObserver[] = [];
     CHAPTERS.forEach(({ id }) => {
-      const el = id === "hero" ? document.querySelector("main > div:first-of-type") : document.getElementById(id);
+      const el =
+        id === "hero"
+          ? document.querySelector("main > div:first-of-type")
+          : document.getElementById(id);
       if (!el) return;
       const io = new IntersectionObserver(
         ([entry]) => {
@@ -52,7 +53,6 @@ export function ChapterRail() {
   }, []);
 
   const scrollTo = (id: string) => {
-    playSoftClick();
     if (id === "hero") {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;

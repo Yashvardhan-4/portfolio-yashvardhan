@@ -1,10 +1,8 @@
 import { SitePreloader } from "@/components/ui/SitePreloader";
 import { MonumentalHero } from "@/components/hero/MonumentalHero";
-import { LivingManifesto } from "@/components/story/LivingManifesto";
-import { ZeroGravityStack } from "@/components/story/ZeroGravityStack";
+import { CraftShowcase } from "@/components/craft/CraftShowcase";
 import { SelectedWork } from "@/components/work/SelectedWork";
 import { AboutPhilosophy } from "@/components/about/AboutPhilosophy";
-import { AperturePortal } from "@/components/story/AperturePortal";
 import { ContactColophon } from "@/components/contact/ContactColophon";
 import { ClickSpark } from "@/components/ui/ClickSpark";
 import { MinimalEditorialNav } from "@/components/navigation/MinimalEditorialNav";
@@ -25,11 +23,9 @@ export default function Home() {
           <MinimalEditorialNav />
           <ChapterRail />
           <MonumentalHero />
-          <LivingManifesto />
-          <ZeroGravityStack />
+          <CraftShowcase />
           <SelectedWork />
           <AboutPhilosophy />
-          <AperturePortal />
           <ContactColophon />
         </main>
       </ClickSpark>

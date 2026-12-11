@@ -17,7 +17,6 @@ import { profile } from "@/data/profile";
 import { CountUp } from "@/components/ui/CountUp";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { useTheme } from "@/context/ThemeContext";
-import { playPaperFlick } from "@/lib/tactileSound";
 
 interface KeepsakeItem {
   id: string;
@@ -242,7 +241,6 @@ function KeepsakeCard({ item, index, viewMode, isDesktop, deskRef }: KeepsakeCar
     if (dist > 7) return; // Ignore drag release
 
     setFlipped((prev) => !prev);
-    playPaperFlick();
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("sprout-chapter-react"));
     }

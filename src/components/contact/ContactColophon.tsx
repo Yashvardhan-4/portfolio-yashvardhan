@@ -5,6 +5,7 @@ import {
   Github,
   Linkedin,
   Terminal,
+  Code2,
   ArrowUp,
   MapPin,
   Clock,
@@ -13,7 +14,8 @@ import {
   FileText,
 } from "lucide-react";
 import { profile } from "@/data/profile";
-import { ConversationalInquiryForm } from "./ConversationalInquiryForm";
+import { PaperPlaneGlobe } from "./PaperPlaneGlobe";
+import { MagneticDock, DockActionItem } from "@/components/ui/MagneticDock";
 import { ScrollVelocity } from "@/components/ui/ScrollVelocity";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { useTheme } from "@/context/ThemeContext";
@@ -45,11 +47,66 @@ export function ContactColophon() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const dockItems: DockActionItem[] = [
+    {
+      id: "dock-resume",
+      label: "Resume / CV PDF",
+      icon: <FileText className="h-4 w-4" />,
+      onClick: () => window.dispatchEvent(new CustomEvent("open-resume-modal")),
+    },
+    {
+      id: "dock-linkedin",
+      label: "LinkedIn",
+      icon: <Linkedin className="h-4 w-4" />,
+      href: profile.linkedin,
+      external: true,
+    },
+    {
+      id: "dock-github",
+      label: "GitHub",
+      icon: <Github className="h-4 w-4" />,
+      href: profile.github,
+      external: true,
+    },
+    {
+      id: "dock-leetcode",
+      label: "LeetCode (600+ Solved)",
+      icon: <Code2 className="h-4 w-4" />,
+      href: profile.leetcode,
+      external: true,
+    },
+    {
+      id: "dock-codeforces",
+      label: "Codeforces",
+      icon: <Terminal className="h-4 w-4" />,
+      href: profile.codeforces,
+      external: true,
+    },
+    {
+      id: "dock-email",
+      label: "Email Yashvardhan",
+      icon: <Mail className="h-4 w-4" />,
+      href: `mailto:${profile.email}`,
+    },
+    {
+      id: "dock-replay",
+      label: "Replay Intro (Shift+I)",
+      icon: <Sparkles className="h-4 w-4" />,
+      onClick: () => window.dispatchEvent(new CustomEvent("replay-preloader")),
+    },
+    {
+      id: "dock-top",
+      label: "Back to Top",
+      icon: <ArrowUp className="h-4 w-4" />,
+      onClick: scrollToTop,
+    },
+  ];
+
   return (
     <footer
       id="contact"
-      aria-label="Contact and Channels"
-      className="relative w-full bg-[var(--bg)] overflow-hidden min-h-[100dvh] flex flex-col justify-between pb-5 sm:pb-6 transition-colors duration-300"
+      aria-label="Contact Globe and Channels"
+      className="relative w-full bg-[var(--bg)] overflow-hidden min-h-[100dvh] flex flex-col justify-between pb-6 sm:pb-8 transition-colors duration-300"
     >
       {/* Elastic Silk Arch Boundary */}
       <ElasticDivider fill="var(--bg)" className="relative z-20" />
@@ -74,7 +131,7 @@ export function ContactColophon() {
 
       {/* Subtle Giant Velocity Wordmark Marquee Behind Footer Content */}
       <div
-        className="pointer-events-none select-none absolute inset-x-0 bottom-12 z-0 opacity-[0.07]"
+        className="pointer-events-none select-none absolute inset-x-0 bottom-14 z-0 opacity-[0.06]"
         aria-hidden="true"
       >
         <ScrollVelocity
@@ -87,13 +144,13 @@ export function ContactColophon() {
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12 flex flex-col justify-between flex-grow pt-6 sm:pt-10">
-        {/* Main Centerpiece: Tactile Postcard Inquiry */}
-        <div className="my-auto py-4 sm:py-6">
-          <ConversationalInquiryForm />
+        {/* Main Centerpiece: Paper Plane 3D Globe Composer */}
+        <div className="my-auto py-4 sm:py-8">
+          <PaperPlaneGlobe />
         </div>
 
-        {/* Bottom Section: Availability Status & Unified HR/Social Links */}
-        <div className="mt-4 sm:mt-6 space-y-3">
+        {/* Bottom Status Bar + Magnetic Magic-UI Style Footer Dock */}
+        <div className="mt-6 space-y-5">
           <div className="max-w-5xl mx-auto pb-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-[var(--fg-muted)] border-b border-[var(--border)]/70">
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
@@ -118,140 +175,18 @@ export function ContactColophon() {
             </div>
           </div>
 
-          {/* Complete Footer Channels Row (All Fixed & Verified Links) */}
-          <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-2.5 font-mono text-[10.5px] sm:text-[11px] text-[var(--fg-muted)]">
-            <p className="order-2 lg:order-1 text-[var(--fg)] font-medium whitespace-nowrap">
+          <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+            <p className="order-2 lg:order-1 font-mono text-[11px] text-[var(--fg)] font-medium whitespace-nowrap">
               &copy; {new Date().getFullYear()} Yashvardhan Borude
             </p>
 
-            <nav
-              aria-label="Footer Channels"
-              className="order-1 lg:order-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3 whitespace-nowrap"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    window.dispatchEvent(new CustomEvent("open-resume-modal"));
-                  }
-                }}
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors cursor-pointer"
-              >
-                <FileText className="h-3 w-3 text-[var(--accent)]" />
-                <span>Resume</span>
-              </button>
+            <div className="order-1 lg:order-2">
+              <MagneticDock items={dockItems} />
+            </div>
 
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
-              >
-                <Linkedin className="h-3 w-3 text-[var(--accent)]" />
-                <span>LinkedIn</span>
-              </a>
-
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <a
-                href={profile.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
-              >
-                <Github className="h-3 w-3 text-[var(--accent)]" />
-                <span>GitHub</span>
-              </a>
-
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <a
-                href={profile.leetcode}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
-              >
-                <Terminal className="h-3 w-3 text-[#FFA116]" />
-                <span>LeetCode</span>
-              </a>
-
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <a
-                href={profile.codeforces}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
-              >
-                <Terminal className="h-3 w-3 text-[var(--accent)]" />
-                <span>Codeforces</span>
-              </a>
-
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <a
-                href={profile.codechef}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
-              >
-                <span>CodeChef</span>
-              </a>
-
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <a
-                href={profile.hackerrank}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
-              >
-                <span>HackerRank</span>
-              </a>
-
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <a
-                href={`mailto:${profile.email}`}
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
-              >
-                <Mail className="h-3 w-3 text-[var(--accent)]" />
-                <span>Email</span>
-              </a>
-
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    window.dispatchEvent(new CustomEvent("replay-preloader"));
-                  }
-                }}
-                className="group flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors cursor-pointer"
-                aria-label="Replay Intro Sequence (Shortcut: Shift + I)"
-              >
-                <Sparkles className="h-3 w-3 text-[var(--accent)] transition-transform group-hover:rotate-12" />
-                <span>Replay Intro</span>
-                <kbd className="hidden sm:inline-block text-[9px] px-1 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[var(--fg-muted)] font-mono">
-                  ⇧I
-                </kbd>
-              </button>
-
-              <span className="text-[var(--border)]" aria-hidden="true">•</span>
-
-              <button
-                type="button"
-                onClick={scrollToTop}
-                className="group flex items-center gap-1 hover:text-[var(--fg)] transition-colors cursor-pointer"
-                aria-label="Scroll to top of page"
-              >
-                <span>Back to Top</span>
-                <ArrowUp className="h-3 w-3 text-[var(--accent)] transition-transform group-hover:-translate-y-0.5" />
-              </button>
-            </nav>
+            <div className="order-3 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)] whitespace-nowrap">
+              PCCOE Pune · 8.86 CGPA
+            </div>
           </div>
         </div>
       </div>
