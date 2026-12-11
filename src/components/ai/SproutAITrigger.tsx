@@ -47,10 +47,10 @@ export function SproutAITrigger({ isOpen, onToggle }: SproutAITriggerProps) {
         onClick={onToggle}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        aria-label={isOpen ? "Close Sprout companion (Press Escape)" : "Ask Sprout AI (Press ⌘K)"}
+        aria-label={isOpen ? "Close Sprout companion (Press Escape)" : "Ask Sprout AI (Press ⌘/)"}
         aria-expanded={isOpen}
         aria-controls="sprout-chat-companion"
-        title={isOpen ? "Close Sprout (Esc)" : "Ask Sprout (⌘K)"}
+        title={isOpen ? "Close Sprout (Esc)" : "Ask Sprout (⌘/)"}
         className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full transition-all duration-300 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 active:scale-90 cursor-pointer"
         style={{
           filter: isDarkMode

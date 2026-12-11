@@ -6,13 +6,13 @@ import {
   carouselPlaceholderProjects,
   archiveProjects,
   ProjectItem,
-  ArchiveWorkItem,
 } from "@/data/carouselProjects";
 import { ShivkushDiagram } from "./ProjectDiagrams";
 import { LiquidArtPlane } from "./LiquidArtPlane";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { MagneticPill } from "@/components/ui/MagneticPill";
 import { useTheme } from "@/context/ThemeContext";
+import { playPaperFlick, playSoftClick } from "@/lib/tactileSound";
 import {
   ArrowUpRight,
   Github,
@@ -22,7 +22,205 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useTransform,
+  MotionValue,
+} from "framer-motion";
+
+interface OrigamiProjectCardProps {
+  project: ProjectItem;
+  index: number;
+  total: number;
+  deckProgress: MotionValue<number>;
+  isDesktop: boolean;
+  onInspect: (project: ProjectItem) => void;
+  setSpreadRef: (el: HTMLElement | null) => void;
+}
+
+function OrigamiProjectCard({
+  project,
+  index,
+  total,
+  deckProgress,
+  isDesktop,
+  onInspect,
+  setSpreadRef,
+}: OrigamiProjectCardProps) {
+  const isLast = index === total - 1;
+  const segStart = index / total + 0.03;
+  const segEnd = Math.min(1, (index + 1.05) / total);
+  const targetScale = 0.905 + index * 0.016;
+
+  const scale = useTransform(
+    deckProgress,
+    [segStart, segEnd],
+    isLast || !isDesktop ? [1, 1] : [1, targetScale]
+  );
+  const rotateX = useTransform(
+    deckProgress,
+    [segStart, segEnd],
+    isLast || !isDesktop ? [0, 0] : [0, -3.5]
+  );
+  const foldY = useTransform(
+    deckProgress,
+    [segStart, segEnd],
+    isLast || !isDesktop ? [0, 0] : [0, -12]
+  );
+  const dimOpacity = useTransform(
+    deckProgress,
+    [segStart, segEnd],
+    isLast || !isDesktop ? [0, 0] : [0, 0.22]
+  );
+
+  return (
+    <div
+      ref={setSpreadRef}
+      style={
+        isDesktop
+          ? { top: `${82 + index * 22}px`, zIndex: 10 + index }
+          : undefined
+      }
+      className="lg:sticky transition-shadow duration-300"
+    >
+      <motion.article
+        style={{
+          scale,
+          rotateX,
+          y: foldY,
+          transformPerspective: 1200,
+          transformOrigin: "top center",
+        }}
+        className="group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] shadow-[0_24px_64px_rgba(0,0,0,0.16)] will-change-transform transition-colors duration-300 hover:border-[var(--accent)]/60"
+      >
+        {/* Ambient fold dim veil as deeper plates stack beneath */}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: dimOpacity }}
+          className="pointer-events-none absolute inset-0 z-20 bg-black"
+        />
+
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center p-5 sm:p-8 lg:p-10">
+          {/* Interactive Liquid-Silk WebGL Artwork (7 Cols) */}
+          <div className="lg:col-span-7">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => onInspect(project)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onInspect(project);
+                }
+              }}
+              data-cursor-label="UNFOLD STORY"
+              aria-label={`Open full story for ${project.title}`}
+              className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] shadow-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <LiquidArtPlane src={project.src} alt={project.alt} />
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 via-black/15 to-transparent"
+              />
+              <div className="pointer-events-none absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between text-white/90 font-mono text-[10px] uppercase tracking-[0.14em]">
+                <span className="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 tabular-nums">
+                  {project.index} · {project.category}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15">
+                  {project.year}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Concise Recruiter Narrative + Proof Points (5 Cols) */}
+          <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
+                <span className="font-semibold">{project.roleOrType}</span>
+                <span className="text-[var(--fg-subtle)] tabular-nums">
+                  FOLIO {project.index} / 0{total}
+                </span>
+              </div>
+
+              <h3 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] text-[var(--fg)] tracking-[-0.025em] leading-[1.02]">
+                {project.title}
+              </h3>
+
+              <p className="font-display text-sm sm:text-base font-medium text-[var(--fg)]/90 leading-snug">
+                {project.humanHook}
+              </p>
+
+              <p className="font-sans text-xs sm:text-sm leading-[1.68] text-[var(--fg-muted)] max-w-prose [text-wrap:pretty]">
+                {project.humanStory}
+              </p>
+            </div>
+
+            {/* Clean Hairline Metrics Row */}
+            <div className="grid grid-cols-3 gap-3 border-y border-[var(--border)] py-3.5">
+              {project.humanMetrics.map((m, mIdx) => (
+                <div key={mIdx} className="space-y-1">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)] truncate">
+                    {m.label}
+                  </span>
+                  <span className="block font-mono text-xs sm:text-sm font-semibold text-[var(--fg)] tabular-nums">
+                    {m.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Action Bar */}
+            <div className="pt-0.5 flex flex-wrap items-center gap-2.5">
+              <MagneticPill
+                as="button"
+                type="button"
+                variant="primary"
+                cursorLabel="EXPLORE"
+                onClick={() => onInspect(project)}
+                className="px-4 py-2 font-mono text-xs font-semibold"
+              >
+                <span>Explore Story</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </MagneticPill>
+
+              {project.liveUrl && (
+                <MagneticPill
+                  as="a"
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="secondary"
+                  cursorLabel="LIVE SITE"
+                  className="px-4 py-2 font-mono text-xs"
+                >
+                  <span>Live Demo</span>
+                  <ExternalLink className="h-3 w-3" />
+                </MagneticPill>
+              )}
+
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="GITHUB"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--accent)] font-mono text-xs transition-colors"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  <span>Code</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </motion.article>
+    </div>
+  );
+}
 
 export function SelectedWork() {
   const { theme } = useTheme();
@@ -31,16 +229,28 @@ export function SelectedWork() {
   const [activeMoodIndex, setActiveMoodIndex] = useState(0);
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [modalTab, setModalTab] = useState<"story" | "engineering">("story");
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [activeShutter, setActiveShutter] = useState(0);
+
+  const deckRef = useRef<HTMLDivElement | null>(null);
   const spreadRefs = useRef<(HTMLElement | null)[]>([]);
 
-  // Floating hover preview state for Dennis Snellenberg–style archive list
-  const [hoveredArchive, setHoveredArchive] = useState<ArchiveWorkItem | null>(null);
-  const previewX = useMotionValue(-300);
-  const previewY = useMotionValue(-300);
-  const smoothPreviewX = useSpring(previewX, { stiffness: 260, damping: 28, mass: 0.5 });
-  const smoothPreviewY = useSpring(previewY, { stiffness: 260, damping: 28, mass: 0.5 });
+  const { scrollYProgress: deckProgress } = useScroll({
+    target: deckRef,
+    offset: ["start start", "end end"],
+  });
 
-  // Track which flagship chapter is centered in viewport for ambient color wash
+  useEffect(() => {
+    const checkViewport = () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setIsDesktop(window.innerWidth >= 1024 && !reduced);
+    };
+    checkViewport();
+    window.addEventListener("resize", checkViewport, { passive: true });
+    return () => window.removeEventListener("resize", checkViewport);
+  }, []);
+
+  // Track active chapter mood wash
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
     const observers: IntersectionObserver[] = [];
@@ -74,6 +284,7 @@ export function SelectedWork() {
   });
 
   const openProjectModal = (project: ProjectItem) => {
+    playPaperFlick();
     setActiveProject(project);
     setModalTab("story");
     if (typeof window !== "undefined") {
@@ -85,6 +296,7 @@ export function SelectedWork() {
   };
 
   const closeProjectModal = () => {
+    playSoftClick();
     setActiveProject(null);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -93,14 +305,16 @@ export function SelectedWork() {
     }
   };
 
+  const handleShutterActivate = (idx: number) => {
+    if (activeShutter !== idx) {
+      setActiveShutter(idx);
+      playPaperFlick();
+    }
+  };
+
   const activeMood =
     carouselPlaceholderProjects[activeMoodIndex] || carouselPlaceholderProjects[0];
   const moodTint = isLight ? activeMood.moodLight : activeMood.moodDark;
-
-  const handleArchivePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    previewX.set(e.clientX + 28);
-    previewY.set(e.clientY - 110);
-  };
 
   return (
     <section
@@ -118,7 +332,7 @@ export function SelectedWork() {
           aria-hidden="true"
         >
           <div
-            className="absolute inset-0 w-full h-full bg-cover bg-center opacity-25 mix-blend-multiply"
+            className="absolute inset-0 w-full h-full bg-cover bg-center opacity-22 mix-blend-multiply"
             style={{ backgroundImage: `url('/images/ghibli-mossy-waterfall.jpg')` }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[var(--bg)] via-transparent to-[var(--bg)] opacity-90" />
@@ -136,7 +350,7 @@ export function SelectedWork() {
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-16 pt-12 sm:pt-16">
-        {/* Section Editorial Header (12-Column Asymmetric Tension) */}
+        {/* Section Editorial Header */}
         <div className="mb-12 sm:mb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-10 border-b border-[var(--border)]">
           <div className="lg:col-span-7">
             <span className="font-mono text-[11px] text-[var(--accent)] tracking-[0.14em] uppercase font-semibold flex items-center gap-2">
@@ -150,161 +364,40 @@ export function SelectedWork() {
 
           <div className="lg:col-span-5 flex flex-col justify-end lg:items-end">
             <p className="font-sans text-sm sm:text-base leading-[1.65] text-[var(--fg-muted)] max-w-prose [text-wrap:pretty]">
-              Five flagship stories spanning healthcare AI, financial fraud clarity, commercial software, desktop performance, and local-first design.
+              Five flagship stories stacked as an interactive archival deck — scroll to fold each plate into depth, or unfold any story.
             </p>
           </div>
         </div>
 
-        {/* 5 Editorial Magazine Flagship Spreads */}
-        <div className="divide-y divide-[var(--border)]">
-          {carouselPlaceholderProjects.map((project, index) => {
-            const imageLeft = index % 2 === 0;
-
-            return (
-              <article
-                key={project.id}
-                ref={(el) => {
-                  spreadRefs.current[index] = el;
-                }}
-                className="group py-14 sm:py-20 first:pt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
-              >
-                {/* Artwork Column (7 Cols) */}
-                <div
-                  className={`lg:col-span-7 ${
-                    imageLeft ? "lg:order-1" : "lg:order-2"
-                  }`}
-                >
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => openProjectModal(project)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        openProjectModal(project);
-                      }
-                    }}
-                    data-cursor-label="VIEW STORY"
-                    aria-label={`Open full story for ${project.title}`}
-                    className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] shadow-2xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                  >
-                    <LiquidArtPlane src={project.src} alt={project.alt} />
-
-                    {/* Soft Bottom Scrim + Quiet Museum Index */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
-                    />
-                    <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between text-white/90 font-mono text-[10px] uppercase tracking-[0.14em]">
-                      <span className="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15 tabular-nums">
-                        {project.index} · {project.category}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/15">
-                        {project.year}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Narrative Story Column (5 Cols) */}
-                <div
-                  className={`lg:col-span-5 flex flex-col justify-between space-y-5 ${
-                    imageLeft ? "lg:order-2" : "lg:order-1"
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
-                      <span className="font-semibold">{project.roleOrType}</span>
-                      <span className="text-[var(--fg-subtle)] tabular-nums">{project.index} / 05</span>
-                    </div>
-
-                    <h3 className="font-serif text-3xl sm:text-5xl text-[var(--fg)] tracking-[-0.025em] leading-[1.02]">
-                      {project.title}
-                    </h3>
-
-                    <p className="font-display text-sm sm:text-base font-medium text-[var(--fg)]/90 leading-snug">
-                      {project.humanHook}
-                    </p>
-
-                    <p className="font-sans text-sm leading-[1.7] text-[var(--fg-muted)] max-w-prose [text-wrap:pretty]">
-                      {project.humanStory}
-                    </p>
-                  </div>
-
-                  {/* Clean Hairline Metrics Row */}
-                  <div className="grid grid-cols-3 gap-3 border-y border-[var(--border)] py-4">
-                    {project.humanMetrics.map((m, mIdx) => (
-                      <div key={mIdx} className="space-y-1">
-                        <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                          {m.label}
-                        </span>
-                        <span className="block font-mono text-xs sm:text-sm font-semibold text-[var(--fg)] tabular-nums">
-                          {m.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Action Row */}
-                  <div className="pt-1 flex flex-wrap items-center gap-2.5">
-                    <MagneticPill
-                      as="button"
-                      type="button"
-                      variant="primary"
-                      cursorLabel="EXPLORE"
-                      onClick={() => openProjectModal(project)}
-                      className="px-4 py-2 font-mono text-xs font-semibold"
-                    >
-                      <span>Explore Story</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </MagneticPill>
-
-                    {project.liveUrl && (
-                      <MagneticPill
-                        as="a"
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant="secondary"
-                        cursorLabel="LIVE SITE"
-                        className="px-4 py-2 font-mono text-xs"
-                      >
-                        <span>Live Demo</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </MagneticPill>
-                    )}
-
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-cursor-label="GITHUB"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--accent)] font-mono text-xs transition-colors"
-                      >
-                        <Github className="h-3.5 w-3.5" />
-                        <span>Code</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        {/* PART A: ORIGAMI DEPTH-FOLDING STICKY PROJECT DECK */}
+        <div
+          ref={deckRef}
+          className="relative space-y-10 sm:space-y-14 lg:space-y-24 pb-8"
+        >
+          {carouselPlaceholderProjects.map((project, index) => (
+            <OrigamiProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              total={carouselPlaceholderProjects.length}
+              deckProgress={deckProgress}
+              isDesktop={isDesktop}
+              onInspect={openProjectModal}
+              setSpreadRef={(el) => {
+                spreadRefs.current[index] = el;
+              }}
+            />
+          ))}
         </div>
 
-        {/* Dennis Snellenberg–style Floating-Preview Hairline Archive Index */}
-        <div
-          className="mt-12 sm:mt-16 pt-12 border-t border-[var(--border)] relative"
-          onPointerMove={handleArchivePointerMove}
-          onPointerLeave={() => setHoveredArchive(null)}
-        >
+        {/* PART B: KINETIC ACCORDION SHUTTER GALLERY ("More Verified Works") */}
+        <div className="mt-20 sm:mt-28 pt-14 border-t border-[var(--border)] relative">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold block">
                 More Verified Works
               </span>
-              <h3 className="mt-1 font-serif text-2xl sm:text-4xl text-[var(--fg)] tracking-tight">
+              <h3 className="mt-1 font-serif text-3xl sm:text-4xl text-[var(--fg)] tracking-tight">
                 Hackathons &amp; Foundations
               </h3>
             </div>
@@ -318,60 +411,101 @@ export function SelectedWork() {
             </Link>
           </div>
 
-          <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-            {archiveProjects.map((item) => (
-              <Link
-                key={item.id}
-                href={`/projects/${item.slug}`}
-                onPointerEnter={() => setHoveredArchive(item)}
-                data-cursor-label="READ BRIEF"
-                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6 py-5 sm:py-7 px-2 hover:px-4 transition-all duration-300 hover:bg-[var(--surface)]/50"
-              >
-                <div className="space-y-1">
-                  <span className="font-serif text-2xl sm:text-3xl text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors block">
-                    {item.title}
-                  </span>
-                  <span className="font-sans text-xs sm:text-sm text-[var(--fg-muted)] block">
-                    {item.summary}
-                  </span>
-                </div>
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] overflow-hidden flex flex-col lg:flex-row lg:h-[460px] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border)] shadow-xl">
+            {archiveProjects.map((item, idx) => {
+              const isActive = activeShutter === idx;
+              const numLabel = `0${idx + 6}`;
 
-                <div className="flex items-center gap-4 sm:gap-6 shrink-0 font-mono text-xs text-[var(--fg-muted)]">
-                  <span className="hidden md:inline-block">{item.category}</span>
-                  <span className="tabular-nums text-[var(--fg-subtle)]">{item.year}</span>
-                  <ArrowUpRight className="h-4 w-4 text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* Floating Spring Image Preview Capsule (Desktop Fine Pointer) */}
-          <AnimatePresence>
-            {hoveredArchive && (
-              <motion.div
-                key={hoveredArchive.id}
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.72, rotate: -4 }}
-                animate={{ opacity: 1, scale: 1, rotate: -2 }}
-                exit={{ opacity: 0, scale: 0.72, rotate: -4 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                style={{ left: smoothPreviewX, top: smoothPreviewY }}
-                className="hidden lg:block fixed z-40 pointer-events-none w-72 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-card)] shadow-2xl"
-              >
-                <div className="aspect-[16/10] w-full overflow-hidden">
+              return (
+                <div
+                  key={item.id}
+                  onMouseEnter={() => handleShutterActivate(idx)}
+                  onFocus={() => handleShutterActivate(idx)}
+                  onClick={() => handleShutterActivate(idx)}
+                  tabIndex={0}
+                  data-cursor-label={isActive ? "OPEN CASE STUDY" : "EXPAND SHUTTER"}
+                  className={`group relative overflow-hidden cursor-pointer transition-[flex-grow,min-height] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none ${
+                    isActive
+                      ? "min-h-[340px] lg:min-h-0 lg:flex-[3.4]"
+                      : "min-h-[110px] lg:min-h-0 lg:flex-[1]"
+                  }`}
+                >
+                  {/* Full-bleed Dedicated Nano Banana 3 Cover */}
                   <img
-                    src={hoveredArchive.previewImage}
-                    alt=""
-                    className="w-full h-full object-cover"
+                    src={item.previewImage}
+                    alt={item.title}
+                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isActive
+                        ? "scale-100 opacity-100 brightness-95"
+                        : "scale-110 opacity-45 grayscale-[30%] brightness-50"
+                    }`}
                   />
+
+                  {/* Scrim Overlay */}
+                  <div
+                    aria-hidden="true"
+                    className={`absolute inset-0 transition-opacity duration-500 ${
+                      isActive
+                        ? "bg-gradient-to-t from-black/85 via-black/35 to-black/15"
+                        : "bg-black/55"
+                    }`}
+                  />
+
+                  {/* Active Panel Expanded Content */}
+                  {isActive ? (
+                    <div className="relative z-10 h-full flex flex-col justify-between p-6 sm:p-8 text-white">
+                      <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em]">
+                        <span className="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 tabular-nums">
+                          {numLabel} · {item.category}
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 tabular-nums">
+                          {item.year}
+                        </span>
+                      </div>
+
+                      <div className="space-y-3 max-w-lg">
+                        <h4 className="font-serif text-2xl sm:text-4xl tracking-tight leading-tight text-white">
+                          {item.title}
+                        </h4>
+                        <p className="font-sans text-xs sm:text-sm text-white/85 leading-relaxed">
+                          {item.summary}
+                        </p>
+                        <div className="pt-2 flex flex-wrap items-center gap-3">
+                          <Link
+                            href={`/projects/${item.slug}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              playSoftClick();
+                            }}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-black font-mono text-xs font-semibold hover:bg-white/90 transition-colors"
+                          >
+                            <span>Read Case Study</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </Link>
+                          <span className="font-mono text-[11px] text-white/75">
+                            {item.outcome}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Inactive Shutter Spine */
+                    <div className="relative z-10 h-full flex lg:flex-col items-center justify-between p-5 sm:p-6 text-white/80">
+                      <span className="font-mono text-xs tracking-[0.16em] tabular-nums font-semibold">
+                        {numLabel}
+                      </span>
+                      <span className="font-serif text-lg sm:text-xl tracking-tight text-white/90 lg:[writing-mode:vertical-rl] lg:rotate-180 truncate max-w-[260px]">
+                        {item.title}
+                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-white/60 tabular-nums">
+                        {item.year}
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <div className="px-3.5 py-2.5 flex items-center justify-between font-mono text-[10px] text-[var(--fg-muted)] bg-[var(--surface)]">
-                  <span className="truncate">{hoveredArchive.outcome}</span>
-                  <span className="text-[var(--accent)] shrink-0 ml-2">{hoveredArchive.year}</span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -392,7 +526,7 @@ export function SelectedWork() {
               animate={{ opacity: 1, y: 0, scale: 1, borderRadius: "1rem" }}
               exit={{ opacity: 0, y: 30, scale: 0.96, borderRadius: "2rem" }}
               transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-[var(--border)] bg-[var(--surface)] shadow-2xl p-6 sm:p-9 space-y-6"
+              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-[var(--border)] bg-[var(--surface)] shadow-2xl p-5 sm:p-9 space-y-6"
             >
               {/* Modal Top Bar */}
               <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-5">
@@ -425,7 +559,10 @@ export function SelectedWork() {
               <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3 font-mono text-xs">
                 <button
                   type="button"
-                  onClick={() => setModalTab("story")}
+                  onClick={() => {
+                    playSoftClick();
+                    setModalTab("story");
+                  }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
                     modalTab === "story"
                       ? "bg-[var(--fg)] text-[var(--bg)] font-semibold"
@@ -437,7 +574,10 @@ export function SelectedWork() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setModalTab("engineering")}
+                  onClick={() => {
+                    playSoftClick();
+                    setModalTab("engineering");
+                  }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-colors cursor-pointer ${
                     modalTab === "engineering"
                       ? "bg-[var(--fg)] text-[var(--bg)] font-semibold"

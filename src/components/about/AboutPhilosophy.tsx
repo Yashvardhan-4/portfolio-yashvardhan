@@ -17,6 +17,7 @@ import { profile } from "@/data/profile";
 import { CountUp } from "@/components/ui/CountUp";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { useTheme } from "@/context/ThemeContext";
+import { playPaperFlick } from "@/lib/tactileSound";
 
 interface KeepsakeItem {
   id: string;
@@ -241,6 +242,7 @@ function KeepsakeCard({ item, index, viewMode, isDesktop, deskRef }: KeepsakeCar
     if (dist > 7) return; // Ignore drag release
 
     setFlipped((prev) => !prev);
+    playPaperFlick();
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("sprout-chapter-react"));
     }
@@ -256,9 +258,21 @@ function KeepsakeCard({ item, index, viewMode, isDesktop, deskRef }: KeepsakeCar
 
   const foilGradient =
     item.sealTone === "gold"
-      ? `radial-gradient(circle at ${foilPos.x}% ${foilPos.y}%, rgba(251, 191, 36, 0.22), rgba(217, 119, 6, 0.05) 45%, transparent 72%)`
+      ? `radial-gradient(circle at ${foilPos.x}% ${foilPos.y}%, rgba(251, 191, 36, 0.28), rgba(217, 119, 6, 0.08) 42%, transparent 72%), linear-gradient(125deg, transparent ${Math.max(
+          0,
+          foilPos.x - 18
+        )}%, rgba(253, 230, 138, 0.26) ${foilPos.x}%, transparent ${Math.min(
+          100,
+          foilPos.x + 18
+        )}%)`
       : item.sealTone === "silver"
-      ? `radial-gradient(circle at ${foilPos.x}% ${foilPos.y}%, rgba(226, 232, 240, 0.22), rgba(148, 163, 184, 0.05) 45%, transparent 72%)`
+      ? `radial-gradient(circle at ${foilPos.x}% ${foilPos.y}%, rgba(226, 232, 240, 0.28), rgba(148, 163, 184, 0.08) 42%, transparent 72%), linear-gradient(125deg, transparent ${Math.max(
+          0,
+          foilPos.x - 18
+        )}%, rgba(248, 250, 252, 0.28) ${foilPos.x}%, transparent ${Math.min(
+          100,
+          foilPos.x + 18
+        )}%)`
       : "none";
 
   return (

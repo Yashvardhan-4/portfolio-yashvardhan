@@ -2,22 +2,20 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { projects } from "@/data/projects";
-import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { SectionCrosshairHeader } from "@/components/ui/GridHairline";
+import { MinimalEditorialNav } from "@/components/navigation/MinimalEditorialNav";
+import { ArrowLeft, ArrowUpRight, ExternalLink, CheckCircle2 } from "lucide-react";
 
 const SITE_URL = "https://www.yashvardhanborude.tech";
 
 export const metadata: Metadata = {
-  title: "Project Repository Archive",
+  title: "Complete Project Archive",
   description:
-    "Complete register of production software contracts, hackathon MVPs, and computational architectures engineered by Yashvardhan Borude (PCCOE Pune).",
-  alternates: {
-    canonical: `${SITE_URL}/projects`,
-  },
+    "Full register of AI research systems, financial crime studios, paid commercial contracts, desktop software, and hackathon builds by Yashvardhan Borude.",
+  alternates: { canonical: `${SITE_URL}/projects` },
   openGraph: {
-    title: "Project Repository Archive — Yashvardhan Borude",
+    title: "Complete Project Archive — Yashvardhan Borude",
     description:
-      "Explore production software contracts, hackathon MVPs, and computational architectures engineered by Yashvardhan Borude.",
+      "Explore AI healthcare models, financial intelligence software, commercial web systems, and native desktop products engineered by Yashvardhan Borude.",
     url: `${SITE_URL}/projects`,
     siteName: "Yashvardhan Borude Portfolio",
     locale: "en_US",
@@ -25,9 +23,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Project Repository Archive — Yashvardhan Borude",
+    title: "Complete Project Archive — Yashvardhan Borude",
     description:
-      "Explore production software contracts, hackathon MVPs, and computational architectures engineered by Yashvardhan Borude.",
+      "Explore AI healthcare models, financial intelligence software, commercial web systems, and native desktop products.",
   },
 };
 
@@ -44,141 +42,122 @@ export default function ProjectsArchivePage() {
     })),
   };
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Projects Archive",
-        item: `${SITE_URL}/projects`,
-      },
-    ],
-  };
-
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
-      <div className="py-12 sm:py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Navigation Breadcrumb */}
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors duration-300">
+        <MinimalEditorialNav />
+
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-16 pt-28 sm:pt-32 pb-20 sm:pb-28">
           <div className="mb-8">
             <Link
               href="/"
               className="inline-flex items-center gap-2 font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>RETURN TO PRIMARY FOLIO</span>
+              <span>RETURN TO EXHIBITION</span>
             </Link>
           </div>
 
-          {/* Header */}
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-8 items-start mb-12 border-b border-[var(--border)] pb-8">
-            <div className="lg:col-span-5">
-              <SectionCrosshairHeader
-                index="ARCHIVE"
-                tag="PROJECT REGISTER"
-                title="Architectural Systems Ledger."
-              />
+          <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12 border-b border-[var(--border)] pb-10">
+            <div className="lg:col-span-7">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold block">
+                Archive · Complete Register
+              </span>
+              <h1 className="mt-2 font-serif text-4xl sm:text-6xl font-normal tracking-[-0.025em] text-[var(--fg)] leading-[0.98]">
+                Every system shipped.
+              </h1>
             </div>
-            <div className="lg:col-span-7 flex flex-col justify-end">
-              <p className="max-w-prose text-base leading-[1.65] text-[var(--fg-muted)]">
-                Full index of candidate architectures, contract deliverables, hackathon MVPs, and machine learning
-                pipelines. Each system is documented with problem constraints, technical decisions, and status verification.
+            <div className="lg:col-span-5">
+              <p className="font-sans text-sm sm:text-base leading-[1.68] text-[var(--fg-muted)] max-w-prose [text-wrap:pretty]">
+                Eight verified builds spanning deep learning research, financial intelligence, paid full-stack commercial contracts, desktop tools, and national hackathon sprints.
               </p>
             </div>
-          </div>
+          </header>
 
-          {/* Full Ledger Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border)] border border-[var(--border)]">
+          {/* Exposed Hairline Exhibition Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border)] border border-[var(--border)] rounded-2xl overflow-hidden">
             {projects.map((project, idx) => (
-              <div
+              <article
                 key={project.id}
-                className="bg-[var(--bg)] p-6 sm:p-8 flex flex-col justify-between hover:bg-[var(--surface)] transition-all"
+                className="group bg-[var(--bg)] p-6 sm:p-8 flex flex-col justify-between hover:bg-[var(--surface)] transition-colors duration-300"
               >
                 <div>
-                  <div className="flex items-center justify-between font-mono text-[11px] text-[var(--fg-muted)] mb-3">
-                    <span className="text-[var(--accent)]">[SYSTEM-0{idx + 1}]</span>
-                    <span className="border border-[var(--border)] bg-[var(--surface-raised)] px-2 py-0.5 text-[var(--fg)]">
-                      {project.status}
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="block relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-card)] mb-6"
+                  >
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  </Link>
+
+                  <div className="flex items-center justify-between font-mono text-[11px] text-[var(--fg-muted)] mb-2.5">
+                    <span className="text-[var(--accent)] font-semibold tabular-nums">
+                      0{idx + 1} · {project.year}
+                    </span>
+                    <span className="border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 rounded-full text-[10px] uppercase">
+                      {project.statusShort}
                     </span>
                   </div>
 
-                  <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[var(--fg)]">
+                  <h2 className="font-serif text-2xl sm:text-3xl text-[var(--fg)] tracking-tight leading-snug">
                     {project.title}
                   </h2>
-                  <p className="mt-1 font-mono text-xs text-[var(--accent)]">
-                    {project.category} &bull; {project.year}
-                  </p>
 
-                  <p className="mt-4 text-sm leading-relaxed text-[var(--fg-muted)]">
+                  <p className="mt-2.5 font-sans text-xs sm:text-sm leading-relaxed text-[var(--fg-muted)]">
                     {project.brief}
                   </p>
 
-                  {/* Architecture Highlights */}
-                  <div className="mt-6 border-t border-[var(--border-subtle)] pt-4">
-                    <span className="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)] block mb-2">
-                      Key Implementations
-                    </span>
-                    <ul className="flex flex-col gap-2 text-xs text-[var(--fg-muted)]">
-                      {project.architecture.slice(0, 3).map((item, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)] mt-0.5 shrink-0" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Tech Pills */}
-                  <div className="mt-6 flex flex-wrap gap-1 font-mono text-[10px]">
-                    {project.technologies.map((t) => (
-                      <span
-                        key={t}
-                        className="border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[var(--fg-muted)]"
-                      >
-                        {t}
-                      </span>
+                  <ul className="mt-5 border-t border-[var(--border)] pt-4 space-y-2 text-xs text-[var(--fg-muted)]">
+                    {project.architecture.slice(0, 2).map((item, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)] mt-0.5 shrink-0" />
+                        <span>{item}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
-                {/* Actions */}
-                <div className="mt-8 pt-4 border-t border-[var(--border)] flex items-center justify-between">
+                <div className="mt-6 pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
                   <Link
                     href={`/projects/${project.slug}`}
                     className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--accent)] hover:underline"
                   >
-                    <span>INSPECT FULL CASE STUDY</span>
+                    <span>Read Case Study</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
 
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                    >
-                      GITHUB &rarr;
-                    </a>
-                  )}
+                  <div className="flex items-center gap-3 font-mono text-xs text-[var(--fg-muted)]">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 hover:text-[var(--fg)]"
+                      >
+                        <span>Live</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-[var(--fg)]"
+                      >
+                        GitHub →
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>

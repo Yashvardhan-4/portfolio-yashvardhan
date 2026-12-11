@@ -68,7 +68,7 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
     return true;
   }, []);
 
-  // Launch the crisp 2.3-second calibration wave into duality chamber
+  // Launch the crisp 1.15-second calibration wave into duality chamber
   const startPreloaderSequence = useCallback(() => {
     setMounted(true);
     setPhase("CALIBRATION");
@@ -78,8 +78,20 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setPhase("DUALITY");
-    }, 2300);
+    }, 1150);
   }, [rawSplit]);
+
+  const skipIntro = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    try {
+      sessionStorage.setItem("yashvardhan_preloader_seen_v2", "true");
+    } catch {}
+    setIsDissolving(true);
+    setTimeout(() => {
+      setPhase("COMPLETE");
+      onComplete?.();
+    }, 280);
+  }, [onComplete]);
 
   // Initial mount check
   useEffect(() => {
@@ -224,6 +236,17 @@ export function SitePreloader({ onComplete }: SitePreloaderProps) {
             : "#050508",
       }}
     >
+      {/* Always-available Skip Intro control for fast recruiter access */}
+      {phase !== "PORTAL_EXPANDING" && (
+        <button
+          type="button"
+          onClick={skipIntro}
+          aria-label="Skip intro"
+          className="fixed top-5 right-5 z-[60] px-3.5 py-1.5 rounded-full border border-white/25 bg-black/55 backdrop-blur-md text-white/90 hover:text-white hover:border-white/50 font-mono text-[11px] tracking-wider uppercase transition-all cursor-pointer"
+        >
+          Skip Intro →
+        </button>
+      )}
       <AnimatePresence>
         {/* ─────────────────────────────────────────────────────────────
             STAGE 1: BRAND HARMONY PRELOADER (PURE MONUMENTAL TYPOGRAPHY

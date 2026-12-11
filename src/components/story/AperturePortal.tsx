@@ -7,23 +7,32 @@ import { useTheme } from "@/context/ThemeContext";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 
 /**
- * Active Theory × Locomotive Zoom-Through Aperture Interlude.
- * As the visitor scrolls through this calm breathing chamber, the central living
- * window smoothly scales edge-to-edge while the flanking display type parts,
- * dissolving organically into the Contact Postcard finale.
+ * Seamless Iris Horizon Warp.
+ * A bespoke wide horizon painting breathes open smoothly from a central keyhole
+ * to full-screen width via scroll-linked CSS clip-path, melting organically into
+ * the Contact Postcard finale with zero jarring jump.
  */
 export function AperturePortal() {
   const { theme } = useTheme();
   const isLight = theme === "light";
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile, { passive: true });
+
+    return () => {
+      mq.removeEventListener("change", handler);
+      window.removeEventListener("resize", checkMobile);
+    };
   }, []);
 
   const { scrollYProgress } = useScroll({
@@ -31,12 +40,20 @@ export function AperturePortal() {
     offset: ["start start", "end end"],
   });
 
-  const portalScale = useTransform(scrollYProgress, [0.05, 0.85], [0.92, 5.6]);
-  const portalRadius = useTransform(scrollYProgress, [0.05, 0.75], ["9999px", "24px"]);
-  const leftWordX = useTransform(scrollYProgress, [0.02, 0.45], ["0%", "-140%"]);
-  const rightWordX = useTransform(scrollYProgress, [0.02, 0.45], ["0%", "140%"]);
+  // Scroll-driven iris expansion from centered rounded oval to full screen
+  const startClip = isMobile
+    ? "inset(18% 12% 18% 12% round 140px)"
+    : "inset(20% 33% 20% 33% round 220px)";
+  const endClip = "inset(0% 0% 0% 0% round 0px)";
+
+  const portalClip = useTransform(scrollYProgress, [0.06, 0.84], [startClip, endClip]);
+  const vistaScale = useTransform(scrollYProgress, [0.05, 0.9], [1.18, 1.0]);
+  const leftWordX = useTransform(scrollYProgress, [0.02, 0.42], ["0%", "-125%"]);
+  const rightWordX = useTransform(scrollYProgress, [0.02, 0.42], ["0%", "125%"]);
   const wordOpacity = useTransform(scrollYProgress, [0.02, 0.36], [1, 0]);
-  const innerCaptionOpacity = useTransform(scrollYProgress, [0.15, 0.45, 0.85], [0, 1, 1]);
+  const wordBlur = useTransform(scrollYProgress, [0.02, 0.36], ["blur(0px)", "blur(8px)"]);
+  const innerCaptionOpacity = useTransform(scrollYProgress, [0.22, 0.5, 0.9], [0, 1, 1]);
+  const innerCaptionY = useTransform(scrollYProgress, [0.22, 0.55], [22, 0]);
 
   if (reducedMotion) {
     return (
@@ -65,76 +82,72 @@ export function AperturePortal() {
   return (
     <section
       ref={containerRef}
-      aria-label="Aperture Portal Transition"
-      className="relative w-full h-[165vh] bg-[var(--bg)] transition-colors duration-300"
+      aria-label="Horizon Aperture Portal Transition"
+      className="relative w-full h-[135vh] bg-[var(--bg)] transition-colors duration-300"
     >
       <ElasticDivider fill="var(--bg)" className="-mt-10 sm:-mt-16 relative z-20" />
 
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex items-center justify-center px-5">
-        <div className="relative z-10 flex items-center justify-center gap-4 sm:gap-10 w-full max-w-7xl">
-          {/* Left Flanking Word */}
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden flex items-center justify-center">
+        {/* Background Ambient Horizon Iris (scroll-driven clip-path) */}
+        <motion.div
+          style={{ clipPath: portalClip }}
+          data-cursor-label="KEEP SCROLLING ↓"
+          className="absolute inset-0 will-change-[clip-path]"
+        >
+          <motion.img
+            style={{ scale: vistaScale }}
+            src={
+              isLight
+                ? "/images/portal-horizon-light.webp"
+                : "/images/portal-horizon-dark.webp"
+            }
+            alt={
+              isLight
+                ? "Sunlit hills and summer cumulus clouds vista"
+                : "Obsidian twilight stardust horizon over calm night water"
+            }
+            className="w-full h-full object-cover will-change-transform"
+          />
+
+          {/* Soft atmospheric scrim + seamless melt into Contact section */}
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 ${
+              isLight
+                ? "bg-gradient-to-b from-black/15 via-black/10 to-[var(--bg)]"
+                : "bg-gradient-to-b from-black/30 via-transparent to-[var(--bg)]"
+            }`}
+          />
+        </motion.div>
+
+        {/* Flanking Display Words Outside the Central Keyhole */}
+        <div className="pointer-events-none relative z-20 hidden md:flex items-center justify-between w-full max-w-6xl px-12">
           <motion.span
-            style={{ x: leftWordX, opacity: wordOpacity }}
-            className="hidden sm:block font-display text-4xl md:text-6xl lg:text-8xl font-semibold tracking-[-0.04em] text-[var(--fg)] select-none"
+            style={{ x: leftWordX, opacity: wordOpacity, filter: wordBlur }}
+            className="font-display text-6xl lg:text-8xl font-semibold tracking-[-0.04em] text-[var(--fg)] select-none will-change-transform"
           >
-            NEXT
+            SAY
           </motion.span>
-
-          {/* Expanding Living Aperture */}
-          <motion.div
-            style={{ scale: portalScale, borderRadius: portalRadius }}
-            data-cursor-label="SCROLL ↓"
-            className="relative w-[220px] h-[290px] sm:w-[270px] sm:h-[360px] shrink-0 overflow-hidden border border-[var(--border)] shadow-2xl will-change-transform flex items-center justify-center"
-          >
-            {/* Light Mode Sunlit Conservatory / Dark Mode Obsidian Velvet Aura */}
-            {isLight ? (
-              <>
-                <div
-                  className="absolute inset-0 bg-cover bg-center scale-110"
-                  style={{ backgroundImage: `url('/images/ghibli-countryside-summer.jpg')` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/35" />
-              </>
-            ) : (
-              <>
-                <div
-                  className="absolute inset-0 scale-110 bg-cover bg-center opacity-75"
-                  style={{ backgroundImage: `url('/images/obsidian-purple-aesthetic.gif')` }}
-                />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.28),rgba(5,5,8,0.75))]" />
-              </>
-            )}
-
-            {/* Inverse Counter-Scaled Serene Interior Phrase */}
-            <motion.div
-              style={{ opacity: innerCaptionOpacity }}
-              className="relative z-10 text-center px-4 py-2 rounded-full bg-black/25 backdrop-blur-[2px] border border-white/15 pointer-events-none select-none"
-            >
-              <span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-white/90 mb-0.5">
-                say hello
-              </span>
-              <span className="block font-serif italic text-lg sm:text-xl text-white drop-shadow-sm leading-tight">
-                Your turn.
-              </span>
-            </motion.div>
-          </motion.div>
-
-          {/* Right Flanking Word */}
           <motion.span
-            style={{ x: rightWordX, opacity: wordOpacity }}
-            className="hidden sm:block font-display text-4xl md:text-6xl lg:text-8xl font-semibold tracking-[-0.04em] text-[var(--fg)] select-none"
+            style={{ x: rightWordX, opacity: wordOpacity, filter: wordBlur }}
+            className="font-display text-6xl lg:text-8xl font-semibold tracking-[-0.04em] text-[var(--fg)] select-none will-change-transform"
           >
-            CHAPTER
+            HELLO
           </motion.span>
         </div>
 
-        {/* Mobile Flanking Sub-caption */}
-        <motion.p
-          style={{ opacity: wordOpacity }}
-          className="sm:hidden absolute bottom-12 inset-x-0 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--fg-muted)] pointer-events-none"
+        {/* Centered Editorial Reveal Inside Opened Vista */}
+        <motion.div
+          style={{ opacity: innerCaptionOpacity, y: innerCaptionY }}
+          className="pointer-events-none absolute z-30 flex flex-col items-center text-center px-6 py-4 rounded-full bg-black/35 backdrop-blur-md border border-white/15 shadow-2xl"
         >
-          Keep scrolling to enter Contact
-        </motion.p>
+          <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-white/90">
+            05 · Final Chapter
+          </span>
+          <span className="mt-1 font-serif italic text-3xl sm:text-5xl text-white tracking-tight">
+            Your turn.
+          </span>
+        </motion.div>
       </div>
     </section>
   );

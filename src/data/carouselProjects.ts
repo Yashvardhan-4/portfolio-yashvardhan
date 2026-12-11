@@ -51,7 +51,7 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     category: "AI & Healthcare Screening",
     year: "2026 – Present",
     roleOrType: "Deep Learning Research & App",
-    src: "/projects/cardiomamba.png",
+    src: "/projects/cardiomamba.webp",
     alt: "Sculptural translucent glass and warm crimson acoustic ribbon artwork representing CardioMamba-EM cardiac AI",
     humanHook:
       "Helping doctors spot hidden heart abnormalities by listening to electrical and acoustic signals together.",
@@ -90,7 +90,7 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     category: "Financial Crime Intelligence",
     year: "Sep 2026",
     roleOrType: "Full Stack & Graph Analytics",
-    src: "/projects/tracex.png",
+    src: "/projects/tracex.webp",
     alt: "Smoked-emerald glass prisms refracting warm amber light threads representing TRACE-X financial crime clarity",
     humanHook:
       "Turning tangled banking logs and late-night permission overrides into an interactive visual story investigators can explore.",
@@ -130,8 +130,8 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     category: "Paid Client Contract",
     year: "Dec 2025 – May 2026",
     roleOrType: "Sole Full Stack Engineer",
-    src: "/projects/shivkush.png",
-    alt: "Shivkush Hi-Tech Nursery bilingual customer storefront and operations platform",
+    src: "/projects/shivkush.webp",
+    alt: "Frosted fluted botanical glass conservatory monolith representing Shivkush Nursery platform",
     humanHook:
       "Helping a rural agricultural business run billing, stock, and 3D plant orders reliably — even on patchy countryside mobile networks.",
     humanStory:
@@ -170,8 +170,8 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     category: "Desktop App & Browser Tool",
     year: "Jun 2026",
     roleOrType: "Systems & Desktop Product",
-    src: "/projects/turboidm.png",
-    alt: "TurboIDM fast desktop download accelerator and browser extension visual",
+    src: "/projects/turboidm.webp",
+    alt: "Dark chrome and smoked glass aerodynamic light ribbons representing TurboIDM parallel performance",
     humanHook:
       "Making sluggish file downloads finish in seconds — with zero awkward stalling once the progress bar hits 100%.",
     humanStory:
@@ -209,8 +209,8 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     category: "Product Craft & Creative Web",
     year: "Sep 2026",
     roleOrType: "Local-First Web App",
-    src: "/projects/inkless.png",
-    alt: "Inkless calm offline-first digital journal and interactive canvas preview",
+    src: "/projects/inkless.webp",
+    alt: "Handcrafted deckle-edge archival paper and suspended violet-amber liquid ink droplet representing Inkless",
     humanHook:
       "A calm place to think that saves every word instantly to your device — never losing a single sentence even when Wi-Fi vanishes.",
     humanStory:
@@ -250,8 +250,8 @@ export const archiveProjects: ArchiveWorkItem[] = [
     year: "2024",
     outcome: "Emergency shelter finder for weak mobile networks",
     summary:
-      "Accessible disaster evacuation & shelter locator engineered in a 24-hour national competition.",
-    previewImage: "/projects/shivkush.png",
+      "Accessible disaster evacuation and shelter locator engineered in a 24-hour national competition.",
+    previewImage: "/projects/pralayveer.webp",
     accentTone: "#10B981",
   },
   {
@@ -262,8 +262,8 @@ export const archiveProjects: ArchiveWorkItem[] = [
     year: "2025",
     outcome: "High-speed routing & network flow benchmarks",
     summary:
-      "Companion C++20 benchmark suite built alongside the IIT Madras IIT Kharagpur Elite + Silver course.",
-    previewImage: "/projects/tracex.png",
+      "Companion C++20 benchmark suite built alongside the IIT Madras NPTEL Elite + Silver curriculum.",
+    previewImage: "/projects/graph-suite.webp",
     accentTone: "#A855F7",
   },
   {
@@ -275,7 +275,7 @@ export const archiveProjects: ArchiveWorkItem[] = [
     outcome: "Forecasting early-stage venture valuations",
     summary:
       "Cross-validated regression pipeline studying funding round history and sector momentum.",
-    previewImage: "/projects/cardiomamba.png",
-    accentTone: "#38BDF8",
+    previewImage: "/projects/valuation.webp",
+    accentTone: "#F59E0B",
   },
 ];

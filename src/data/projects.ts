@@ -18,6 +18,7 @@ export interface ProjectData {
   statusShort: string;
   year: string;
   category: string;
+  image: string;
   isFlagship?: boolean;
   summary: string;
   brief: string;
@@ -47,6 +48,7 @@ export const selectedProjects: ProjectData[] = [
     statusShort: "AI & HEALTHCARE",
     year: "2026 – Present",
     category: "PyTorch / BiMamba SSM / FastAPI",
+    image: "/projects/cardiomamba.webp",
     isFlagship: true,
     summary:
       "A bidirectional BiMamba Selective State-Space Model over synchronized 500 Hz ECG and phonocardiogram heart sounds, outperforming prior benchmarks on PhysioNet CinC 2016 and distilled into a lightweight 448 KB FastAPI + React clinical tool.",
@@ -92,6 +94,7 @@ export const selectedProjects: ProjectData[] = [
     statusShort: "FINCRIME & GRAPH",
     year: "Sep 2026",
     category: "FastAPI / Next.js 14 / NetworkX / Docker",
+    image: "/projects/tracex.webp",
     isFlagship: true,
     summary:
       "A 7-engine anti-money-laundering and insider-risk investigative studio built with FastAPI, SQLAlchemy, NetworkX, React Flow, and Docker — complete with counterfactual 'what-if' edge removal and a 7-scenario banking twin.",
@@ -138,6 +141,7 @@ export const selectedProjects: ProjectData[] = [
     statusShort: "PAID CLIENT CONTRACT",
     year: "Dec 2025 – May 2026",
     category: "Next.js 16 / PostgreSQL ACID / Three.js PWA",
+    image: "/projects/shivkush.webp",
     isFlagship: true,
     summary:
       "Sole full-stack contract engineered for Shivkush Hi-Tech Nursery: shipped both their daily-operations ERP (18.5K+ LOC, 18 migrations, 8 stored procedures) and an offline-first English/Marathi 3D customer storefront.",
@@ -184,6 +188,7 @@ export const selectedProjects: ProjectData[] = [
     statusShort: "DESKTOP & SYSTEMS",
     year: "Jun 2026",
     category: "Node.js / Electron / React 19 / GitHub Actions",
+    image: "/projects/turboidm.webp",
     isFlagship: true,
     summary:
       "Desktop download manager built with Node.js, Electron, React 19, and Chrome MV3 that accelerates throttled downloads up to 8x using 32 parallel HTTP Range streams, work-stealing scheduling, and direct pre-allocated offset writes.",
@@ -230,6 +235,7 @@ export const selectedProjects: ProjectData[] = [
     statusShort: "LOCAL-FIRST WEB",
     year: "Sep 2026",
     category: "Next.js 16 / TypeScript / IndexedDB / PostgreSQL",
+    image: "/projects/inkless.webp",
     isFlagship: true,
     summary:
       "A distraction-free digital journal engineered on Next.js 16, TypeScript, IndexedDB, and PostgreSQL — committing edits atomically locally in <5ms with a transactional outbox and block-level Last-Write-Wins sync.",
@@ -274,6 +280,7 @@ export const selectedProjects: ProjectData[] = [
     statusShort: "SIH 2024 MVP",
     year: "2024",
     category: "Civic Systems / Geospatial",
+    image: "/projects/pralayveer.webp",
     isFlagship: false,
     summary:
       "Rapid-response civic emergency navigation platform engineered during Smart India Hackathon (SIH 2024), delivering an evaluated working MVP within a 24-hour sprint.",
@@ -317,6 +324,7 @@ export const selectedProjects: ProjectData[] = [
     statusShort: "ML PIPELINE",
     year: "2024",
     category: "Machine Learning & Quantitative Analytics",
+    image: "/projects/valuation.webp",
     isFlagship: false,
     summary:
       "Predictive machine learning pipeline forecasting startup valuations from multi-round funding history and growth metrics.",
@@ -352,6 +360,7 @@ export const selectedProjects: ProjectData[] = [
     statusShort: "SYSTEMS & ALGORITHMS",
     year: "2025",
     category: "Computational Theory / C++",
+    image: "/projects/graph-suite.webp",
     isFlagship: false,
     summary:
       "Computational graph theory suite benchmarking core shortest-path and maximum-flow algorithms, built alongside NPTEL Elite + Silver (77/100) coursework and 600+ competitive programming problems.",

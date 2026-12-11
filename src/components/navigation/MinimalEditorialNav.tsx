@@ -1,14 +1,27 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Menu, X, Volume2, VolumeX, Search } from "lucide-react";
 import { AnimatedSVGUnderline } from "@/components/ui/AnimatedSVGUnderline";
 import { useTheme } from "@/context/ThemeContext";
+import { isSoundEnabled, toggleSound, playSoftClick } from "@/lib/tactileSound";
 
 export function MinimalEditorialNav() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const { theme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    setSoundOn(isSoundEnabled());
+    const onSoundChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ enabled: boolean }>).detail;
+      setSoundOn(Boolean(detail?.enabled));
+    };
+    window.addEventListener("tactile-sound-change", onSoundChange);
+    return () => window.removeEventListener("tactile-sound-change", onSoundChange);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,8 +50,8 @@ export function MinimalEditorialNav() {
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-16 h-16 sm:h-20 flex items-center justify-between gap-3">
         {/* Left: Clean, Small Cool Typography for Name */}
-        <a
-          href="#"
+        <Link
+          href="/"
           className="group flex flex-col focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] rounded py-1 shrink-0"
           aria-label="Yashvardhan Borude - Home"
         >
@@ -48,7 +61,7 @@ export function MinimalEditorialNav() {
           <span className="font-mono text-[10px] text-[var(--fg-subtle)] tracking-wider uppercase whitespace-nowrap">
             Software &amp; Systems
           </span>
-        </a>
+        </Link>
 
         {/* Center / Desktop Links with Animated SVG Underlines */}
         <nav
@@ -56,19 +69,19 @@ export function MinimalEditorialNav() {
           className="hidden md:flex items-center gap-4 lg:gap-8 text-xs font-mono tracking-wider text-[var(--fg-muted)] whitespace-nowrap"
         >
           <a
-            href="#work"
+            href="/#work"
             className="hover:text-[var(--fg)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
           >
             <AnimatedSVGUnderline strokeColor={accentColor}>Work</AnimatedSVGUnderline>
           </a>
           <a
-            href="#about"
+            href="/#about"
             className="hover:text-[var(--fg)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
           >
             <AnimatedSVGUnderline strokeColor={accentColor}>Milestones</AnimatedSVGUnderline>
           </a>
           <a
-            href="#contact"
+            href="/#contact"
             className="hover:text-[var(--fg)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
           >
             <AnimatedSVGUnderline strokeColor={accentColor}>Contact</AnimatedSVGUnderline>
@@ -98,8 +111,35 @@ export function MinimalEditorialNav() {
           </button>
         </nav>
 
-        {/* Right: Theme Switcher & Direct Let's Talk CTA */}
-        <div className="hidden md:flex items-center gap-2.5 lg:gap-3 shrink-0 whitespace-nowrap">
+        {/* Right: Quick Search (xl), Tactile Audio (xl), Theme Switcher & Direct Let's Talk CTA */}
+        <div className="hidden md:flex items-center gap-2 lg:gap-2.5 shrink-0 whitespace-nowrap">
+          {/* Quick Command Palette Trigger (xl+ to keep tablet 768px uncrowded) */}
+          <button
+            type="button"
+            onClick={() => {
+              playSoftClick();
+              window.dispatchEvent(new CustomEvent("open-command-palette"));
+            }}
+            data-cursor-label="QUICK JUMP"
+            aria-label="Open quick navigation palette"
+            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/70 text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--accent)] font-mono text-[10px] transition-colors cursor-pointer"
+          >
+            <Search className="h-3 w-3" />
+            <span>⌘K</span>
+          </button>
+
+          {/* Opt-In Tactile Soundscape Toggle (xl+ on desktop) */}
+          <button
+            type="button"
+            onClick={() => toggleSound()}
+            data-cursor-label={soundOn ? "MUTE AUDIO" : "SOUND ON"}
+            aria-label={soundOn ? "Mute tactile sound effects" : "Enable tactile sound effects"}
+            title={soundOn ? "Sound On" : "Sound Off"}
+            className="hidden xl:inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)]/70 text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+          >
+            {soundOn ? <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" /> : <VolumeX className="h-3.5 w-3.5" />}
+          </button>
+
           {/* Tactile Ghibli Petrichor Theme Switcher */}
           <button
             type="button"
@@ -171,7 +211,7 @@ export function MinimalEditorialNav() {
         <div className="md:hidden border-b border-[var(--border)] bg-[var(--bg)]/98 px-5 py-6 backdrop-blur-2xl">
           <div className="flex flex-col gap-4 font-mono text-sm">
             <a
-              href="#work"
+              href="/#work"
               onClick={() => setMobileMenuOpen(false)}
               className="text-[var(--fg-muted)] hover:text-[var(--fg)] py-1 flex items-center justify-between"
             >
@@ -179,7 +219,7 @@ export function MinimalEditorialNav() {
               <ArrowUpRight className="h-3.5 w-3.5 text-[var(--fg-subtle)]" />
             </a>
             <a
-              href="#about"
+              href="/#about"
               onClick={() => setMobileMenuOpen(false)}
               className="text-[var(--fg-muted)] hover:text-[var(--fg)] py-1 flex items-center justify-between"
             >
@@ -187,7 +227,7 @@ export function MinimalEditorialNav() {
               <ArrowUpRight className="h-3.5 w-3.5 text-[var(--fg-subtle)]" />
             </a>
             <a
-              href="#contact"
+              href="/#contact"
               onClick={() => setMobileMenuOpen(false)}
               className="text-[var(--fg-muted)] hover:text-[var(--fg)] py-1 flex items-center justify-between"
             >

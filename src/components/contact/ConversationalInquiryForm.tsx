@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, Copy, RotateCcw, Mail, MapPin, Sparkles, AlertCirc
 import { motion } from "framer-motion";
 import { MagneticPill } from "@/components/ui/MagneticPill";
 import { useTheme } from "@/context/ThemeContext";
+import { playStampThud } from "@/lib/tactileSound";
 
 export function ConversationalInquiryForm() {
   const { theme } = useTheme();
@@ -14,7 +15,9 @@ export function ConversationalInquiryForm() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
+  const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [serverDelivered, setServerDelivered] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -73,14 +76,28 @@ export function ConversationalInquiryForm() {
     return true;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (!validateForm() || isSending) return;
 
+    setIsSending(true);
     const { subject, body } = generateEmailDraft();
     const mailtoUrl = `mailto:${recipientEmail}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
+
+    let deliveredDirect = false;
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), message: message.trim() }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { delivered?: boolean };
+        deliveredDirect = Boolean(data.delivered);
+      }
+    } catch {}
 
     try {
       if (navigator.clipboard) {
@@ -90,8 +107,14 @@ export function ConversationalInquiryForm() {
       }
     } catch {}
 
-    window.location.href = mailtoUrl;
+    if (!deliveredDirect) {
+      window.location.href = mailtoUrl;
+    }
+
+    setServerDelivered(deliveredDirect);
     setSubmitted(true);
+    setIsSending(false);
+    playStampThud();
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("sprout-postcard-sent"));
     }
@@ -207,7 +230,9 @@ export function ConversationalInquiryForm() {
 
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-muted)] border border-[var(--accent)]/30 font-mono text-xs text-[var(--accent)] font-medium">
                   <Check className="h-3.5 w-3.5" />
-                  <span>Postcard Prepared &amp; Copied</span>
+                  <span>
+                    {serverDelivered ? "Postcard Delivered Directly" : "Postcard Prepared & Copied"}
+                  </span>
                 </div>
 
                 <h3 className="font-serif text-3xl text-[var(--fg)] tracking-tight">
@@ -215,8 +240,17 @@ export function ConversationalInquiryForm() {
                 </h3>
 
                 <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed max-w-md">
-                  Your note has been formatted for{" "}
-                  <strong className="text-[var(--fg)]">{recipientEmail}</strong> and copied straight to your clipboard.
+                  {serverDelivered ? (
+                    <>
+                      Your note was sent directly to{" "}
+                      <strong className="text-[var(--fg)]">{recipientEmail}</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Your note has been formatted for{" "}
+                      <strong className="text-[var(--fg)]">{recipientEmail}</strong> and copied straight to your clipboard.
+                    </>
+                  )}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-2">

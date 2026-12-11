@@ -10,6 +10,7 @@ import { ResumeModal } from "@/components/ui/ResumeModal";
 import { TactileToast } from "@/components/ui/TactileToast";
 import { DevToolsProtection } from "@/components/security/DevToolsProtection";
 import { SpatialCursor } from "@/components/ui/SpatialCursor";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 
 const SITE_URL = "https://www.yashvardhanborude.tech";
 
@@ -317,6 +318,7 @@ export default function RootLayout({
             <SproutMascot />
             <SproutAICompanion />
             <ResumeModal />
+            <CommandPalette />
             <TactileToast />
             {children}
           </SmoothScrollProvider>
