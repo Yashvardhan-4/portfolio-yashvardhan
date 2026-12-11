@@ -277,6 +277,56 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
   },
 ];
 
+export const CRAFT_PILLAR_LOGOS: BrandLogoMeta[] = [
+  {
+    id: "first-principles",
+    name: "First Principles",
+    role: "Core Fundamentals",
+    brandColor: "#0F766E",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <polygon points="16,4 28,26 4,26" stroke="#0F766E" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="16" cy="18.5" r="3" fill="#0F766E" />
+        <path d="M16 4V15.5" stroke="#0F766E" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: "systems-design",
+    name: "Systems Thinking",
+    role: "End-to-End Architecture",
+    brandColor: "#2563EB",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <circle cx="8" cy="10" r="3" stroke="#2563EB" strokeWidth="2" />
+        <circle cx="24" cy="10" r="3" stroke="#2563EB" strokeWidth="2" />
+        <circle cx="16" cy="24" r="3" stroke="#2563EB" strokeWidth="2" />
+        <path
+          d="M10.8 11.4L21.2 11.4M9.5 12.6L14.4 21.4M22.5 12.6L17.6 21.4"
+          stroke="#2563EB"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: "product-craft",
+    name: "Product Craft",
+    role: "Design & Execution",
+    brandColor: "#B45309",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" stroke="#B45309" strokeWidth="2" />
+        <path
+          d="M16 9.5L18.1 13.9L22.5 16L18.1 18.1L16 22.5L13.9 18.1L9.5 16L13.9 13.9L16 9.5Z"
+          fill="#B45309"
+        />
+      </svg>
+    ),
+  },
+];
+
 export const LOGO_MAP: Record<string, BrandLogoMeta> = Object.fromEntries(
-  BRAND_LOGOS.map((l) => [l.id, l])
+  [...BRAND_LOGOS, ...CRAFT_PILLAR_LOGOS].map((l) => [l.id, l])
 );

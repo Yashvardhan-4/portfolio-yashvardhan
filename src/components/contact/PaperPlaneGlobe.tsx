@@ -85,120 +85,121 @@ export function PaperPlaneGlobe() {
 
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = isLight ? 1.12 : 1.05;
 
     const canvas = renderer.domElement;
     canvas.className = "w-full h-full block cursor-grab active:cursor-grabbing";
-    canvas.setAttribute("aria-label", "Interactive 3D Globe targeting Pune, India");
+    canvas.setAttribute("aria-label", "Interactive 3D Planet Earth targeting Pune, India");
     container.appendChild(canvas);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(0, 0.04, 4.35);
+    camera.position.set(0, 0, 5.1);
     camera.lookAt(0, 0, 0);
 
+    // Sunlit Earth Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, isLight ? 1.15 : 0.72);
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, isLight ? 0.55 : 0.42);
+    const sunLight = new THREE.DirectionalLight(0xfffaf0, isLight ? 1.7 : 1.9);
+    sunLight.position.set(3.6, 2.2, 4.4);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.55);
+    rimLight.position.set(-4.0, -1.5, -2.5);
+    scene.add(ambientLight, hemiLight, sunLight, rimLight);
+
     const globeGroup = new THREE.Group();
+    globeGroup.position.y = 0.04;
     scene.add(globeGroup);
 
-    // Theme-tuned palette
-    const sphereColor = isLight ? 0xe9e1d2 : 0x0d101b;
-    const wireColor = isLight ? 0x1b4332 : 0xa855f7;
-    const arcColor = isLight ? 0xc27803 : 0x38bdf8;
-    const planeColor = isLight ? 0x17231c : 0xf8fafc;
+    const arcColor = isLight ? 0xf59e0b : 0x38bdf8;
+    const planeColor = 0xffffff;
 
-    // 1. Core Translucent Sphere
-    const sphereGeo = new THREE.SphereGeometry(1, 48, 48);
-    const sphereMat = new THREE.MeshBasicMaterial({
-      color: sphereColor,
-      transparent: true,
-      opacity: isLight ? 0.94 : 0.9,
+    // 1. Load Real Planet Earth Textures
+    const textureLoader = new THREE.TextureLoader();
+    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    const earthDayTex = textureLoader.load("/images/earth-day.webp");
+    earthDayTex.colorSpace = THREE.SRGBColorSpace;
+    earthDayTex.anisotropy = maxAnisotropy;
+
+    const earthSpecTex = textureLoader.load("/images/earth-specular.webp");
+    earthSpecTex.anisotropy = maxAnisotropy;
+
+    const earthCloudsTex = textureLoader.load("/images/earth-clouds.webp");
+    earthCloudsTex.colorSpace = THREE.SRGBColorSpace;
+    earthCloudsTex.anisotropy = maxAnisotropy;
+
+    // 2. Real Earth Surface Sphere
+    const sphereGeo = new THREE.SphereGeometry(1, 64, 64);
+    const sphereMat = new THREE.MeshPhongMaterial({
+      map: earthDayTex,
+      specularMap: earthSpecTex,
+      specular: new THREE.Color(isLight ? 0x3b82f6 : 0x60a5fa),
+      shininess: 18,
     });
     const coreSphere = new THREE.Mesh(sphereGeo, sphereMat);
     globeGroup.add(coreSphere);
 
-    // 2. Subtle Latitude & Meridian Studio Rings + Atmospheric Rim
-    const ringGeo = new THREE.RingGeometry(1.006, 1.012, 96);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: wireColor,
+    // 3. Drifting Atmospheric Cloud Layer
+    const cloudGeo = new THREE.SphereGeometry(1.012, 64, 64);
+    const cloudMat = new THREE.MeshPhongMaterial({
+      map: earthCloudsTex,
       transparent: true,
-      opacity: isLight ? 0.28 : 0.34,
-      side: THREE.DoubleSide,
-    });
-    const eqRing = new THREE.Mesh(ringGeo, ringMat);
-    eqRing.rotation.x = Math.PI / 2;
-    globeGroup.add(eqRing);
-
-    const merRingGeo = new THREE.RingGeometry(1.006, 1.012, 96);
-    const merRing = new THREE.Mesh(merRingGeo, ringMat);
-    merRing.rotation.y = Math.PI / 2.2;
-    globeGroup.add(merRing);
-
-    const tropicRingGeo = new THREE.RingGeometry(0.86, 0.866, 96);
-    const tropicRingNorth = new THREE.Mesh(tropicRingGeo, ringMat);
-    tropicRingNorth.rotation.x = Math.PI / 2;
-    tropicRingNorth.position.y = 0.5;
-    globeGroup.add(tropicRingNorth);
-
-    const rimGeo = new THREE.RingGeometry(1.03, 1.045, 96);
-    const rimMat = new THREE.MeshBasicMaterial({
-      color: wireColor,
-      transparent: true,
-      opacity: isLight ? 0.14 : 0.18,
-      side: THREE.DoubleSide,
-    });
-    const rimHalo = new THREE.Mesh(rimGeo, rimMat);
-    scene.add(rimHalo);
-
-    // 3. Crisp Circular Dot-Sprite Texture for Fibonacci World Constellation
-    const dotCanvas = document.createElement("canvas");
-    dotCanvas.width = 32;
-    dotCanvas.height = 32;
-    const dCtx = dotCanvas.getContext("2d");
-    if (dCtx) {
-      dCtx.fillStyle = "#ffffff";
-      dCtx.beginPath();
-      dCtx.arc(16, 16, 12, 0, Math.PI * 2);
-      dCtx.fill();
-    }
-    const dotTex = new THREE.CanvasTexture(dotCanvas);
-
-    const SAMPLES = 850;
-    const positions = new Float32Array(SAMPLES * 3);
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < SAMPLES; i++) {
-      const y = 1 - (i / (SAMPLES - 1)) * 2;
-      const r = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = goldenAngle * i;
-      const rad = 1.014;
-      positions[i * 3] = Math.cos(theta) * r * rad;
-      positions[i * 3 + 1] = y * rad;
-      positions[i * 3 + 2] = Math.sin(theta) * r * rad;
-    }
-
-    const pointsGeo = new THREE.BufferGeometry();
-    pointsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const pointsMat = new THREE.PointsMaterial({
-      color: wireColor,
-      size: 0.04,
-      map: dotTex,
-      transparent: true,
-      opacity: isLight ? 0.78 : 0.76,
+      opacity: isLight ? 0.38 : 0.32,
       depthWrite: false,
     });
-    const dotCloud = new THREE.Points(pointsGeo, pointsMat);
-    globeGroup.add(dotCloud);
+    const cloudSphere = new THREE.Mesh(cloudGeo, cloudMat);
+    globeGroup.add(cloudSphere);
 
-    // 4. Pune Pin (18.52°N, 73.85°E) & San Francisco / London Origin
-    const originVec = latLonToVec3(48.8, -40.0, 1.02);
-    const puneVec = latLonToVec3(18.52, 73.85, 1.025);
+    // 4. Atmospheric Fresnel Rim Glow Halo
+    const atmoGeo = new THREE.SphereGeometry(1.06, 48, 48);
+    const atmoMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPosition.xyz);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vNormal;
+        varying vec3 vViewDir;
+        void main() {
+          float rim = pow(clamp(0.68 - dot(vNormal, vViewDir), 0.0, 1.0), 3.0);
+          gl_FragColor = vec4(0.32, 0.65, 1.0, rim * ${isLight ? "0.52" : "0.72"});
+        }
+      `,
+    });
+    const atmoSphere = new THREE.Mesh(atmoGeo, atmoMat);
+    atmoSphere.position.y = 0.04;
+    scene.add(atmoSphere);
 
-    const pinGeo = new THREE.SphereGeometry(0.038, 16, 16);
-    const pinMat = new THREE.MeshBasicMaterial({ color: arcColor });
+    // 5. Pune Pin (18.52°N, 73.85°E) & London Origin (51.5°N, -0.1°E)
+    const originVec = latLonToVec3(51.5, -0.1, 1.018);
+    const puneVec = latLonToVec3(18.52, 73.85, 1.022);
+
+    const pinGeo = new THREE.SphereGeometry(0.036, 16, 16);
+    const pinMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
     const punePin = new THREE.Mesh(pinGeo, pinMat);
     punePin.position.copy(puneVec);
     globeGroup.add(punePin);
 
+    const pinCoreGeo = new THREE.SphereGeometry(0.018, 12, 12);
+    const pinCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const puneCore = new THREE.Mesh(pinCoreGeo, pinCoreMat);
+    puneCore.position.copy(puneVec).multiplyScalar(1.006);
+    globeGroup.add(puneCore);
+
     // Expanding Arrival Halo around Pune
-    const haloGeo = new THREE.RingGeometry(0.055, 0.085, 32);
+    const haloGeo = new THREE.RingGeometry(0.052, 0.084, 32);
     const haloMat = new THREE.MeshBasicMaterial({
       color: arcColor,
       transparent: true,
@@ -210,7 +211,7 @@ export function PaperPlaneGlobe() {
     puneHalo.lookAt(puneVec.clone().multiplyScalar(2));
     globeGroup.add(puneHalo);
 
-    // 5. Quadratic Flight Arc & Origami 3D Paper Plane Mesh
+    // 6. Quadratic Flight Arc & Origami 3D Paper Plane Mesh
     const midVec = originVec
       .clone()
       .add(puneVec)
@@ -224,7 +225,7 @@ export function PaperPlaneGlobe() {
     const arcMat = new THREE.LineBasicMaterial({
       color: arcColor,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
     });
     const arcLine = new THREE.Line(arcGeo, arcMat);
     globeGroup.add(arcLine);
@@ -246,10 +247,9 @@ export function PaperPlaneGlobe() {
     planeMesh.visible = false;
     globeGroup.add(planeMesh);
 
-    // Aim globe cleanly toward Pune front-right on mount
-    // theta for 73.85°E puts puneVec around (+0.96, +0.32, +0.27); yaw -1.15 frames arc cleanly
-    globeGroup.rotation.y = -1.25;
-    globeGroup.rotation.x = 0.22;
+    // Aim Earth cleanly toward India & Pune front-center on mount
+    globeGroup.rotation.y = -2.76;
+    globeGroup.rotation.x = 0.24;
 
     let dragging = false;
     let lastX = 0;
@@ -320,16 +320,18 @@ export function PaperPlaneGlobe() {
 
       if (!dragging) {
         if (flightTriggerRef.current.active) {
-          // Smoothly frame Pune when plane launches
-          globeGroup.rotation.y += (-1.52 - globeGroup.rotation.y) * Math.min(1, dt * 3.5);
-          globeGroup.rotation.x += (0.28 - globeGroup.rotation.x) * Math.min(1, dt * 3.5);
+          // Smoothly frame India & Pune when plane launches
+          globeGroup.rotation.y += (-2.78 - globeGroup.rotation.y) * Math.min(1, dt * 3.5);
+          globeGroup.rotation.x += (0.25 - globeGroup.rotation.x) * Math.min(1, dt * 3.5);
         } else {
           velX *= 0.92;
           velY *= 0.92;
-          globeGroup.rotation.y += velY + dt * 0.16;
+          globeGroup.rotation.y += velY - dt * 0.045;
           globeGroup.rotation.x = Math.max(-0.85, Math.min(0.85, globeGroup.rotation.x + velX));
         }
       }
+
+      cloudSphere.rotation.y += dt * 0.025;
 
       // Paper Plane Flight Along Arc
       if (flightTriggerRef.current.active) {
@@ -381,11 +383,9 @@ export function PaperPlaneGlobe() {
       canvas.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
-      [sphereGeo, ringGeo, merRingGeo, tropicRingGeo, rimGeo, pointsGeo, pinGeo, haloGeo, arcGeo, planeGeo].forEach((g) =>
-        g.dispose()
-      );
-      [sphereMat, ringMat, rimMat, pointsMat, pinMat, haloMat, arcMat, planeMat].forEach((m) => m.dispose());
-      dotTex.dispose();
+      [sphereGeo, cloudGeo, atmoGeo, pinGeo, pinCoreGeo, haloGeo, arcGeo, planeGeo].forEach((g) => g.dispose());
+      [sphereMat, cloudMat, atmoMat, pinMat, pinCoreMat, haloMat, arcMat, planeMat].forEach((m) => m.dispose());
+      [earthDayTex, earthSpecTex, earthCloudsTex].forEach((t) => t.dispose());
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
@@ -496,12 +496,19 @@ export function PaperPlaneGlobe() {
     <div className="relative w-full max-w-5xl mx-auto">
       <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] shadow-2xl transition-colors duration-300">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* LEFT PANE: INTERACTIVE 3D DRAGGABLE PAPER-PLANE GLOBE */}
-          <div className="lg:col-span-6 relative min-h-[340px] sm:min-h-[430px] overflow-hidden flex flex-col justify-between p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[var(--surface)]/75">
+          {/* LEFT PANE: INTERACTIVE 3D DRAGGABLE REAL EARTH GLOBE */}
+          <div
+            style={{
+              background: isLight
+                ? "radial-gradient(circle at 50% 48%, #dce9f5 0%, #eaf1f8 58%, #dfe8f2 100%)"
+                : "radial-gradient(circle at 50% 48%, #0b162c 0%, #070d1b 58%, #040710 100%)",
+            }}
+            className="lg:col-span-6 relative min-h-[340px] sm:min-h-[430px] overflow-hidden flex flex-col justify-between p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-[var(--border)] transition-colors duration-300"
+          >
             {/* Three.js Canvas Mount */}
             <div
               ref={globeMountRef}
-              data-cursor-label="DRAG GLOBE"
+              data-cursor-label="DRAG EARTH"
               className="absolute inset-0 z-0"
             />
 
@@ -545,7 +552,7 @@ export function PaperPlaneGlobe() {
                 type="button"
                 onClick={handleCopyDirectEmail}
                 data-cursor-label="COPY EMAIL"
-                className="group flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl backdrop-blur-md bg-[var(--bg)]/90 border border-[var(--border)] text-left hover:border-[var(--accent)] transition-all shadow-sm cursor-pointer"
+                className="group flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg)] border border-[var(--border)] text-left hover:border-[var(--accent)] transition-all shadow-sm cursor-pointer"
                 aria-label="Copy direct email address to clipboard"
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -558,8 +565,8 @@ export function PaperPlaneGlobe() {
                   {copiedEmail ? "✓ Copied" : "Copy"}
                 </span>
               </button>
-              <p className="font-mono text-[10px] text-[var(--fg-subtle)] text-center">
-                Drag globe to rotate · Sends live route on dispatch
+              <p className="font-mono text-[10px] text-[var(--fg-muted)] text-center">
+                Drag Earth to rotate · Sends live route on dispatch
               </p>
             </div>
           </div>

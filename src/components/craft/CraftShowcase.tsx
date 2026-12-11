@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { LOGO_MAP, BRAND_LOGOS, BrandLogoMeta } from "./BrandLogos";
 
 type DirectionEdge = "left" | "right" | "top" | "bottom";
+type StackFilter = "all" | "ai" | "eng";
 
 interface SelectionRect {
   x: number;
@@ -14,30 +15,6 @@ interface SelectionRect {
   height: number;
   label: string;
 }
-
-const SELECTION_LAYERS = ["antigravity", "claude", "nextjs", "pytorch", "threejs", "postgres"];
-
-const SINGLE_ROW_SET_A = ["antigravity", "claude", "gemini", "cursor", "openai"];
-const SINGLE_ROW_SET_B = ["nextjs", "react", "typescript", "pytorch", "postgres"];
-
-interface MarqueeTile {
-  kind: "logo" | "empty";
-  logo?: BrandLogoMeta;
-}
-
-function buildRowTiles(ids: string[]): MarqueeTile[] {
-  const base: MarqueeTile[] = [];
-  ids.forEach((id, i) => {
-    const logo = LOGO_MAP[id];
-    if (logo) base.push({ kind: "logo", logo });
-    if (i % 2 === 1) base.push({ kind: "empty" });
-  });
-  return [...base, ...base];
-}
-
-const ROW_1_TILES = buildRowTiles(["antigravity", "claude", "gemini", "cursor", "openai", "vercel", "github"]);
-const ROW_2_TILES = buildRowTiles(["nextjs", "react", "typescript", "pytorch", "python", "fastapi"]);
-const ROW_3_TILES = buildRowTiles(["postgres", "supabase", "threejs", "docker", "electron", "cpp"]);
 
 function detectDirection(e: React.PointerEvent<HTMLElement>): DirectionEdge {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -96,7 +73,6 @@ function SelectableLayerToken({
       onClick={() => {
         if (btnRef.current) onSelect(logo.id, "left", btnRef.current);
       }}
-      data-cursor-label={logo.role.toUpperCase()}
       className={`relative inline-flex items-center gap-2 align-middle mx-1 my-1 px-3 py-1 rounded-lg border font-sans text-base sm:text-xl font-medium overflow-hidden transition-colors duration-200 cursor-pointer focus-visible:outline-none ${
         active
           ? "border-transparent text-white shadow-md"
@@ -131,12 +107,18 @@ function SelectableLayerToken({
   );
 }
 
+const FILTER_TABS: { id: StackFilter; label: string }[] = [
+  { id: "all", label: "All Stack (19)" },
+  { id: "ai", label: "AI-Native (5)" },
+  { id: "eng", label: "Engineering & Cloud (14)" },
+];
+
 export function CraftShowcase() {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [activeId, setActiveId] = useState<string>("antigravity");
   const [direction, setDirection] = useState<DirectionEdge>("left");
   const [selectionRect, setSelectionRect] = useState<SelectionRect | null>(null);
-  const [driverSetIdx, setDriverSetIdx] = useState(0);
+  const [stackFilter, setStackFilter] = useState<StackFilter>("all");
 
   const measureToken = useCallback((el: HTMLButtonElement) => {
     const parent = canvasRef.current;
@@ -175,17 +157,13 @@ export function CraftShowcase() {
     };
   }, [measureToken]);
 
-  // Single Row Logo Cloud alternate interval every 2.5s
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setDriverSetIdx((prev) => (prev + 1) % 2);
-    }, 2600);
-    return () => clearInterval(timer);
-  }, []);
+  const filteredLogos = useMemo(() => {
+    if (stackFilter === "ai") return BRAND_LOGOS.filter((l) => l.aiNative);
+    if (stackFilter === "eng") return BRAND_LOGOS.filter((l) => !l.aiNative);
+    return BRAND_LOGOS;
+  }, [stackFilter]);
 
-  const driverLogos = (driverSetIdx === 0 ? SINGLE_ROW_SET_A : SINGLE_ROW_SET_B)
-    .map((id) => LOGO_MAP[id])
-    .filter(Boolean);
+  const showCapstoneCell = filteredLogos.length % 5 !== 0;
 
   return (
     <section
@@ -203,15 +181,15 @@ export function CraftShowcase() {
               02 · Layer &amp; Craft
             </span>
             <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed max-w-[26ch]">
-              Hover or focus any layer token — inspecting it like an interactive design frame.
+              Hover or focus any layer token — built to stay adaptable as AI reshapes software.
             </p>
           </div>
 
           <div
             ref={canvasRef}
-            className="lg:col-span-9 relative font-serif text-2xl sm:text-4xl lg:text-[2.5rem] leading-[2.05] sm:leading-[1.95] tracking-[-0.015em] text-[var(--fg)] select-none pt-3"
+            className="lg:col-span-9 relative font-serif text-2xl sm:text-4xl lg:text-[2.5rem] leading-[2.05] sm:leading-[1.95] tracking-[-0.015em] text-[var(--fg)] select-none pt-4"
           >
-            {/* Shared Sliding Selection Frame with Resize Handles + Dimension Pill */}
+            {/* Single Shared Sliding Selection Frame with Resize Handles + Dimension Pill */}
             {selectionRect && (
               <motion.div
                 aria-hidden="true"
@@ -236,128 +214,133 @@ export function CraftShowcase() {
               </motion.div>
             )}
 
-            <span>I pair agentic workflows in </span>
+            <span>In an era reshaped by </span>
             <SelectableLayerToken
               logo={LOGO_MAP["antigravity"]}
               active={activeId === "antigravity"}
               direction={direction}
               onSelect={handleSelectLayer}
             />
-            <span> and </span>
+            <span>, </span>
             <SelectableLayerToken
               logo={LOGO_MAP["claude"]}
               active={activeId === "claude"}
               direction={direction}
               onSelect={handleSelectLayer}
             />
-            <span> with </span>
+            <span> and </span>
             <SelectableLayerToken
-              logo={LOGO_MAP["nextjs"]}
-              active={activeId === "nextjs"}
+              logo={LOGO_MAP["gemini"]}
+              active={activeId === "gemini"}
+              direction={direction}
+              onSelect={handleSelectLayer}
+            />
+            <span>, stacks evolve overnight — so I rely on </span>
+            <SelectableLayerToken
+              logo={LOGO_MAP["first-principles"]}
+              active={activeId === "first-principles"}
               direction={direction}
               onSelect={handleSelectLayer}
             />
             <span>, </span>
             <SelectableLayerToken
-              logo={LOGO_MAP["pytorch"]}
-              active={activeId === "pytorch"}
-              direction={direction}
-              onSelect={handleSelectLayer}
-            />
-            <span>, </span>
-            <SelectableLayerToken
-              logo={LOGO_MAP["threejs"]}
-              active={activeId === "threejs"}
+              logo={LOGO_MAP["systems-design"]}
+              active={activeId === "systems-design"}
               direction={direction}
               onSelect={handleSelectLayer}
             />
             <span> and </span>
             <SelectableLayerToken
-              logo={LOGO_MAP["postgres"]}
-              active={activeId === "postgres"}
+              logo={LOGO_MAP["product-craft"]}
+              active={activeId === "product-craft"}
               direction={direction}
               onSelect={handleSelectLayer}
             />
-            <span> to ship fast, human-friendly products.</span>
+            <span> to adapt fast and build anything that matters.</span>
           </div>
         </div>
 
-        {/* PART B: SINGLE-ROW ALTERNATING STRIP ("DAILY DRIVERS") */}
-        <div className="border-y border-[var(--border)] py-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1 shrink-0">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold block">
-              Daily Toolchain
-            </span>
-            <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)]">
-              AI-native editors alongside production runtimes
-            </p>
-          </div>
-
-          <div className="min-h-[42px] flex items-center">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={driverSetIdx}
-                className="flex flex-wrap items-center gap-5 sm:gap-8"
-              >
-                {driverLogos.map((logo, idx) => (
-                  <motion.div
-                    key={logo.id}
-                    initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-                    transition={{ duration: 0.35, delay: idx * 0.055, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex items-center gap-2 text-[var(--fg)]"
-                  >
-                    {logo.renderIcon("h-5 w-5")}
-                    <span className="font-mono text-xs font-medium tracking-wide">
-                      {logo.name}
-                    </span>
-                  </motion.div>
-                ))}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* PART C: MULTI-ROW ARCHITECTURAL LOGO CLOUD (3 OPPOSITE-SCROLLING ROWS + EMPTY TILES) */}
-        <div className="space-y-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-          {[
-            { tiles: ROW_1_TILES, anim: "animate-logo-scroll-left" },
-            { tiles: ROW_2_TILES, anim: "animate-logo-scroll-right" },
-            { tiles: ROW_3_TILES, anim: "animate-logo-scroll-left" },
-          ].map((row, rIdx) => (
-            <div key={rIdx} className="flex overflow-hidden">
-              <div className={`flex shrink-0 gap-3 marquee-track ${row.anim}`}>
-                {row.tiles.map((tile, tIdx) =>
-                  tile.kind === "empty" || !tile.logo ? (
-                    <div
-                      key={`empty-${rIdx}-${tIdx}`}
-                      aria-hidden="true"
-                      className="w-24 sm:w-32 h-14 sm:h-16 rounded-xl border border-[var(--border)]/45 bg-[var(--bg)]/25 shrink-0"
-                    />
-                  ) : (
-                    <div
-                      key={`${tile.logo.id}-${rIdx}-${tIdx}`}
-                      data-cursor-label={tile.logo.role.toUpperCase()}
-                      className="group flex items-center gap-3 px-4 sm:px-5 h-14 sm:h-16 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--fg)] hover:border-[var(--accent)] transition-colors duration-300 shrink-0"
-                    >
-                      <span className="transition-transform duration-300 group-hover:scale-110">
-                        {tile.logo.renderIcon("h-5 w-5 sm:h-6 sm:w-6")}
-                      </span>
-                      <div className="flex flex-col">
-                        <span className="font-mono text-xs font-semibold leading-tight whitespace-nowrap">
-                          {tile.logo.name}
-                        </span>
-                        <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--fg-subtle)] whitespace-nowrap">
-                          {tile.logo.role}
-                        </span>
-                      </div>
-                    </div>
-                  )
-                )}
-              </div>
+        {/* PART B: ONE CALM, EYE-FRIENDLY EXPOSED-HAIRLINE FULL STACK LEDGER */}
+        <div className="border-t border-[var(--border)] pt-10 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold block">
+                02B · Full Toolchain
+              </span>
+              <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)]">
+                AI-native workflows alongside production runtimes — calm, scannable, and always expanding.
+              </p>
             </div>
-          ))}
+
+            {/* Quiet Category Switcher */}
+            <div
+              role="tablist"
+              aria-label="Filter toolchain category"
+              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full border border-[var(--border)] bg-[var(--bg)] self-start md:self-auto"
+            >
+              {FILTER_TABS.map((tab) => {
+                const isSelected = stackFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setStackFilter(tab.id)}
+                    className={`px-3 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-[var(--fg)] text-[var(--bg)] font-semibold"
+                        : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 bg-[var(--border)] gap-px border border-[var(--border)] rounded-xl overflow-hidden">
+            {filteredLogos.map((logo) => (
+              <div
+                key={logo.id}
+                className="group relative bg-[var(--bg)] hover:bg-[var(--surface)] transition-colors duration-300 px-4 py-4 flex items-center gap-3"
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: logo.brandColor }}
+                  className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                />
+                <span className="shrink-0 transition-transform duration-300 group-hover:scale-105">
+                  {logo.renderIcon("h-5 w-5 sm:h-6 sm:w-6")}
+                </span>
+                <div className="min-w-0 flex flex-col">
+                  <span className="font-mono text-xs font-semibold text-[var(--fg)] leading-tight truncate">
+                    {logo.name}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)] truncate mt-0.5">
+                    {logo.role}
+                  </span>
+                </div>
+              </div>
+            ))}
+
+            {showCapstoneCell && (
+              <div className="bg-[var(--bg)] px-4 py-4 flex items-center gap-3 text-[var(--fg-muted)]">
+                <span className="h-5 w-5 sm:h-6 sm:w-6 rounded-md border border-dashed border-[var(--accent)]/60 flex items-center justify-center font-mono text-xs text-[var(--accent)] shrink-0">
+                  +
+                </span>
+                <div className="min-w-0 flex flex-col">
+                  <span className="font-mono text-xs font-semibold text-[var(--fg)] leading-tight truncate">
+                    Always Learning
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] truncate mt-0.5">
+                    Stack-Agnostic
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Full Stack Legend Summary for Accessibility */}

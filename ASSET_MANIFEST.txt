@@ -29,3 +29,8 @@
 - /images/ghibli-countryside-summer.jpg : Summer rolling hills (Light Mode Hero & Milestones backdrop)
 - /images/ghibli-mossy-waterfall.jpg : Mossy waterfall grotto (Light Mode SelectedWork ambient veil)
 - /images/ghibli-rain-puddle-ripples.gif : Animated rain ripples (Light Mode ContactColophon footer)
+
+[3D CONTACT GLOBE TEXTURES]
+- /images/earth-day.webp : Equirectangular 2048x1024 Planet Earth surface daylight texture
+- /images/earth-specular.webp : Equirectangular 1024x512 ocean specular reflection mask
+- /images/earth-clouds.webp : Equirectangular 1024x512 translucent cloud layer texture
