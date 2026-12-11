@@ -1,7 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { flushSync } from "react-dom";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+  startTransition,
+} from "react";
 
 export type Theme = "dark" | "light";
 
@@ -38,6 +45,8 @@ function applyDomTheme(next: Theme) {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("dark");
   const [isMounted, setIsMounted] = useState(false);
+  const rippleElRef = useRef<HTMLDivElement | null>(null);
+  const activeAnimRef = useRef<Animation | null>(null);
 
   useEffect(() => {
     const stored = localStorage.getItem("yashvardhan-theme") as Theme | null;
@@ -49,10 +58,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeState(initialTheme);
     applyDomTheme(initialTheme);
     setIsMounted(true);
+
+    return () => {
+      activeAnimRef.current?.cancel();
+      rippleElRef.current?.remove();
+    };
   }, []);
 
-  const setTheme = useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
+  const persistAndNotify = useCallback((newTheme: Theme) => {
     try {
       localStorage.setItem("yashvardhan-theme", newTheme);
       applyDomTheme(newTheme);
@@ -63,6 +76,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setTheme = useCallback(
+    (newTheme: Theme) => {
+      persistAndNotify(newTheme);
+      startTransition(() => {
+        setThemeState(newTheme);
+      });
+    },
+    [persistAndNotify]
+  );
+
   const toggleTheme = useCallback(
     (origin?: ThemeTransitionOrigin) => {
       const next: Theme = theme === "dark" ? "light" : "dark";
@@ -70,51 +93,68 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         typeof window !== "undefined" &&
         window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-      const doc = document as Document & {
-        startViewTransition?: (cb: () => void) => {
-          ready: Promise<void>;
-        };
-      };
+      // Apply CSS tokens + localStorage immediately without blocking main thread
+      persistAndNotify(next);
 
-      if (!doc.startViewTransition || prefersReducedMotion || typeof window === "undefined") {
-        setTheme(next);
-        return;
+      // Pure GPU-composited radial ripple overlay (transform + opacity only, zero compositor snapshot stall)
+      if (!prefersReducedMotion && typeof document !== "undefined") {
+        activeAnimRef.current?.cancel();
+        rippleElRef.current?.remove();
+
+        const x = origin?.x ?? window.innerWidth * 0.85;
+        const y = origin?.y ?? 36;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+        const size = endRadius * 2;
+
+        const ripple = document.createElement("div");
+        ripple.setAttribute("aria-hidden", "true");
+        ripple.style.position = "fixed";
+        ripple.style.left = `${x - endRadius}px`;
+        ripple.style.top = `${y - endRadius}px`;
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.borderRadius = "9999px";
+        ripple.style.pointerEvents = "none";
+        ripple.style.zIndex = "9999";
+        ripple.style.willChange = "transform, opacity";
+        ripple.style.background =
+          next === "light"
+            ? "radial-gradient(circle, rgba(250, 248, 245, 0.42) 0%, rgba(45, 90, 66, 0.14) 55%, transparent 72%)"
+            : "radial-gradient(circle, rgba(168, 85, 247, 0.22) 0%, rgba(5, 6, 10, 0.36) 55%, transparent 72%)";
+
+        document.body.appendChild(ripple);
+        rippleElRef.current = ripple;
+
+        const anim = ripple.animate(
+          [
+            { transform: "scale(0)", opacity: 0.95 },
+            { transform: "scale(1)", opacity: 0 },
+          ],
+          {
+            duration: 460,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "forwards",
+          }
+        );
+        activeAnimRef.current = anim;
+        anim.onfinish = () => {
+          ripple.remove();
+          if (rippleElRef.current === ripple) rippleElRef.current = null;
+          if (activeAnimRef.current === anim) activeAnimRef.current = null;
+        };
       }
 
-      const x = origin?.x ?? window.innerWidth * 0.85;
-      const y = origin?.y ?? 36;
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      );
-
-      const transition = doc.startViewTransition(() => {
-        flushSync(() => {
-          setTheme(next);
+      // Defer React subtree updates cleanly so animation stays butter-smooth
+      requestAnimationFrame(() => {
+        startTransition(() => {
+          setThemeState(next);
         });
       });
-
-      transition.ready
-        .then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 720,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              pseudoElement: "::view-transition-new(root)",
-            }
-          );
-        })
-        .catch(() => {
-          // Safe fallback if view transition is interrupted
-        });
     },
-    [theme, setTheme]
+    [theme, persistAndNotify]
   );
 
   return (

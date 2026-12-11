@@ -473,7 +473,7 @@ export function AboutPhilosophy() {
     <section
       id="about"
       aria-label="Milestones, Experience, Education, and Honors"
-      className="relative w-full bg-[var(--surface)] pb-24 sm:pb-36 overflow-hidden scroll-mt-20 transition-colors duration-300"
+      className="relative w-full bg-[var(--surface)] pb-16 sm:pb-24 overflow-hidden scroll-mt-20 transition-colors duration-300"
     >
       {/* Elastic Silk Arch Transition */}
       <ElasticDivider fill="var(--surface)" className="-mt-10 sm:-mt-16 relative z-20" />

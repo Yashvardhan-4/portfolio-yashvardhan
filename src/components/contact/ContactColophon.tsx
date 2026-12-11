@@ -106,10 +106,10 @@ export function ContactColophon() {
     <footer
       id="contact"
       aria-label="Contact Globe and Channels"
-      className="relative w-full bg-[var(--bg)] overflow-hidden min-h-[100dvh] flex flex-col justify-between pb-6 sm:pb-8 transition-colors duration-300"
+      className="relative w-full bg-[var(--bg)] overflow-x-clip min-h-[100dvh] flex flex-col justify-between pb-6 sm:pb-8 transition-colors duration-300"
     >
-      {/* Elastic Silk Arch Boundary */}
-      <ElasticDivider fill="var(--bg)" className="relative z-20" />
+      {/* Elastic Silk Arch Boundary overlapping bottom of Milestones seamlessly */}
+      <ElasticDivider fill="var(--bg)" className="-mt-10 sm:-mt-16 relative z-20" />
 
       {/* Studio Ghibli Animated Rain Puddle Backdrop (Strictly Light Mode) */}
       {isLight && (
@@ -124,14 +124,20 @@ export function ContactColophon() {
               imageRendering: "-webkit-optimize-contrast",
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-[var(--bg)] opacity-80" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(to bottom, var(--bg) 0%, var(--bg) 9%, color-mix(in srgb, var(--bg) 68%, transparent) 24%, transparent 48%, transparent 74%, var(--bg) 100%)",
+            }}
+          />
           <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg)]/80 via-transparent to-[var(--bg)]/80" />
         </div>
       )}
 
       {/* Subtle Giant Velocity Wordmark Marquee Behind Footer Content */}
       <div
-        className="pointer-events-none select-none absolute inset-x-0 bottom-14 z-0 opacity-[0.06]"
+        className="pointer-events-none select-none absolute inset-x-0 bottom-14 z-0 overflow-hidden opacity-[0.06]"
         aria-hidden="true"
       >
         <ScrollVelocity
@@ -143,7 +149,7 @@ export function ContactColophon() {
         />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12 flex flex-col justify-between flex-grow pt-6 sm:pt-10">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-12 flex flex-col justify-between flex-grow pt-4 sm:pt-8">
         {/* Main Centerpiece: Paper Plane 3D Globe Composer */}
         <div className="my-auto py-4 sm:py-8">
           <PaperPlaneGlobe />

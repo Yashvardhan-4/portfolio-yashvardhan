@@ -52,6 +52,19 @@ export function PaperPlaneGlobe() {
   });
 
   const globeMountRef = useRef<HTMLDivElement | null>(null);
+  const isLightRef = useRef(isLight);
+  isLightRef.current = isLight;
+  const themeObjectsRef = useRef<{
+    renderer: THREE.WebGLRenderer;
+    ambientLight: THREE.AmbientLight;
+    hemiLight: THREE.HemisphereLight;
+    sunLight: THREE.DirectionalLight;
+    sphereMat: THREE.MeshPhongMaterial;
+    cloudMat: THREE.MeshPhongMaterial;
+    atmoOpacityUniform: { value: number };
+    arcMat: THREE.LineBasicMaterial;
+    haloMat: THREE.MeshBasicMaterial;
+  } | null>(null);
   const recipientEmail = "yashvardhanborude7@gmail.com";
 
   useEffect(() => {
@@ -83,11 +96,13 @@ export function PaperPlaneGlobe() {
       return undefined;
     }
 
+    const initialLight = isLightRef.current;
+
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = isLight ? 1.12 : 1.05;
+    renderer.toneMappingExposure = initialLight ? 1.12 : 1.05;
 
     const canvas = renderer.domElement;
     canvas.className = "w-full h-full block cursor-grab active:cursor-grabbing";
@@ -100,9 +115,9 @@ export function PaperPlaneGlobe() {
     camera.lookAt(0, 0, 0);
 
     // Sunlit Earth Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, isLight ? 1.15 : 0.72);
-    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, isLight ? 0.55 : 0.42);
-    const sunLight = new THREE.DirectionalLight(0xfffaf0, isLight ? 1.7 : 1.9);
+    const ambientLight = new THREE.AmbientLight(0xffffff, initialLight ? 1.15 : 0.72);
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, initialLight ? 0.55 : 0.42);
+    const sunLight = new THREE.DirectionalLight(0xfffaf0, initialLight ? 1.7 : 1.9);
     sunLight.position.set(3.6, 2.2, 4.4);
     const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.55);
     rimLight.position.set(-4.0, -1.5, -2.5);
@@ -112,7 +127,7 @@ export function PaperPlaneGlobe() {
     globeGroup.position.y = 0.04;
     scene.add(globeGroup);
 
-    const arcColor = isLight ? 0xf59e0b : 0x38bdf8;
+    const arcColor = initialLight ? 0xf59e0b : 0x38bdf8;
     const planeColor = 0xffffff;
 
     // 1. Load Real Planet Earth Textures
@@ -135,7 +150,7 @@ export function PaperPlaneGlobe() {
     const sphereMat = new THREE.MeshPhongMaterial({
       map: earthDayTex,
       specularMap: earthSpecTex,
-      specular: new THREE.Color(isLight ? 0x3b82f6 : 0x60a5fa),
+      specular: new THREE.Color(initialLight ? 0x3b82f6 : 0x60a5fa),
       shininess: 18,
     });
     const coreSphere = new THREE.Mesh(sphereGeo, sphereMat);
@@ -146,19 +161,23 @@ export function PaperPlaneGlobe() {
     const cloudMat = new THREE.MeshPhongMaterial({
       map: earthCloudsTex,
       transparent: true,
-      opacity: isLight ? 0.38 : 0.32,
+      opacity: initialLight ? 0.38 : 0.32,
       depthWrite: false,
     });
     const cloudSphere = new THREE.Mesh(cloudGeo, cloudMat);
     globeGroup.add(cloudSphere);
 
     // 4. Atmospheric Fresnel Rim Glow Halo
+    const atmoOpacityUniform = { value: initialLight ? 0.52 : 0.72 };
     const atmoGeo = new THREE.SphereGeometry(1.06, 48, 48);
     const atmoMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
+      uniforms: {
+        uOpacity: atmoOpacityUniform,
+      },
       vertexShader: `
         varying vec3 vNormal;
         varying vec3 vViewDir;
@@ -170,11 +189,12 @@ export function PaperPlaneGlobe() {
         }
       `,
       fragmentShader: `
+        uniform float uOpacity;
         varying vec3 vNormal;
         varying vec3 vViewDir;
         void main() {
           float rim = pow(clamp(0.68 - dot(vNormal, vViewDir), 0.0, 1.0), 3.0);
-          gl_FragColor = vec4(0.32, 0.65, 1.0, rim * ${isLight ? "0.52" : "0.72"});
+          gl_FragColor = vec4(0.32, 0.65, 1.0, rim * uOpacity);
         }
       `,
     });
@@ -376,7 +396,20 @@ export function PaperPlaneGlobe() {
     };
     rafId = requestAnimationFrame(tick);
 
+    themeObjectsRef.current = {
+      renderer,
+      ambientLight,
+      hemiLight,
+      sunLight,
+      sphereMat,
+      cloudMat,
+      atmoOpacityUniform,
+      arcMat,
+      haloMat,
+    };
+
     return () => {
+      themeObjectsRef.current = null;
       cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
@@ -389,6 +422,22 @@ export function PaperPlaneGlobe() {
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
+  }, []);
+
+  // Update lighting and shader accents in-place on theme flip (zero WebGL teardown)
+  useEffect(() => {
+    const objs = themeObjectsRef.current;
+    if (!objs) return;
+    objs.renderer.toneMappingExposure = isLight ? 1.12 : 1.05;
+    objs.ambientLight.intensity = isLight ? 1.15 : 0.72;
+    objs.hemiLight.intensity = isLight ? 0.55 : 0.42;
+    objs.sunLight.intensity = isLight ? 1.7 : 1.9;
+    objs.sphereMat.specular.setHex(isLight ? 0x3b82f6 : 0x60a5fa);
+    objs.cloudMat.opacity = isLight ? 0.38 : 0.32;
+    objs.atmoOpacityUniform.value = isLight ? 0.52 : 0.72;
+    const accentHex = isLight ? 0xf59e0b : 0x38bdf8;
+    objs.arcMat.color.setHex(accentHex);
+    objs.haloMat.color.setHex(accentHex);
   }, [isLight]);
 
   const handleCopyDirectEmail = () => {
