@@ -107,10 +107,13 @@ function SelectableLayerToken({
   );
 }
 
+const AI_COUNT = BRAND_LOGOS.filter((l) => l.aiNative).length;
+const ENG_COUNT = BRAND_LOGOS.length - AI_COUNT;
+
 const FILTER_TABS: { id: StackFilter; label: string }[] = [
-  { id: "all", label: "All Stack (19)" },
-  { id: "ai", label: "AI-Native (5)" },
-  { id: "eng", label: "Engineering & Cloud (14)" },
+  { id: "all", label: `All Stack (${BRAND_LOGOS.length})` },
+  { id: "ai", label: `AI & Agents (${AI_COUNT})` },
+  { id: "eng", label: `Engineering & Cloud (${ENG_COUNT})` },
 ];
 
 export function CraftShowcase() {
@@ -162,8 +165,6 @@ export function CraftShowcase() {
     if (stackFilter === "eng") return BRAND_LOGOS.filter((l) => !l.aiNative);
     return BRAND_LOGOS;
   }, [stackFilter]);
-
-  const showCapstoneCell = filteredLogos.length % 5 !== 0;
 
   return (
     <section
@@ -260,7 +261,7 @@ export function CraftShowcase() {
           </div>
         </div>
 
-        {/* PART B: ONE CALM, EYE-FRIENDLY EXPOSED-HAIRLINE FULL STACK LEDGER */}
+        {/* PART B: ONE CALM SINGLE-LINE SEAMLESS TECH & AI CAROUSEL */}
         <div className="border-t border-[var(--border)] pt-10 space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-1">
@@ -268,7 +269,7 @@ export function CraftShowcase() {
                 02B · Full Toolchain
               </span>
               <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)]">
-                AI-native workflows alongside production runtimes — calm, scannable, and always expanding.
+                AI agents, protocols &amp; production runtimes — hover to pause ({BRAND_LOGOS.length} tools).
               </p>
             </div>
 
@@ -300,46 +301,44 @@ export function CraftShowcase() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 bg-[var(--border)] gap-px border border-[var(--border)] rounded-xl overflow-hidden">
-            {filteredLogos.map((logo) => (
-              <div
-                key={logo.id}
-                className="group relative bg-[var(--bg)] hover:bg-[var(--surface)] transition-colors duration-300 px-4 py-4 flex items-center gap-3"
-              >
-                <span
-                  aria-hidden="true"
-                  style={{ backgroundColor: logo.brandColor }}
-                  className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                />
-                <span className="shrink-0 transition-transform duration-300 group-hover:scale-105">
-                  {logo.renderIcon("h-5 w-5 sm:h-6 sm:w-6")}
-                </span>
-                <div className="min-w-0 flex flex-col">
-                  <span className="font-mono text-xs font-semibold text-[var(--fg)] leading-tight truncate">
-                    {logo.name}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)] truncate mt-0.5">
-                    {logo.role}
-                  </span>
+          <div className="relative overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
+            <div
+              key={stackFilter}
+              style={{ animationDuration: `${Math.max(24, filteredLogos.length * 2.1)}s` }}
+              className="flex w-max marquee-track animate-logo-scroll-left"
+            >
+              {[0, 1].map((dupIdx) => (
+                <div
+                  key={dupIdx}
+                  aria-hidden={dupIdx === 1}
+                  className="flex shrink-0 items-center gap-3 pr-3"
+                >
+                  {filteredLogos.map((logo) => (
+                    <div
+                      key={`${dupIdx}-${logo.id}`}
+                      className="group relative flex items-center gap-3 px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] transition-colors duration-300 shrink-0"
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{ backgroundColor: logo.brandColor }}
+                        className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      />
+                      <span className="shrink-0 transition-transform duration-300 group-hover:scale-110">
+                        {logo.renderIcon("h-5 w-5 sm:h-6 sm:w-6")}
+                      </span>
+                      <div className="flex flex-col">
+                        <span className="font-mono text-xs font-semibold text-[var(--fg)] leading-tight whitespace-nowrap">
+                          {logo.name}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)] whitespace-nowrap mt-0.5">
+                          {logo.role}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            ))}
-
-            {showCapstoneCell && (
-              <div className="bg-[var(--bg)] px-4 py-4 flex items-center gap-3 text-[var(--fg-muted)]">
-                <span className="h-5 w-5 sm:h-6 sm:w-6 rounded-md border border-dashed border-[var(--accent)]/60 flex items-center justify-center font-mono text-xs text-[var(--accent)] shrink-0">
-                  +
-                </span>
-                <div className="min-w-0 flex flex-col">
-                  <span className="font-mono text-xs font-semibold text-[var(--fg)] leading-tight truncate">
-                    Always Learning
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)] truncate mt-0.5">
-                    Stack-Agnostic
-                  </span>
-                </div>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         </div>
 

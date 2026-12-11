@@ -10,6 +10,7 @@ export interface BrandLogoMeta {
 }
 
 export const BRAND_LOGOS: BrandLogoMeta[] = [
+  // ── AI & AGENTS (13 TOOLS) ───────────────────────────────────────────────
   {
     id: "antigravity",
     name: "Google Antigravity",
@@ -18,18 +19,21 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
     aiNative: true,
     renderIcon: (c = "h-5 w-5") => (
       <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="agLogoG" x1="4" y1="28" x2="28" y2="4" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#4285F4" />
-            <stop offset="50%" stopColor="#A855F7" />
-            <stop offset="100%" stopColor="#34A853" />
-          </linearGradient>
-        </defs>
         <path
-          d="M16 3L21.5 13.5L29 16L18.5 20.5L16 29L13.5 20.5L3 16L10.5 13.5L16 3Z"
-          fill="url(#agLogoG)"
+          d="M16 3L21.2 13.2L29 16L18.8 20.8L16 29L13.2 20.8L3 16L10.8 13.2L16 3Z"
+          fill="#4285F4"
         />
-        <circle cx="16" cy="16" r="2.8" fill="currentColor" opacity="0.92" />
+        <path
+          d="M16 3L21.2 13.2L29 16L18.8 20.8L16 16Z"
+          fill="#A855F7"
+          opacity="0.72"
+        />
+        <path
+          d="M16 16L18.8 20.8L16 29L13.2 20.8Z"
+          fill="#34A853"
+          opacity="0.85"
+        />
+        <circle cx="16" cy="16" r="2.6" fill="currentColor" opacity="0.95" />
       </svg>
     ),
   },
@@ -52,6 +56,79 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
     ),
   },
   {
+    id: "claude-code",
+    name: "Claude Code",
+    role: "Agentic CLI",
+    brandColor: "#C96442",
+    aiNative: true,
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <rect
+          x="3"
+          y="5"
+          width="26"
+          height="22"
+          rx="4.5"
+          stroke="#C96442"
+          strokeWidth="2.1"
+        />
+        <path
+          d="M8.5 12L13 16L8.5 20"
+          stroke="#C96442"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M21 10.5V14.5M19 12.5H23M16.5 20H23.5"
+          stroke="#D97757"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: "hermes",
+    name: "Hermes Agent",
+    role: "Autonomous Agent",
+    brandColor: "#E11D48",
+    aiNative: true,
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        {/* Stylized Winged Hermes Emblem */}
+        <path
+          d="M16 4V28"
+          stroke="#E11D48"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="16" cy="6.5" r="2.5" fill="#E11D48" />
+        <path
+          d="M16 11C10.5 10.5 6.5 8 4 5.5C5.2 10 8.5 13 13 13.5"
+          stroke="#FB7185"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16 11C21.5 10.5 25.5 8 28 5.5C26.8 10 23.5 13 19 13.5"
+          stroke="#FB7185"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12.5 16.5C15.5 18 19.5 19.5 16 23.5C12.5 19.5 16.5 18 19.5 16.5"
+          stroke="#E11D48"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
+  {
     id: "gemini",
     name: "Gemini",
     role: "Multimodal AI",
@@ -59,16 +136,19 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
     aiNative: true,
     renderIcon: (c = "h-5 w-5") => (
       <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="gemLogoG" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="65%" stopColor="#818CF8" />
-            <stop offset="100%" stopColor="#C084FC" />
-          </linearGradient>
-        </defs>
         <path
           d="M16 2C16.5 9.8 22.2 15.5 30 16C22.2 16.5 16.5 22.2 16 30C15.5 22.2 9.8 16.5 2 16C9.8 15.5 15.5 9.8 16 2Z"
-          fill="url(#gemLogoG)"
+          fill="#6366F1"
+        />
+        <path
+          d="M16 2C16.5 9.8 22.2 15.5 30 16L16 16Z"
+          fill="#38BDF8"
+          opacity="0.8"
+        />
+        <path
+          d="M16 30C15.5 22.2 9.8 16.5 2 16L16 16Z"
+          fill="#C084FC"
+          opacity="0.72"
         />
       </svg>
     ),
@@ -90,7 +170,7 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
   {
     id: "openai",
     name: "OpenAI & Codex",
-    role: "LLM Workflows",
+    role: "Frontier LLMs",
     brandColor: "#10A37F",
     aiNative: true,
     renderIcon: (c = "h-5 w-5") => (
@@ -101,6 +181,130 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
       </svg>
     ),
   },
+  {
+    id: "mcp",
+    name: "MCP",
+    role: "Model Context Protocol",
+    brandColor: "#0EA5E9",
+    aiNative: true,
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <path
+          d="M6.5 18.5L15 10C17 8 20.2 8 22.2 10C24.2 12 24.2 15.2 22.2 17.2L17 22.4"
+          stroke="#0EA5E9"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M11.5 23.5L20 15C22 13 25.2 13 27.2 15"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          opacity="0.8"
+        />
+        <circle cx="6.5" cy="18.5" r="2.5" fill="#0EA5E9" />
+        <circle cx="11.5" cy="23.5" r="2.5" fill="#0EA5E9" />
+      </svg>
+    ),
+  },
+  {
+    id: "langchain",
+    name: "LangChain",
+    role: "Agent Orchestration",
+    brandColor: "#10B981",
+    aiNative: true,
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <rect x="4" y="10.5" width="12.5" height="11" rx="5.5" stroke="#10B981" strokeWidth="2.4" />
+        <rect x="15.5" y="10.5" width="12.5" height="11" rx="5.5" stroke="#059669" strokeWidth="2.4" />
+        <circle cx="10" cy="16" r="1.8" fill="#10B981" />
+        <circle cx="22" cy="16" r="1.8" fill="#10B981" />
+      </svg>
+    ),
+  },
+  {
+    id: "huggingface",
+    name: "Hugging Face",
+    role: "Open-Weight Models",
+    brandColor: "#F59E0B",
+    aiNative: true,
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="11.5" fill="#FBBF24" stroke="#D97706" strokeWidth="1.6" />
+        <circle cx="12" cy="13.5" r="1.6" fill="#1F2937" />
+        <circle cx="20" cy="13.5" r="1.6" fill="#1F2937" />
+        <path
+          d="M11.5 18.5C12.8 21.2 19.2 21.2 20.5 18.5"
+          stroke="#1F2937"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <circle cx="9.2" cy="17" r="1.4" fill="#F97316" opacity="0.65" />
+        <circle cx="22.8" cy="17" r="1.4" fill="#F97316" opacity="0.65" />
+      </svg>
+    ),
+  },
+  {
+    id: "ai-sdk",
+    name: "Vercel AI SDK",
+    role: "Streaming AI UI",
+    brandColor: "#2563EB",
+    aiNative: true,
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <path d="M14.5 6L24.5 23.5H4.5L14.5 6Z" fill="currentColor" />
+        <path
+          d="M23 11C25.5 13 26.8 15.5 26.8 18.5M26.2 8.5C29 11.2 30.2 14.8 30.2 19"
+          stroke="#2563EB"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: "ollama",
+    name: "Ollama",
+    role: "Local LLMs",
+    brandColor: "#64748B",
+    aiNative: true,
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <path
+          d="M10.5 6C10.5 4.2 12.2 3.8 13.2 5.6L14.5 8.5H17.5L18.8 5.6C19.8 3.8 21.5 4.2 21.5 6V11.2C23.5 12.8 24.5 15.5 24.5 18.5C24.5 23.5 20.8 27 16 27C11.2 27 7.5 23.5 7.5 18.5C7.5 15.5 8.5 12.8 10.5 11.2V6Z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <circle cx="13" cy="15.5" r="1.4" fill="currentColor" />
+        <circle cx="19" cy="15.5" r="1.4" fill="currentColor" />
+        <ellipse cx="16" cy="19.5" rx="3" ry="2" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    ),
+  },
+  {
+    id: "n8n",
+    name: "n8n",
+    role: "AI Automation",
+    brandColor: "#EA4B71",
+    aiNative: true,
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <path
+          d="M7 16H14M14 16L20 10.5M14 16L20 21.5"
+          stroke="#EA4B71"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="6.5" cy="16" r="2.8" fill="#EA4B71" />
+        <circle cx="14" cy="16" r="2.8" stroke="#EA4B71" strokeWidth="2" fill="var(--bg)" />
+        <circle cx="22.5" cy="10.5" r="2.8" fill="#EA4B71" />
+        <circle cx="22.5" cy="21.5" r="2.8" fill="#EA4B71" />
+      </svg>
+    ),
+  },
+
+  // ── ENGINEERING, ML & CLOUD (19 TOOLS) ──────────────────────────────────
   {
     id: "nextjs",
     name: "Next.js 16",
@@ -142,18 +346,6 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
     ),
   },
   {
-    id: "pytorch",
-    name: "PyTorch",
-    role: "Deep Learning",
-    brandColor: "#EE4C2C",
-    renderIcon: (c = "h-5 w-5") => (
-      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
-        <path d="M21.8 10.2A8.5 8.5 0 1 1 11.2 10l4.8-4.8v4.1a4.8 4.8 0 1 0 5.8 0.9z" fill="#EE4C2C" />
-        <circle cx="19.5" cy="7" r="1.9" fill="#EE4C2C" />
-      </svg>
-    ),
-  },
-  {
     id: "python",
     name: "Python",
     role: "ML & Backend",
@@ -166,6 +358,31 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
     ),
   },
   {
+    id: "pytorch",
+    name: "PyTorch",
+    role: "Deep Learning",
+    brandColor: "#EE4C2C",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <path d="M21.8 10.2A8.5 8.5 0 1 1 11.2 10l4.8-4.8v4.1a4.8 4.8 0 1 0 5.8 0.9z" fill="#EE4C2C" />
+        <circle cx="19.5" cy="7" r="1.9" fill="#EE4C2C" />
+      </svg>
+    ),
+  },
+  {
+    id: "scikit",
+    name: "Scikit-Learn",
+    role: "Applied ML",
+    brandColor: "#F7931E",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <ellipse cx="14.5" cy="17.5" rx="10" ry="7" transform="rotate(-18 14.5 17.5)" fill="#3499CD" opacity="0.88" />
+        <ellipse cx="19.5" cy="14" rx="7" ry="5" transform="rotate(14 19.5 14)" fill="#F7931E" opacity="0.92" />
+        <circle cx="14" cy="17.5" r="2" fill="#FFFFFF" />
+      </svg>
+    ),
+  },
+  {
     id: "fastapi",
     name: "FastAPI",
     role: "API Services",
@@ -174,6 +391,43 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
       <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
         <circle cx="16" cy="16" r="13" fill="#05998B" />
         <path d="M17.5 7.5L10.5 17.5H15.5L14.2 24.5L21.5 14.5H16.3L17.5 7.5Z" fill="#FFFFFF" />
+      </svg>
+    ),
+  },
+  {
+    id: "nodejs",
+    name: "Node.js",
+    role: "Server Runtime",
+    brandColor: "#339933",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <path d="M16 3L27.5 9.6V22.4L16 29L4.5 22.4V9.6L16 3Z" stroke="#339933" strokeWidth="2.3" fill="#339933" fillOpacity="0.12" />
+        <path d="M12.5 13V18.5C12.5 19.6 11.7 20.3 10.6 20.3M20.5 13.5C19.2 12.8 17.5 13.1 17.5 14.4C17.5 16.2 21.2 15.8 21.2 18C21.2 19.4 19.6 20.3 17.5 19.7" stroke="#339933" strokeWidth="1.9" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: "tailwind",
+    name: "Tailwind CSS",
+    role: "Design Systems",
+    brandColor: "#06B6D4",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <path
+          d="M8.8 13.5C9.9 9.5 12.5 7.5 16 7.5C21.2 7.5 21.8 11.4 24.4 12C26.1 12.4 27.6 11.8 29 10.1C27.9 14.1 25.3 16.1 21.8 16.1C16.6 16.1 16 12.2 13.4 11.6C11.7 11.2 10.2 11.8 8.8 13.5ZM3 20.7C4.1 16.7 6.7 14.7 10.2 14.7C15.4 14.7 16 18.6 18.6 19.2C20.3 19.6 21.8 19 23.2 17.3C22.1 21.3 19.5 23.3 16 23.3C10.8 23.3 10.2 19.4 7.6 18.8C5.9 18.4 4.4 19 3 20.7Z"
+          fill="#06B6D4"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: "threejs",
+    name: "Three.js",
+    role: "3D & WebGL",
+    brandColor: "#9333EA",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 128 128" className={c} fill="currentColor" aria-hidden="true">
+        <path d="M64 10.5L14 39.4v57.8l50 28.9 50-28.9V39.4L64 10.5zm0 16.2l36 20.8L64 68.3 28 47.5l36-20.8zM24 54.4l35 20.2v40.5L24 94.9V54.4zm70 40.5L69 115.1V74.6l35-20.2v40.5z" />
       </svg>
     ),
   },
@@ -199,17 +453,6 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
       <svg viewBox="0 0 109 113" className={c} aria-hidden="true">
         <path d="M63.7 110.3c-2.9 3.6-8.7 1.6-8.7-3L54 40.1h45.2c6.9 0 10.8 7.9 6.4 13.4L63.7 110.3z" fill="#3ECF8E" />
         <path d="M45.3 2.1c2.9-3.6 8.7-1.6 8.7 3L54.3 72.3H9.8C2.9 72.3-.9 64.3 3.4 58.9L45.3 2.1z" fill="#3ECF8E" fillOpacity="0.72" />
-      </svg>
-    ),
-  },
-  {
-    id: "threejs",
-    name: "Three.js",
-    role: "3D & WebGL",
-    brandColor: "#9333EA",
-    renderIcon: (c = "h-5 w-5") => (
-      <svg viewBox="0 0 128 128" className={c} fill="currentColor" aria-hidden="true">
-        <path d="M64 10.5L14 39.4v57.8l50 28.9 50-28.9V39.4L64 10.5zm0 16.2l36 20.8L64 68.3 28 47.5l36-20.8zM24 54.4l35 20.2v40.5L24 94.9V54.4zm70 40.5L69 115.1V74.6l35-20.2v40.5z" />
       </svg>
     ),
   },
@@ -272,6 +515,34 @@ export const BRAND_LOGOS: BrandLogoMeta[] = [
           clipRule="evenodd"
           d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
         />
+      </svg>
+    ),
+  },
+  {
+    id: "linux",
+    name: "Linux & Bash",
+    role: "Systems & Shell",
+    brandColor: "#EAB308",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <rect x="4" y="6" width="24" height="20" rx="4" stroke="currentColor" strokeWidth="2" />
+        <path d="M9 13L13.5 16L9 19" stroke="#EAB308" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M15.5 19.5H22.5" stroke="#EAB308" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: "figma",
+    name: "Figma",
+    role: "Interface Craft",
+    brandColor: "#A259FF",
+    renderIcon: (c = "h-5 w-5") => (
+      <svg viewBox="0 0 32 32" className={c} fill="none" aria-hidden="true">
+        <path d="M12.5 4H16V11H12.5C10.6 11 9 9.4 9 7.5C9 5.6 10.6 4 12.5 4Z" fill="#F24E1E" />
+        <path d="M16 4H19.5C21.4 4 23 5.6 23 7.5C23 9.4 21.4 11 19.5 11H16V4Z" fill="#FF7262" />
+        <path d="M12.5 11H16V18H12.5C10.6 18 9 16.4 9 14.5C9 12.6 10.6 11 12.5 11Z" fill="#A259FF" />
+        <circle cx="19.5" cy="14.5" r="3.5" fill="#1ABCFE" />
+        <path d="M12.5 18H16V21.5C16 23.4 14.4 25 12.5 25C10.6 25 9 23.4 9 21.5C9 19.6 10.6 18 12.5 18Z" fill="#0ACF83" />
       </svg>
     ),
   },
