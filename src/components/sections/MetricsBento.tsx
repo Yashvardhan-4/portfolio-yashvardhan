@@ -39,13 +39,13 @@ export function MetricsBento() {
                 <span>[BENCHMARK-01]</span>
                 <Trophy className="h-4 w-4 text-[var(--accent)]" />
               </div>
-              <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Global Competitor</span>
+              <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Round 2 Qualifier</span>
               <h3 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--fg)] mt-1">
                 Top 1,500
               </h3>
-              <p className="font-mono text-xs text-[var(--fg-muted)] mt-1">Google BigCode 2026 Worldwide</p>
+              <p className="font-mono text-xs text-[var(--fg-muted)] mt-1">Google BigCode 2026 · Round 2</p>
               <p className="text-sm leading-relaxed text-[var(--fg-muted)] mt-4">
-                Ranked among the top 1,500 participants globally in competitive algorithmic engineering and automated code
+                Round 2 qualifier ranked in the Top 1,500 participants in competitive algorithmic engineering and automated code
                 synthesis.
               </p>
             </div>

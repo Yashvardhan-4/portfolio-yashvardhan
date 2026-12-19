@@ -43,8 +43,8 @@ export function HeroSection() {
               {/* Concise Human-Written Positioning */}
               <p className="mt-6 max-w-prose text-base leading-[1.65] text-[var(--fg-muted)] sm:text-lg">
                 Computer Engineering undergraduate at PCCOE Pune. Ranked in the{" "}
-                <strong className="font-semibold text-[var(--fg)]">Global Top 1,500 in Google BigCode 2026</strong>{" "}
-                with <strong className="font-semibold text-[var(--fg)]">500+ algorithmic problems solved</strong>.
+                <strong className="font-semibold text-[var(--fg)]">Round 2 Qualifier, Top 1,500 in Google BigCode 2026</strong>{" "}
+                with <strong className="font-semibold text-[var(--fg)]">650+ algorithmic problems solved</strong>.
                 Proven experience engineering production progressive web apps with offline caching, PostgreSQL Row-Level
                 Security, and interactive WebGL experiences.
               </p>
@@ -84,12 +84,12 @@ export function HeroSection() {
               <div className="bg-[var(--bg)] p-3.5">
                 <span className="block font-mono text-[10px] uppercase text-[var(--fg-muted)]">BigCode 2026</span>
                 <span className="font-mono text-base font-semibold text-[var(--accent)] sm:text-lg">Top 1,500</span>
-                <span className="block font-mono text-[10px] text-[var(--fg-muted)]">Global Standing</span>
+                <span className="block font-mono text-[10px] text-[var(--fg-muted)]">Round 2 Qualifier</span>
               </div>
 
               <div className="bg-[var(--bg)] p-3.5">
                 <span className="block font-mono text-[10px] uppercase text-[var(--fg-muted)]">DSA Solved</span>
-                <span className="font-mono text-base font-semibold text-[var(--fg)] sm:text-lg">500+</span>
+                <span className="font-mono text-base font-semibold text-[var(--fg)] sm:text-lg">650+</span>
                 <span className="block font-mono text-[10px] text-[var(--fg-muted)]">CF / LC / CC</span>
               </div>
 
@@ -101,8 +101,8 @@ export function HeroSection() {
 
               <div className="bg-[var(--bg)] p-3.5">
                 <span className="block font-mono text-[10px] uppercase text-[var(--fg-muted)]">Academic CGPA</span>
-                <span className="font-mono text-base font-semibold text-[var(--fg)] sm:text-lg">8.86</span>
-                <span className="block font-mono text-[10px] text-[var(--fg-muted)]">PCCOE Pune &apos;28</span>
+                <span className="font-mono text-base font-semibold text-[var(--fg)] sm:text-lg">9.05</span>
+                <span className="block font-mono text-[10px] text-[var(--fg-muted)]">PCCOE Pune · Sem 5</span>
               </div>
             </div>
           </div>

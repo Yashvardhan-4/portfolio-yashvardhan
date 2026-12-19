@@ -84,12 +84,13 @@ export function InteractiveConsole() {
         output = (
           <div className="flex flex-col gap-1 text-[var(--fg-muted)]">
             <p className="text-[var(--accent)] font-semibold">Competitive Programming Metrics:</p>
-            <p>&bull; Google BigCode 2026: Global Top 1,500 worldwide</p>
-            <p>&bull; Total Solved: 500+ algorithmic problems across platforms</p>
+            <p>&bull; Google BigCode 2026: Round 2 Qualifier, Top 1,500</p>
+            <p>&bull; HackerRank Orchestrate (Dec 2026): Final Rank #198 / 4,459 (AI Agent)</p>
+            <p>&bull; Total Solved: 650+ algorithmic problems across platforms</p>
             <p>&bull; Codeforces: Pupil (Max rating: 1227, 200+ solved)</p>
-            <p>&bull; CodeChef: 2-Star (Peak: 1434)</p>
+            <p>&bull; CodeChef: 2-Star (Peak: 1513)</p>
             <p>&bull; HackerRank: 5-Star Gold in C++</p>
-            <p>&bull; LeetCode: 213+ problems (Specialty: Trees, Graphs, DP)</p>
+            <p>&bull; LeetCode: 371+ problems (Specialty: Trees, Graphs, DP)</p>
             <p>&bull; NPTEL IIT Madras: 77/100 Elite+Silver in Graph Theory</p>
           </div>
         );

@@ -30,7 +30,7 @@ export const AI_KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     keywords: ["who", "about", "bio", "background", "introduce", "yashvardhan", "borude", "profile", "overview", "what do you do"],
     summary: "Software Engineering undergraduate (PCCOE Pune, Batch of 2028) specializing in AI-ML, Data Systems, and Full Stack Web.",
     fullContent:
-      "Yashvardhan Borude is a B.Tech Computer Engineering undergraduate at PCCOE Pune (CGPA: 8.86/10, Expected May 2028). He shipped a paid commercial ERP + offline PWA for Shivkush Hi-Tech Nursery around PostgreSQL ACID transactions and Row-Level Security, builds clinical cardiac deep learning models (CardioMamba-EM, 98.49% benchmark accuracy), financial-crime graph analytics (TRACE-X), desktop download acceleration (TurboIDM), and local-first creative web software (Inkless). He ranked Global Top 1,500 in Google BigCode 2026 and solved 600+ algorithmic problems.",
+      "Yashvardhan Borude is a B.Tech Computer Engineering undergraduate at PCCOE Pune (CGPA: 9.05/10 through Semester 5, Expected May 2028). He shipped a paid commercial ERP + offline PWA for Shivkush Hi-Tech Nursery around PostgreSQL ACID transactions and Row-Level Security, builds clinical cardiac deep learning models (CardioMamba-EM, 98.49% benchmark accuracy), financial-crime graph analytics (TRACE-X), desktop download acceleration (TurboIDM), and local-first creative web software (Inkless). He finished #198 / 4,459 in HackerRank Orchestrate (Dec 2026, AI agent challenge), qualified for Round 2 (Top 1,500) in Google BigCode 2026, and solved 650+ algorithmic problems (371+ on LeetCode).",
     actions: [
       { label: "View Selected Work", href: "/#work" },
       { label: "Contact Yashvardhan", href: "/#contact" },
@@ -124,9 +124,9 @@ export const AI_KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     category: "projects",
     title: "PralayVeer — Smart India Hackathon 2024 MVP",
     keywords: ["pralayveer", "disaster", "hackathon", "sih", "smart india", "evacuation", "shelter", "leaflet"],
-    summary: "Rapid disaster preparedness & shelter locator delivered inside a 24-hour SIH 2024 sprint.",
+    summary: "Rapid disaster preparedness & shelter locator that qualified in PCCOE's internal SIH 2024 selection.",
     fullContent:
-      "PralayVeer is a rapid-response disaster preparedness MVP engineered during Smart India Hackathon (SIH 2024) in a strict 24-hour sprint, offering high-contrast WCAG AA shelter mapping via Leaflet API designed to stay legible on weak networks.",
+      "PralayVeer is a rapid-response disaster preparedness MVP built for Smart India Hackathon (SIH 2024), qualifying in PCCOE's internal selection with a 24-hour prototype offering high-contrast WCAG AA shelter mapping via Leaflet API designed to stay legible on weak networks.",
     actions: [{ label: "Read Case Study →", href: "/projects/pralayveer-disaster-response" }],
   },
   {
@@ -134,9 +134,9 @@ export const AI_KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     category: "education",
     title: "Education & Academic Standing",
     keywords: ["education", "college", "pccoe", "cgpa", "gpa", "degree", "btech", "graduation", "2028", "coursework"],
-    summary: "B.Tech Computer Engineering at PCCOE Pune (Batch of 2028) with 8.86 / 10.0 CGPA.",
+    summary: "B.Tech Computer Engineering at PCCOE Pune (Batch of 2028) with 9.05 / 10.0 CGPA through Semester 5.",
     fullContent:
-      "Yashvardhan is pursuing his **Bachelor of Technology (B.Tech) in Computer Engineering** at **Pimpri Chinchwad College of Engineering (PCCOE), Pune** (Expected **May 2028**). He holds a **CGPA of 8.86 / 10.0** (till Semester 4). Core coursework includes Data Structures & Algorithms, DBMS, Object-Oriented Programming, Operating Systems, Computer Networks, and Machine Learning.",
+      "Yashvardhan is pursuing his **Bachelor of Technology (B.Tech) in Computer Engineering** at **Pimpri Chinchwad College of Engineering (PCCOE), Pune** (Expected **May 2028**). He holds a **CGPA of 9.05 / 10.0** (through Semester 5). Core coursework includes Data Structures & Algorithms, DBMS, Object-Oriented Programming, Operating Systems, Computer Networks, and Machine Learning.",
     actions: [{ label: "View Milestones", href: "/#about" }],
   },
   {
@@ -155,11 +155,11 @@ export const AI_KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
   {
     id: "competitive-programming",
     category: "competitive-programming",
-    title: "Competitive Programming & Google BigCode 2026",
-    keywords: ["leetcode", "codeforces", "codechef", "hackerrank", "dsa", "competitive", "problems", "600+", "315+", "bigcode", "pupil"],
-    summary: "Google BigCode 2026 Global Top 1,500 & 600+ DSA problems solved across LeetCode (315+), Codeforces, CodeChef, HackerRank.",
+    title: "Competitive Programming, HackerRank Orchestrate & Google BigCode 2026",
+    keywords: ["leetcode", "codeforces", "codechef", "hackerrank", "orchestrate", "dsa", "competitive", "problems", "650+", "371+", "bigcode", "pupil", "198", "1513"],
+    summary: "HackerRank Orchestrate #198 / 4,459 (AI Agent), Google BigCode 2026 Round 2 Qualifier (Top 1,500) & 650+ DSA problems (LeetCode 371+, CodeChef 1513).",
     fullContent:
-      "Yashvardhan brings strong algorithmic foundations with **Google BigCode 2026 Global Top 1,500** recognition and **600+ DSA problems solved**:\n- **LeetCode:** 315+ Solved (`yashvardhan_4`)\n- **Codeforces:** Pupil (Max Rating **1227**, 200+ solved, `yashvardhanborude7`)\n- **CodeChef:** 2-Star (Peak Rating **1434**, `cheer_swan_02`)\n- **HackerRank:** 5-Star in C++ (`yashvardhanboru9`)",
+      "Yashvardhan brings strong algorithmic and AI-agent foundations:\n- **HackerRank Orchestrate (Dec 2026):** Final Rank **#198 / 4,459** (Top 4.5%) for building and deploying an AI agent\n- **Google BigCode 2026:** Round 2 Qualifier, **Top 1,500**\n- **LeetCode:** 371+ Solved (`yashvardhan_4`)\n- **Codeforces:** Pupil (Max Rating **1227**, 200+ solved, `yashvardhanborude7`)\n- **CodeChef:** 2-Star (Peak Rating **1513**, `cheer_swan_02`)\n- **HackerRank:** 5-Star in C++ (`yashvardhanboru9`)",
     actions: [
       { label: "LeetCode ↗", href: "https://leetcode.com/u/yashvardhan_4/", isExternal: true },
       { label: "Codeforces ↗", href: "https://codeforces.com/profile/yashvardhanborude7", isExternal: true },
@@ -205,7 +205,7 @@ export function classifyIntentAndSynthesize(query: string): SemanticResponse {
   if (/^(hi|hello|hey|hola|yo|good morning|good afternoon|good evening|howdy|sup)\b/i.test(q)) {
     return {
       content:
-        "Hello! I'm **Sprout AI**, Yashvardhan's portfolio guide. Everything here matches his verified work: **CardioMamba-EM** cardiac AI (98.49%), **TRACE-X** fraud analytics, a **paid client ERP & PWA** for Shivkush Nursery, **IIT Kharagpur IoT Top 5%**, and **600+ coding problems solved**.\n\nWhat would you like to explore?",
+        "Hello! I'm **Sprout AI**, Yashvardhan's portfolio guide. Everything here matches his verified work: **CardioMamba-EM** cardiac AI (98.49%), **TRACE-X** fraud analytics, a **paid client ERP & PWA** for Shivkush Nursery, **HackerRank Orchestrate #198 / 4,459**, **IIT Kharagpur IoT Top 5%**, **9.05 CGPA (Sem 5)**, and **371+ LeetCode problems solved**.\n\nWhat would you like to explore?",
       reasoningSteps: ["Greeted visitor", "Summarized updated portfolio milestones"],
       actions: [
         { label: "Explore Work →", href: "/#work" },
@@ -265,15 +265,15 @@ export function classifyIntentAndSynthesize(query: string): SemanticResponse {
   if (q.includes("cgpa") || q.includes("gpa") || q.includes("college") || q.includes("pccoe") || q.includes("education") || q.includes("2028")) {
     return {
       content: AI_KNOWLEDGE_CHUNKS[7].fullContent,
-      reasoningSteps: ["Matched PCCOE Pune academic chunk (8.86 CGPA, Batch of 2028)"],
+      reasoningSteps: ["Matched PCCOE Pune academic chunk (9.05 CGPA through Semester 5, Batch of 2028)"],
       actions: AI_KNOWLEDGE_CHUNKS[7].actions || [],
     };
   }
 
-  if (q.includes("leetcode") || q.includes("codeforces") || q.includes("codechef") || q.includes("hackerrank") || q.includes("bigcode") || q.includes("dsa") || q.includes("600")) {
+  if (q.includes("leetcode") || q.includes("codeforces") || q.includes("codechef") || q.includes("hackerrank") || q.includes("orchestrate") || q.includes("bigcode") || q.includes("dsa") || q.includes("650") || q.includes("371")) {
     return {
       content: AI_KNOWLEDGE_CHUNKS[9].fullContent,
-      reasoningSteps: ["Matched Competitive Programming & Google BigCode Top 1,500 chunk"],
+      reasoningSteps: ["Matched Competitive Programming, HackerRank Orchestrate (#198/4,459) & BigCode Round 2 (Top 1,500) chunk"],
       actions: AI_KNOWLEDGE_CHUNKS[9].actions || [],
     };
   }
@@ -289,7 +289,7 @@ export function classifyIntentAndSynthesize(query: string): SemanticResponse {
   if (q.includes("resume") || q.includes("cv") || q.includes("pdf")) {
     return {
       content:
-        "You can inspect or download Yashvardhan's **latest November 2026 Resume** directly inside the portfolio (including ATS plaintext copy), covering CardioMamba-EM, TRACE-X, Shivkush ERP & PWA, TurboIDM, Inkless, NPTEL IoT Top 5% (91/100), and 600+ DSA problems solved.",
+        "You can inspect or download Yashvardhan's **latest Resume** directly inside the portfolio (including ATS plaintext copy), covering CardioMamba-EM, TRACE-X, Shivkush ERP & PWA, TurboIDM, Inkless, HackerRank Orchestrate (#198 / 4,459), NPTEL IoT Top 5% (91/100), 9.05 CGPA (Sem 5), and 371+ LeetCode problems solved.",
       reasoningSteps: ["Retrieved latest PDF Resume reference"],
       actions: [{ label: "Open Resume PDF ↗", href: "/Resume/Yashvardhan_Borude_Resume.pdf", isExternal: true }],
     };

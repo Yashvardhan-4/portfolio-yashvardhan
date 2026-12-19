@@ -70,7 +70,7 @@ export function ContactColophon() {
     },
     {
       id: "dock-leetcode",
-      label: "LeetCode (600+ Solved)",
+      label: "LeetCode (371+ Solved)",
       icon: <Code2 className="h-4 w-4" />,
       href: profile.leetcode,
       external: true,
@@ -191,7 +191,7 @@ export function ContactColophon() {
             </div>
 
             <div className="order-3 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)] whitespace-nowrap">
-              PCCOE Pune · 8.86 CGPA
+              PCCOE Pune · 9.05 CGPA
             </div>
           </div>
         </div>

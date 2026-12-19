@@ -26,7 +26,7 @@ export function EducationSection() {
           <div className="lg:col-span-7 flex flex-col justify-between">
             <p className="max-w-prose text-base leading-[1.65] text-[var(--fg-muted)]">
               Formal education provides the mathematical bedrock for systems engineering. Current academic standing
-              combines a 8.86/10.0 CGPA at PCCOE Pune with an Elite+Silver credential from IIT Madras in Advanced Graph Theory.
+              combines a 9.05/10.0 CGPA (through Semester 5) at PCCOE Pune with an Elite+Silver credential from IIT Madras in Advanced Graph Theory.
             </p>
           </div>
         </div>

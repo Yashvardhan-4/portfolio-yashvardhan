@@ -246,11 +246,11 @@ export const archiveProjects: ArchiveWorkItem[] = [
     id: "pralayveer-disaster-response",
     slug: "pralayveer-disaster-response",
     title: "PralayVeer — Smart India Hackathon",
-    category: "24-Hour National Sprint MVP",
+    category: "SIH 2024 · PCCOE Internal Selection",
     year: "2024",
     outcome: "Emergency shelter finder for weak mobile networks",
     summary:
-      "Accessible disaster evacuation and shelter locator engineered in a 24-hour national competition.",
+      "Accessible disaster evacuation and shelter locator that qualified in PCCOE's internal SIH 2024 selection.",
     previewImage: "/projects/pralayveer.webp",
     accentTone: "#10B981",
   },

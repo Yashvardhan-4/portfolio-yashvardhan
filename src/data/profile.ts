@@ -84,7 +84,7 @@ export const profile: ProfileData = {
     shortName: "PCCOE Pune",
     degree: "Bachelor of Technology (B.Tech)",
     specialization: "Computer Engineering",
-    cgpa: "8.86 / 10.0 (Till Semester 4)",
+    cgpa: "9.05 / 10.0 (Through Semester 5)",
     standing: "Third Year · Batch of 2028",
     timeline: "Expected May 2028",
     coursework: [
@@ -97,6 +97,24 @@ export const profile: ProfileData = {
     ],
   },
   certifications: [
+    {
+      id: "hackerrank-orchestrate",
+      title: "HackerRank Orchestrate — AI Agent Challenge (Final Rank #198 / 4,459)",
+      shortTitle: "HackerRank Orchestrate · #198",
+      issuer: "HackerRank",
+      timeline: "Dec 2026",
+      score: "Final Rank #198 / 4,459 · Top 4.5%",
+      badge: "Rank #198 / 4,459",
+      sealTone: "gold",
+      summary:
+        "Awarded a Certificate of Achievement in the December 2026 edition of HackerRank's Orchestrate for building and deploying an AI agent, finishing #198 out of 4,459 participants.",
+      topics: [
+        "AI Agent Engineering",
+        "Tool Orchestration",
+        "Production Deployment",
+        "Autonomous Workflows",
+      ],
+    },
     {
       id: "nptel-iot",
       title: "NPTEL Elite (Top 5% Topper) — Internet of Things",
@@ -135,13 +153,13 @@ export const profile: ProfileData = {
     },
   ],
   competitiveProgramming: {
-    totalSolved: "600+",
-    bigCodeRank: "Global Top 1,500 (Google BigCode 2026)",
+    totalSolved: "650+",
+    bigCodeRank: "Round 2 Qualifier, Top 1,500 (Google BigCode 2026)",
     platforms: [
       {
         name: "LeetCode",
         handle: "yashvardhan_4",
-        ratingOrStatus: "315+ Solved",
+        ratingOrStatus: "371+ Solved",
         solved: "Trees, Dynamic Programming, and Graph problem solving",
         url: "https://leetcode.com/u/yashvardhan_4/",
       },
@@ -155,15 +173,15 @@ export const profile: ProfileData = {
       {
         name: "CodeChef",
         handle: "cheer_swan_02",
-        ratingOrStatus: "2-Star (Peak 1434)",
+        ratingOrStatus: "2-Star (Peak 1513)",
         solved: "Regular rated contest participant",
         url: "https://www.codechef.com/users/cheer_swan_02",
       },
       {
         name: "HackerRank",
         handle: "yashvardhanboru9",
-        ratingOrStatus: "5-Star in C++",
-        solved: "Core data structures, algorithms, and OOP mastery",
+        ratingOrStatus: "5-Star in C++ · Orchestrate #198 / 4,459",
+        solved: "Core data structures, algorithms, OOP, and AI agent engineering",
         url: "https://www.hackerrank.com/profile/yashvardhanboru9",
       },
     ],
@@ -187,15 +205,15 @@ export const profile: ProfileData = {
     {
       company: "Smart India Hackathon (SIH 2024)",
       role: "Lead Frontend Engineer — PralayVeer",
-      type: "National 24-Hour Sprint",
+      type: "Qualified in PCCOE's Internal Selection",
       period: "Aug 2024",
-      location: "India",
+      location: "Pune, India",
       humanSummary:
-        "Delivered a calm, high-contrast disaster response interface inside a high-pressure 24-hour national sprint so everyday citizens can find shelters even on weak mobile networks.",
+        "Qualified in PCCOE's internal SIH 2024 selection by building a calm, high-contrast disaster response interface designed so everyday citizens can find shelters even on weak mobile networks.",
       highlights: [
         "Built a rapid-response disaster preparedness MVP engineered specifically for degraded 2G/3G networks and high-stress emergency navigation.",
         "Crafted high-contrast, WCAG AA accessible shelter maps and evacuation routes using Leaflet API for clarity under pressure.",
-        "Coordinated modular React sprints to ship a tested, judge-evaluated working product in 24 hours.",
+        "Qualified in PCCOE's internal SIH 2024 selection round with a tested, working prototype delivered in 24 hours.",
       ],
       tags: ["React", "Tailwind CSS", "Leaflet API", "WCAG AA", "Git"],
     },

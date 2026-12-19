@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { motion, useMotionValue, animate } from "framer-motion";
+import React, { useState, useRef, useEffect, useMemo } from "react";
+import { motion, useMotionValue, animate, AnimatePresence } from "framer-motion";
 import {
   Briefcase,
   Award,
@@ -12,11 +12,31 @@ import {
   RotateCw,
   LayoutGrid,
   Sparkles,
+  X,
+  ExternalLink,
 } from "lucide-react";
 import { profile } from "@/data/profile";
 import { CountUp } from "@/components/ui/CountUp";
 import { ElasticDivider } from "@/components/ui/ElasticDivider";
 import { useTheme } from "@/context/ThemeContext";
+
+interface LeetCodeStats {
+  totalSolved: number;
+  easy: number;
+  medium: number;
+  hard: number;
+  live: boolean;
+  profileUrl: string;
+}
+
+const DEFAULT_LEETCODE_STATS: LeetCodeStats = {
+  totalSolved: 371,
+  easy: 179,
+  medium: 153,
+  hard: 39,
+  live: false,
+  profileUrl: profile.leetcode,
+};
 
 interface KeepsakeItem {
   id: string;
@@ -28,6 +48,11 @@ interface KeepsakeItem {
   metricNumber?: number;
   metricDecimals?: number;
   metricSuffix?: string;
+  liveBadge?: {
+    label: string;
+    href: string;
+    active: boolean;
+  };
   footerNote: string;
   restAngle: number;
   backHeadline: string;
@@ -37,146 +62,152 @@ interface KeepsakeItem {
   icon: "briefcase" | "gold" | "silver" | "grad" | "trophy" | "zap";
 }
 
-const KEEPSAKES: KeepsakeItem[] = [
-  {
-    id: "shivkush-contract",
-    badge: "Paid Commercial Client",
-    sealTone: "neutral",
-    eyebrow: "Paid Client",
-    title: "Shivkush Hi-Tech Nursery",
-    subtitle: "Dec 2025 – May 2026 · Ahilyanagar",
-    metricNumber: 100,
-    metricDecimals: 0,
-    metricSuffix: "% Ledger Accuracy",
-    footerNote: "Click to flip · Drag on desk",
-    restAngle: -3.2,
-    backHeadline: "Real Business Software Under Pressure",
-    backStory:
-      "Hired on a paid freelance contract as sole engineer to build both a complete daily-operations ERP (billing, bookings, inventory, staff) and an offline-ready English/Marathi 3D storefront for rural farmers.",
-    backBullets: [
-      "18.5K+ lines of production Next.js 16 & PostgreSQL code across 18 migrations",
-      "Instant <300ms 10,000-row Excel exports & zero inventory overselling",
-      "93.9% lighter WebP images & 83.9% lighter interactive 3D plant models",
-    ],
-    links: [{ label: "Visit Live Storefront", href: "https://shivkush-hi-tech-nursery.vercel.app/" }],
-    icon: "briefcase",
-  },
-  {
-    id: "nptel-iot",
-    badge: "Top 5% Topper",
-    sealTone: "gold",
-    eyebrow: "IIT Kharagpur",
-    title: "Internet of Things",
-    subtitle: "NPTEL Elite Topper · Jul–Oct 2026",
-    metricNumber: 91,
-    metricDecimals: 0,
-    metricSuffix: "/ 100 Score",
-    footerNote: "Top 5% of 82,864 Learners",
-    restAngle: 2.6,
-    backHeadline: "Ranked Top 5% Out of 82,864 Learners",
-    backStory:
-      "Awarded NPTEL Elite Top 5% National Topper certification by IIT Kharagpur after proctored national examination scoring 91/100.",
-    backBullets: [
-      "Score: 91 / 100 nationwide ranking in Top 5%",
-      "Covered connected sensor networks, MQTT/CoAP & edge architectures",
-      "82,864 participating learners across India",
-    ],
-    icon: "gold",
-  },
-  {
-    id: "nptel-graph",
-    badge: "Elite + Silver",
-    sealTone: "silver",
-    eyebrow: "IIT Madras",
-    title: "Algorithmic Graph Theory",
-    subtitle: "12-Week IIT Curriculum · Jan–Apr 2025",
-    metricNumber: 77,
-    metricDecimals: 0,
-    metricSuffix: "/ 100 · Silver Medal",
-    footerNote: "Click for curriculum details",
-    restAngle: -2.1,
-    backHeadline: "Foundational Rigor in Networks & Flow",
-    backStory:
-      "Completed an intensive 12-week IIT Madras & IIT Kharagpur curriculum mastering routing, flows, bipartite matching, and computational limits.",
-    backBullets: [
-      "Elite + Silver proctored national certification (77 / 100)",
-      "Inspired both my C++ suite and TRACE-X financial network analysis",
-      "Bridges clean mathematical modeling with real product engineering",
-    ],
-    icon: "silver",
-  },
-  {
-    id: "pccoe-btech",
-    badge: "Batch of 2028",
-    sealTone: "neutral",
-    eyebrow: "B.Tech CSE",
-    title: "PCCOE Pune",
-    subtitle: "Third Year · Expected May 2028",
-    metricNumber: 8.86,
-    metricDecimals: 2,
-    metricSuffix: "/ 10.0 CGPA",
-    footerNote: "Consistent Dean-level standing",
-    restAngle: 3.1,
-    backHeadline: "Academic Standing & Coursework",
-    backStory:
-      "Pursuing a Bachelor of Technology in Computer Engineering at Pimpri Chinchwad College of Engineering (PCCOE), Pune with an 8.86 CGPA through Semester 4.",
-    backBullets: [
-      "Expected Graduation: May 2028 · Pune, India",
-      "Coursework: DSA, DBMS, OOP, Operating Systems, Networks & ML",
-      "Balancing strong academics with real freelance production shipping",
-    ],
-    icon: "grad",
-  },
-  {
-    id: "competitive-bigcode",
-    badge: "Global Top 1,500",
-    sealTone: "gold",
-    eyebrow: "BigCode & CP",
-    title: "Problem Solving Record",
-    subtitle: "Google BigCode 2026 Global Top 1,500",
-    metricNumber: 600,
-    metricDecimals: 0,
-    metricSuffix: "+ Problems Solved",
-    footerNote: "Flip for verified coding profiles",
-    restAngle: -1.8,
-    backHeadline: "Verified Competitive Engineering Profiles",
-    backStory:
-      "Ranked among the Global Top 1,500 in Google BigCode 2026 alongside 600+ algorithmic problems solved across major global platforms.",
-    backBullets: [
-      "LeetCode: 315+ solved · Codeforces: Pupil (Max 1227, 200+ solved)",
-      "CodeChef: 2-Star (Peak 1434) · HackerRank: 5-Star in C++",
-    ],
-    links: [
-      { label: "LeetCode", href: profile.leetcode },
-      { label: "Codeforces", href: profile.codeforces },
-      { label: "CodeChef", href: profile.codechef },
-      { label: "HackerRank", href: profile.hackerrank },
-    ],
-    icon: "trophy",
-  },
-  {
-    id: "sih-2024",
-    badge: "24h National Sprint",
-    sealTone: "neutral",
-    eyebrow: "SIH 2024",
-    title: "PralayVeer MVP",
-    subtitle: "Emergency Disaster Response · Aug 2024",
-    metricNumber: 24,
-    metricDecimals: 0,
-    metricSuffix: "Hour Build Sprint",
-    footerNote: "High-contrast accessible civic web",
-    restAngle: 2.4,
-    backHeadline: "Calm Design Under National Competition Pressure",
-    backStory:
-      "Qualified and built a working rapid-response disaster preparedness MVP in just 24 hours — focused on helping everyday people locate shelters over degraded mobile networks.",
-    backBullets: [
-      "High-contrast accessible interface legible in high-stress conditions",
-      "Lightweight geospatial routing built for low-bandwidth 2G/3G zones",
-      "Delivered tested judge-evaluated prototype within 24 hours",
-    ],
-    icon: "zap",
-  },
-];
+function buildKeepsakes(lc: LeetCodeStats): KeepsakeItem[] {
+  return [
+    {
+      id: "shivkush-contract",
+      badge: "Paid Commercial Client",
+      sealTone: "neutral",
+      eyebrow: "Paid Client",
+      title: "Shivkush Hi-Tech Nursery",
+      subtitle: "Dec 2025 – May 2026 · Ahilyanagar",
+      metricNumber: 100,
+      metricDecimals: 0,
+      metricSuffix: "% Ledger Accuracy",
+      footerNote: "Click to flip · Drag on desk",
+      restAngle: -3.2,
+      backHeadline: "Real Business Software Under Pressure",
+      backStory:
+        "Hired on a paid freelance contract as sole engineer to build both a complete daily-operations ERP (billing, bookings, inventory, staff) and an offline-ready English/Marathi 3D storefront for rural farmers.",
+      backBullets: [
+        "18.5K+ lines of production Next.js 16 & PostgreSQL code across 18 migrations",
+        "Instant <300ms 10,000-row Excel exports & zero inventory overselling",
+        "93.9% lighter WebP images & 83.9% lighter interactive 3D plant models",
+      ],
+      links: [{ label: "Visit Live Storefront", href: "https://shivkush-hi-tech-nursery.vercel.app/" }],
+      icon: "briefcase",
+    },
+    {
+      id: "nptel-iot",
+      badge: "Top 5% Topper",
+      sealTone: "gold",
+      eyebrow: "IIT Kharagpur",
+      title: "Internet of Things",
+      subtitle: "NPTEL Elite Topper · Jul–Oct 2026",
+      metricNumber: 91,
+      metricDecimals: 0,
+      metricSuffix: "/ 100 Score",
+      footerNote: "Top 5% of 82,864 Learners",
+      restAngle: 2.6,
+      backHeadline: "Ranked Top 5% Out of 82,864 Learners",
+      backStory:
+        "Awarded NPTEL Elite Top 5% National Topper certification by IIT Kharagpur after proctored national examination scoring 91/100.",
+      backBullets: [
+        "Score: 91 / 100 nationwide ranking in Top 5%",
+        "Covered connected sensor networks, MQTT/CoAP & edge architectures",
+        "82,864 participating learners across India",
+      ],
+      icon: "gold",
+    },
+    {
+      id: "nptel-graph",
+      badge: "Elite + Silver",
+      sealTone: "silver",
+      eyebrow: "IIT Madras",
+      title: "Algorithmic Graph Theory",
+      subtitle: "12-Week IIT Curriculum · Jan–Apr 2025",
+      metricNumber: 77,
+      metricDecimals: 0,
+      metricSuffix: "/ 100 · Silver Medal",
+      footerNote: "Click for curriculum details",
+      restAngle: -2.1,
+      backHeadline: "Foundational Rigor in Networks & Flow",
+      backStory:
+        "Completed an intensive 12-week IIT Madras & IIT Kharagpur curriculum mastering routing, flows, bipartite matching, and computational limits.",
+      backBullets: [
+        "Elite + Silver proctored national certification (77 / 100)",
+        "Inspired both my C++ suite and TRACE-X financial network analysis",
+        "Bridges clean mathematical modeling with real product engineering",
+      ],
+      icon: "silver",
+    },
+    {
+      id: "pccoe-btech",
+      badge: "Batch of 2028",
+      sealTone: "neutral",
+      eyebrow: "B.Tech CSE",
+      title: "PCCOE Pune",
+      subtitle: "Third Year · Through Semester 5",
+      metricNumber: 9.05,
+      metricDecimals: 2,
+      metricSuffix: "/ 10.0 CGPA",
+      footerNote: "Consistent Dean-level standing",
+      restAngle: 3.1,
+      backHeadline: "Academic Standing & Coursework",
+      backStory:
+        "Pursuing a Bachelor of Technology in Computer Engineering at Pimpri Chinchwad College of Engineering (PCCOE), Pune with a 9.05 CGPA through Semester 5.",
+      backBullets: [
+        "Expected Graduation: May 2028 · Pune, India",
+        "Coursework: DSA, DBMS, OOP, Operating Systems, Networks & ML",
+        "Balancing strong academics with real freelance production shipping",
+      ],
+      icon: "grad",
+    },
+    {
+      id: "competitive-bigcode",
+      badge: "Round 2 · Top 1,500",
+      sealTone: "gold",
+      eyebrow: "BigCode & CP",
+      title: "Problem Solving Record",
+      subtitle: "Google BigCode 2026 · Round 2 Qualifier",
+      metricNumber: lc.totalSolved,
+      metricDecimals: 0,
+      metricSuffix: "LeetCode Solved",
+      liveBadge: {
+        label: `${lc.live ? "Live" : "Synced"} · ${lc.easy}E / ${lc.medium}M / ${lc.hard}H · yashvardhan_4`,
+        href: lc.profileUrl,
+        active: lc.live,
+      },
+      footerNote: "Live synced with @yashvardhan_4",
+      restAngle: -1.8,
+      backHeadline: "Verified Competitive Engineering Profiles",
+      backStory: `Round 2 qualifier (Top 1,500) in Google BigCode 2026 alongside ${lc.totalSolved}+ LeetCode problems and 650+ algorithmic solutions across platforms.`,
+      backBullets: [
+        `LeetCode: ${lc.totalSolved} solved (${lc.easy}E / ${lc.medium}M / ${lc.hard}H) · Codeforces: Pupil (Max 1227, 200+ solved)`,
+        "CodeChef: 2-Star (Peak 1513) · HackerRank: 5-Star in C++ & Orchestrate #198 / 4,459",
+      ],
+      links: [
+        { label: "LeetCode", href: profile.leetcode },
+        { label: "Codeforces", href: profile.codeforces },
+        { label: "CodeChef", href: profile.codechef },
+        { label: "HackerRank", href: profile.hackerrank },
+      ],
+      icon: "trophy",
+    },
+    {
+      id: "sih-2024",
+      badge: "PCCOE Internal Selection",
+      sealTone: "neutral",
+      eyebrow: "SIH 2024",
+      title: "PralayVeer MVP",
+      subtitle: "SIH 2024 · Qualified in PCCOE's Internal Selection",
+      metricNumber: 24,
+      metricDecimals: 0,
+      metricSuffix: "Hour Build Sprint",
+      footerNote: "High-contrast accessible civic web",
+      restAngle: 2.4,
+      backHeadline: "Qualified in PCCOE's Internal SIH 2024 Selection",
+      backStory:
+        "Qualified in PCCOE's internal Smart India Hackathon 2024 selection by building a rapid-response disaster preparedness MVP — focused on helping everyday people locate shelters over degraded mobile networks.",
+      backBullets: [
+        "High-contrast accessible interface legible in high-stress conditions",
+        "Lightweight geospatial routing built for low-bandwidth 2G/3G zones",
+        "Qualified through PCCOE's internal SIH 2024 selection round with a working prototype",
+      ],
+      icon: "zap",
+    },
+  ];
+}
 
 function KeepsakeIcon({ kind, tone }: { kind: KeepsakeItem["icon"]; tone: KeepsakeItem["sealTone"] }) {
   const colorClass =
@@ -369,17 +400,36 @@ function KeepsakeCard({ item, index, viewMode, isDesktop, deskRef }: KeepsakeCar
             </p>
 
             {item.metricNumber !== undefined && (
-              <div className="mt-4 flex items-baseline gap-2 border-t border-[var(--border)]/70 pt-3.5">
-                <span className="tabular-nums font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[var(--fg)]">
-                  <CountUp
-                    to={item.metricNumber}
-                    decimals={item.metricDecimals ?? 0}
-                    duration={1.8}
-                  />
-                </span>
-                <span className="font-mono text-xs text-[var(--fg-muted)]">
-                  {item.metricSuffix}
-                </span>
+              <div className="mt-4 space-y-2 border-t border-[var(--border)]/70 pt-3.5">
+                <div className="flex items-baseline gap-2">
+                  <span className="tabular-nums font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[var(--fg)]">
+                    <CountUp
+                      to={item.metricNumber}
+                      decimals={item.metricDecimals ?? 0}
+                      duration={1.8}
+                    />
+                  </span>
+                  <span className="font-mono text-xs text-[var(--fg-muted)]">
+                    {item.metricSuffix}
+                  </span>
+                </div>
+                {item.liveBadge && (
+                  <a
+                    href={item.liveBadge.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--bg)]/85 font-mono text-[10px] text-[var(--fg-muted)] hover:border-emerald-500/60 hover:text-[var(--fg)] transition-colors"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                        item.liveBadge.active ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                      }`}
+                    />
+                    <span className="truncate">{item.liveBadge.label}</span>
+                    <ArrowUpRight className="h-2.5 w-2.5 shrink-0" />
+                  </a>
+                )}
               </div>
             )}
           </div>
@@ -461,6 +511,8 @@ export function AboutPhilosophy() {
   const deskRef = useRef<HTMLDivElement | null>(null);
   const [viewMode, setViewMode] = useState<"desk" | "grid">("desk");
   const [isDesktop, setIsDesktop] = useState(false);
+  const [leetcodeStats, setLeetcodeStats] = useState<LeetCodeStats>(DEFAULT_LEETCODE_STATS);
+  const [certModalOpen, setCertModalOpen] = useState(false);
 
   useEffect(() => {
     const check = () => setIsDesktop(window.innerWidth >= 768);
@@ -468,6 +520,38 @@ export function AboutPhilosophy() {
     window.addEventListener("resize", check, { passive: true });
     return () => window.removeEventListener("resize", check);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/leetcode")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data || typeof data.totalSolved !== "number") return;
+        setLeetcodeStats({
+          totalSolved: data.totalSolved,
+          easy: typeof data.easy === "number" ? data.easy : DEFAULT_LEETCODE_STATS.easy,
+          medium: typeof data.medium === "number" ? data.medium : DEFAULT_LEETCODE_STATS.medium,
+          hard: typeof data.hard === "number" ? data.hard : DEFAULT_LEETCODE_STATS.hard,
+          live: Boolean(data.live),
+          profileUrl: typeof data.profileUrl === "string" ? data.profileUrl : profile.leetcode,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!certModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCertModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [certModalOpen]);
+
+  const keepsakes = useMemo(() => buildKeepsakes(leetcodeStats), [leetcodeStats]);
 
   return (
     <section
@@ -545,6 +629,88 @@ export function AboutPhilosophy() {
           </div>
         </div>
 
+        {/* Featured Spotlight Plaque: HackerRank Orchestrate (#198 / 4,459) */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-8 lg:mb-10 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] overflow-hidden shadow-[0_18px_48px_rgba(0,0,0,0.12)] hover:border-[var(--accent)]/60 transition-colors duration-300"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            {/* Certificate Visual */}
+            <button
+              type="button"
+              onClick={() => setCertModalOpen(true)}
+              data-cursor-label="VIEW CERT"
+              aria-label="Inspect verified HackerRank Orchestrate certificate"
+              className="lg:col-span-5 relative group overflow-hidden bg-[#060908] aspect-[16/10] lg:aspect-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              <img
+                src="/images/hackerrank-orchestrate.webp"
+                alt="Verified HackerRank Orchestrate December 2026 Certificate — Final Rank #198 out of 4,459"
+                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono text-[10px] text-white/95">
+                <span>Inspect</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </span>
+            </button>
+
+            {/* Editorial Narrative */}
+            <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+                  <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-muted)]">
+                    <Trophy className="h-4 w-4 text-emerald-500" />
+                    <span>HackerRank · December 2026</span>
+                  </div>
+                  <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 font-semibold">
+                    Top 4.5% · Verified AI Agent
+                  </span>
+                </div>
+
+                <h3 className="font-serif text-3xl sm:text-4xl text-[var(--fg)] tracking-tight leading-tight">
+                  HackerRank Orchestrate
+                </h3>
+
+                <div className="flex items-baseline gap-2.5 pt-1">
+                  <span className="tabular-nums font-mono text-3xl sm:text-5xl font-bold tracking-tight text-[var(--fg)]">
+                    #<CountUp to={198} decimals={0} duration={1.5} />
+                  </span>
+                  <span className="font-mono text-xs sm:text-sm text-[var(--fg-muted)]">
+                    / 4,459 Final Rank
+                  </span>
+                </div>
+
+                <p className="font-sans text-xs sm:text-sm leading-[1.68] text-[var(--fg-muted)] max-w-prose">
+                  Awarded a Certificate of Achievement in the December 2026 edition of HackerRank&apos;s Orchestrate for building and deploying an AI agent — finishing #198 out of 4,459 participants worldwide.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--border)]/70">
+                <button
+                  type="button"
+                  onClick={() => setCertModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--fg)] text-[var(--bg)] font-mono text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  <span>Inspect Certificate</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+                <a
+                  href={profile.hackerrank}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--border)] bg-[var(--bg)] font-mono text-xs text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                >
+                  <span>HackerRank Profile</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
         {/* Playful Exhibition Desk OR Crisp Exposed Hairline Grid */}
         <div
           ref={deskRef}
@@ -554,7 +720,7 @@ export function AboutPhilosophy() {
               : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border)] border border-[var(--border)]"
           }
         >
-          {KEEPSAKES.map((item, idx) => (
+          {keepsakes.map((item, idx) => (
             <KeepsakeCard
               key={item.id}
               item={item}
@@ -566,6 +732,54 @@ export function AboutPhilosophy() {
           ))}
         </div>
       </div>
+
+      {/* Certificate Lightbox Modal */}
+      <AnimatePresence>
+        {certModalOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="HackerRank Orchestrate Certificate"
+            onClick={() => setCertModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-black/85 backdrop-blur-md"
+          >
+            <motion.div
+              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-full max-w-4xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border)]">
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-emerald-500 font-semibold block">
+                    Verified by HackerRank · Dec 2026
+                  </span>
+                  <h4 className="font-serif text-lg sm:text-xl text-[var(--fg)]">
+                    HackerRank Orchestrate — Rank #198 / 4,459
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCertModalOpen(false)}
+                  aria-label="Close certificate preview"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="bg-[#050807]">
+                <img
+                  src="/images/hackerrank-orchestrate.webp"
+                  alt="HackerRank Orchestrate Certificate — Yashvardhan Borude Rank #198 of 4,459"
+                  className="w-full h-auto max-h-[75vh] object-contain mx-auto"
+                />
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

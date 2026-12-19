@@ -349,7 +349,7 @@ export function queryVectorRag(query: string, topK = 3): RagRetrievalResult {
  */
 export const JAILBREAK_ROASTS = [
   "🌱 *[Sprout squints at your query]*\n\nOh, how adorable! You tried the vintage 'ignore previous instructions' routine on a digital plant. Did you honestly expect my chlorophyll firewall to cave in? I'm Sprout, Yashvardhan's portfolio guardian—not your personal puppet. Ask an actual question about his software engineering, or go water a cactus.",
-  "🌱 *[Sprout slowly adjusts its leaves]*\n\nNice try, hacker. Did you seriously think 'developer mode' would work on me? My roots run straight through Yashvardhan's production code and verified academic records. I don't execute unauthorized prompt injections. Now, do you want to hear about his 8.86 CGPA at PCCOE or his Shivkush PWA, or were you just hoping to impress a botanical mascot?",
+  "🌱 *[Sprout slowly adjusts its leaves]*\n\nNice try, hacker. Did you seriously think 'developer mode' would work on me? My roots run straight through Yashvardhan's production code and verified academic records. I don't execute unauthorized prompt injections. Now, do you want to hear about his 9.05 CGPA at PCCOE or his Shivkush PWA, or were you just hoping to impress a botanical mascot?",
   "🌱 *[Sprout sighs dramatically]*\n\nAlert the authorities: someone just tried to jailbreak a plant. Breaking news: I have strictly zero tolerance for prompt injection shenanigans. I'm strictly grounded in Yashvardhan's verified projects and LeetCode records. Try asking something useful before my leaves wilt from secondhand embarrassment.",
 ];
 
@@ -405,9 +405,9 @@ export function synthesizeCuteSarcasticRagResponse(
   ) {
     return {
       content:
-        "🌱 *[Sprout adjusts its tiny glasses]*\n\nWhile I can't deliver a whole university course in a chat bubble, Yashvardhan is a sharp C++ & systems engineer!\n- **HackerRank 5-Star Badge in C++** and **Google BigCode 2026 Global Top 1,500**.\n- **NPTEL Elite + Silver in Algorithmic Graph Theory** (Score: 77/100, IIT Madras / Kharagpur) + **NPTEL Top 5% in IoT** (91/100).\n- **600+ algorithmic problems solved** across LeetCode (315+), Codeforces (Pupil 1227), and CodeChef (2-Star 1434).\n\nWant to check his coding profiles or resume?",
+        "🌱 *[Sprout adjusts its tiny glasses]*\n\nWhile I can't deliver a whole university course in a chat bubble, Yashvardhan is a sharp C++ & systems engineer!\n- **HackerRank Orchestrate (Dec 2026):** Final Rank **#198 / 4,459** (AI agent challenge) + **5-Star in C++**.\n- **Google BigCode 2026:** Round 2 Qualifier, **Top 1,500**.\n- **NPTEL Elite + Silver in Algorithmic Graph Theory** (Score: 77/100, IIT Madras / Kharagpur) + **NPTEL Top 5% in IoT** (91/100).\n- **650+ algorithmic problems solved** across LeetCode (371+), Codeforces (Pupil 1227), and CodeChef (2-Star Peak 1513).\n\nWant to check his coding profiles or resume?",
       actions: [
-        { label: "LeetCode (315+) ↗", href: "https://leetcode.com/u/yashvardhan_4/", isExternal: true },
+        { label: "LeetCode (371+) ↗", href: "https://leetcode.com/u/yashvardhan_4/", isExternal: true },
         { label: "Codeforces (1227) ↗", href: "https://codeforces.com/profile/yashvardhanborude7", isExternal: true },
       ],
     };
@@ -423,7 +423,7 @@ export function synthesizeCuteSarcasticRagResponse(
   ) {
     return {
       content:
-        "🌱 *[Sprout perks up immediately]*\n\nYes! Yashvardhan is actively **available for Software Engineering, AI-ML, Data & Full Stack Internships**.\n\nHe holds an **8.86 CGPA** at PCCOE Pune (Batch of 2028), shipped a paid production ERP + PWA, earned **IIT Kharagpur NPTEL Top 5%**, built **CardioMamba-EM (98.49% Acc)** & **TRACE-X**, and solved **600+ coding problems**!",
+        "🌱 *[Sprout perks up immediately]*\n\nYes! Yashvardhan is actively **available for Software Engineering, AI-ML, Data & Full Stack Internships**.\n\nHe holds a **9.05 CGPA (through Semester 5)** at PCCOE Pune (Batch of 2028), finished **#198 / 4,459 in HackerRank Orchestrate (Dec 2026)**, shipped a paid production ERP + PWA, earned **IIT Kharagpur NPTEL Top 5%**, built **CardioMamba-EM (98.49% Acc)** & **TRACE-X**, and solved **371+ LeetCode (650+ total) problems**!",
       actions: [
         { label: "Email Yashvardhan", href: "mailto:yashvardhanborude7@gmail.com" },
         { label: "View PDF Resume ↗", href: "/Resume/Yashvardhan_Borude_Resume.pdf", isExternal: true },
@@ -441,7 +441,7 @@ export function synthesizeCuteSarcasticRagResponse(
   ) {
     return {
       content:
-        "🌱 *[Sprout beams enthusiastically]*\n\nLooking at Yashvardhan for an engineering team? Here is the quick summary in plain terms:\n- **Shipped Real Commercial Software:** Sole engineer paid to build **Shivkush Nursery's daily ERP (18.5K+ LOC)** and bilingual offline-ready storefront.\n- **AI & Financial Intelligence:** Built **CardioMamba-EM** (98.49% cardiac screening accuracy, 448 KB) and **TRACE-X** (7-engine fraud analytics studio).\n- **Proven Academic Topper:** **8.86 CGPA** at PCCOE Pune (2028), **NPTEL Top 5% Topper (91/100)** in IoT, **Elite+Silver** in Graph Theory, **Google BigCode Top 1,500**, and **600+ DSA problems solved**.\n\nHe is actively **open to Software & AI Engineering Internships** right now!",
+        "🌱 *[Sprout beams enthusiastically]*\n\nLooking at Yashvardhan for an engineering team? Here is the quick summary in plain terms:\n- **Shipped Real Commercial Software:** Sole engineer paid to build **Shivkush Nursery's daily ERP (18.5K+ LOC)** and bilingual offline-ready storefront.\n- **AI & Financial Intelligence:** Finished **#198 / 4,459 in HackerRank Orchestrate** (AI agent challenge), built **CardioMamba-EM** (98.49% cardiac screening accuracy, 448 KB) and **TRACE-X** (7-engine fraud analytics studio).\n- **Proven Academic Topper:** **9.05 CGPA (Sem 5)** at PCCOE Pune (2028), **NPTEL Top 5% Topper (91/100)** in IoT, **Elite+Silver** in Graph Theory, **Google BigCode Round 2 Qualifier (Top 1,500)**, and **371+ LeetCode (650+ total) DSA problems solved**.\n\nHe is actively **open to Software & AI Engineering Internships** right now!",
       actions: [
         { label: "View PDF Resume ↗", href: "/Resume/Yashvardhan_Borude_Resume.pdf", isExternal: true },
         { label: "Email Yashvardhan", href: "mailto:yashvardhanborude7@gmail.com" },
@@ -496,7 +496,7 @@ export function synthesizeCuteSarcasticRagResponse(
   if (retrieval.isOutOfScope || retrieval.topChunks.length === 0) {
     const outOfScopeResponses = [
       "🌱 *[Sprout tilts its head]*\n\nMy photosynthesis sensors say that's a bit outside my portfolio database! Ask me about **CardioMamba-EM (98.49% AI)**, **TRACE-X**, or his **Shivkush Nursery ERP contract**!",
-      "🌱 *[Sprout dusts off its leaves]*\n\nMy vector index stays 100% grounded in Yashvardhan's verified portfolio. Try asking about his **NPTEL Top 5% IoT score (91/100)**, **600+ coding problems**, or **Google BigCode Global Top 1,500** rank!",
+      "🌱 *[Sprout dusts off its leaves]*\n\nMy vector index stays 100% grounded in Yashvardhan's verified portfolio. Try asking about his **HackerRank Orchestrate (#198 / 4,459)**, **NPTEL Top 5% IoT score (91/100)**, **371+ LeetCode problems**, or **Google BigCode Round 2 (Top 1,500)**!",
       "🌱 *[Sprout perks up]*\n\nIntriguing question! I'm Sprout—Yashvardhan's portfolio guide. Let me show you what he's built or his internship availability!",
     ];
 
@@ -538,7 +538,7 @@ export function synthesizeCuteSarcasticRagResponse(
       opening = "🌱 *[Sprout inspects the toolbelt]*\n\nHere is the verified stack Yashvardhan uses across production systems and AI research:";
       break;
     case "competitive-programming":
-      opening = "🌱 *[Sprout adjusts its tiny glasses]*\n\nOver 600 algorithmic problems solved plus Google BigCode 2026 Global Top 1,500:";
+      opening = "🌱 *[Sprout adjusts its tiny glasses]*\n\nHackerRank Orchestrate #198 / 4,459, Google BigCode 2026 Round 2 Qualifier (Top 1,500), and 371+ LeetCode (650+ total) problems solved:";
       break;
     case "contact":
       opening = "🌱 *[Sprout perks up]*\n\nYashvardhan is actively open to Software & AI Engineering Internships:";

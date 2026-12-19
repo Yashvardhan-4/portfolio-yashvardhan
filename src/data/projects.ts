@@ -4,7 +4,7 @@ export type ProjectStatus =
   | "Production Software Contract"
   | "Systems & Desktop Product"
   | "Local-First Web Product"
-  | "National Hackathon MVP"
+  | "PCCOE Internal Selection MVP"
   | "Machine Learning Pipeline"
   | "Computational Theory & Benchmark";
 
@@ -276,14 +276,14 @@ export const selectedProjects: ProjectData[] = [
     index: "06",
     title: "PralayVeer — Rapid Disaster Preparedness",
     subtitle: "Emergency coordination & accessible shelter routing platform built in 24h for Smart India Hackathon 2024",
-    status: "National Hackathon MVP",
-    statusShort: "SIH 2024 MVP",
+    status: "PCCOE Internal Selection MVP",
+    statusShort: "SIH 2024 · PCCOE",
     year: "2024",
     category: "Civic Systems / Geospatial",
     image: "/projects/pralayveer.webp",
     isFlagship: false,
     summary:
-      "Rapid-response civic emergency navigation platform engineered during Smart India Hackathon (SIH 2024), delivering an evaluated working MVP within a 24-hour sprint.",
+      "Rapid-response civic emergency navigation platform engineered for Smart India Hackathon (SIH 2024), qualifying in PCCOE's internal selection with a working MVP built in 24 hours.",
     brief:
       "Emergency shelter locator and evacuation guidance engineered for low-bandwidth degraded cellular networks.",
     coreProblem:
@@ -293,15 +293,15 @@ export const selectedProjects: ProjectData[] = [
     architectureHighlights: [
       "Ultra-lightweight Leaflet geospatial mapping pipeline free of heavy tracking scripts.",
       "High-contrast UI adhering strictly to WCAG AA accessibility standards for urgent legibility.",
-      "Delivered a functional, judge-evaluated MVP inside a strict 24-hour SIH 2024 sprint.",
+      "Qualified in PCCOE's internal SIH 2024 selection round with a functional 24-hour MVP.",
     ],
     architecture: [
       "Ultra-lightweight Leaflet geospatial mapping pipeline free of heavy tracking scripts.",
       "High-contrast UI adhering strictly to WCAG AA accessibility standards for urgent legibility.",
-      "Delivered a functional, judge-evaluated MVP inside a strict 24-hour SIH 2024 sprint.",
+      "Qualified in PCCOE's internal SIH 2024 selection round with a functional 24-hour MVP.",
     ],
     keyConstraints: [
-      "Strict 24-hour national hackathon deadline.",
+      "Strict 24-hour internal selection deadline.",
       "Clear accessibility under stress and weak connectivity.",
     ],
     challenges: [
@@ -309,8 +309,8 @@ export const selectedProjects: ProjectData[] = [
       "Designing zero-clutter evacuation affordances.",
     ],
     technologies: ["React.js", "JavaScript (ES6+)", "Tailwind CSS", "Leaflet API", "WCAG AA", "Git"],
-    verificationNote: "Delivered in Smart India Hackathon (SIH 2024) 24-hour sprint.",
-    metricsOrOutcome: "Delivered functional rapid-response MVP in 24h national SIH 2024 sprint.",
+    verificationNote: "Qualified in PCCOE's internal Smart India Hackathon (SIH 2024) selection.",
+    metricsOrOutcome: "Qualified in PCCOE's internal SIH 2024 selection with a working 24h MVP.",
     githubUrl: "https://github.com/Yashvardhan-4",
     diagramType: "pralayveer-geo",
   },
@@ -363,7 +363,7 @@ export const selectedProjects: ProjectData[] = [
     image: "/projects/graph-suite.webp",
     isFlagship: false,
     summary:
-      "Computational graph theory suite benchmarking core shortest-path and maximum-flow algorithms, built alongside NPTEL Elite + Silver (77/100) coursework and 600+ competitive programming problems.",
+      "Computational graph theory suite benchmarking core shortest-path and maximum-flow algorithms, built alongside NPTEL Elite + Silver (77/100) coursework and 650+ competitive programming problems.",
     brief:
       "C++ and TypeScript benchmark suite studying practical performance of classical network flow and routing algorithms.",
     coreProblem:
@@ -373,18 +373,18 @@ export const selectedProjects: ProjectData[] = [
     architectureHighlights: [
       "Ford-Fulkerson Maximum Flow with Edmonds-Karp BFS augmenting paths.",
       "Optimized Dijkstra shortest path using compact adjacency lists.",
-      "Validated across 600+ algorithmic problem patterns on LeetCode, Codeforces, and CodeChef.",
+      "Validated across 650+ algorithmic problem patterns on LeetCode, Codeforces, and CodeChef.",
     ],
     architecture: [
       "Ford-Fulkerson Maximum Flow with Edmonds-Karp BFS augmenting paths.",
       "Optimized Dijkstra shortest path using compact adjacency lists.",
-      "Validated across 600+ algorithmic problem patterns.",
+      "Validated across 650+ algorithmic problem patterns.",
     ],
     keyConstraints: ["Memory-efficient adjacency representation minimizing pointer overhead."],
     challenges: ["Benchmarking empirical scaling cleanly across sparse and dense random graphs."],
     technologies: ["C++", "TypeScript", "Graph Theory", "Algorithms", "Data Structures"],
-    verificationNote: "Companion to NPTEL IIT Madras/Kharagpur Elite + Silver (77/100) and 600+ solved problems.",
-    metricsOrOutcome: "Built alongside NPTEL Elite + Silver (77/100) and 600+ solved DSA problems.",
+    verificationNote: "Companion to NPTEL IIT Madras/Kharagpur Elite + Silver (77/100) and 650+ solved problems.",
+    metricsOrOutcome: "Built alongside NPTEL Elite + Silver (77/100) and 650+ solved DSA problems.",
     githubUrl: "https://github.com/Yashvardhan-4",
     diagramType: "graph-flow",
   },

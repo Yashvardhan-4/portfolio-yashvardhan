@@ -48,10 +48,10 @@ YASHVARDHAN SHASHIKANT BORUDE
 Software Engineering Intern | AI-ML, Data & Full Stack
 Pune, India | +91-7058230773 | yashvardhanborude7@gmail.com
 LinkedIn: https://linkedin.com/in/yashvardhan-borude-8640a6319 | GitHub: https://github.com/Yashvardhan-4
-Coding Profiles: LeetCode 315+ Solved (https://leetcode.com/u/yashvardhan_4/) | Codeforces Pupil 1227 (https://codeforces.com/profile/yashvardhanborude7) | CodeChef 2-Star 1434 (https://www.codechef.com/users/cheer_swan_02) | HackerRank 5-Star C++ (https://www.hackerrank.com/profile/yashvardhanboru9)
+Coding Profiles: LeetCode 371+ Solved (https://leetcode.com/u/yashvardhan_4/) | Codeforces Pupil 1227 (https://codeforces.com/profile/yashvardhanborude7) | CodeChef 2-Star 1513 (https://www.codechef.com/users/cheer_swan_02) | HackerRank 5-Star C++ & Orchestrate #198 / 4,459 (https://www.hackerrank.com/profile/yashvardhanboru9)
 
 SUMMARY
-Computer Engineering undergraduate (CGPA: 8.86/10, PCCOE Pune, Batch of 2028) who shipped a production ERP for a paying client around ACID transactions, an append-only financial ledger, and role-based access control. Builds deep learning models (PyTorch, 98.49% benchmark accuracy), financial-crime graph analytics (FastAPI, NetworkX), and full-stack TypeScript/Python systems. Google BigCode 2026 Top 1,500; 600+ DSA problems solved. Available for Software & AI Engineering Internships.
+Computer Engineering undergraduate (CGPA: 9.05/10, PCCOE Pune, Batch of 2028) who shipped a production ERP for a paying client around ACID transactions, an append-only financial ledger, and role-based access control. Builds deep learning models (PyTorch, 98.49% benchmark accuracy), financial-crime graph analytics (FastAPI, NetworkX), and full-stack TypeScript/Python systems. HackerRank Orchestrate Dec 2026 Rank #198 / 4,459; Google BigCode 2026 Round 2 Qualifier (Top 1,500); 650+ DSA problems solved. Available for Software & AI Engineering Internships.
 
 TECHNICAL SKILLS
 Languages: Python, C++, SQL (PostgreSQL, PL/pgSQL), TypeScript, JavaScript (ES2023+), Java (Core OOP), HTML5, CSS3
@@ -83,16 +83,18 @@ Inkless — Local-First Journal with Cloud Sync | Next.js 16, TypeScript, Indexe
 - Committed every edit to IndexedDB and a transactional outbox atomically (<5ms saves, zero offline loss), with a background sync worker performing block-level last-write-wins reconciliation into RLS-protected PostgreSQL.
 
 EDUCATION
-Pimpri Chinchwad College of Engineering (PCCOE), Pune | Bachelor of Technology in Computer Engineering | CGPA: 8.86 / 10.0 (Till Semester 4) | Expected May 2028
+Pimpri Chinchwad College of Engineering (PCCOE), Pune | Bachelor of Technology in Computer Engineering | CGPA: 9.05 / 10.0 (Through Semester 5) | Expected May 2028
 Coursework: Data Structures & Algorithms, DBMS, OOP, Operating Systems, Computer Networks, Machine Learning.
 
 CERTIFICATIONS
+- HackerRank Orchestrate (Dec 2026): Final Rank #198 / 4,459 (Top 4.5%) — Built and deployed an AI agent.
 - NPTEL Elite (Top 5% Topper) — Internet of Things (IIT Kharagpur, 91/100; 82,864 learners) | Jul–Oct 2026
 - NPTEL Elite + Silver — Algorithmic Graph Theory & DSA (IIT Madras / Kharagpur, 77/100) | Jan–Apr 2025
 
 ACHIEVEMENTS & HONORS
-- Google BigCode 2026: Ranked in the Global Top 1,500 participants; Smart India Hackathon (SIH 2024): Delivered disaster-preparedness MVP in 24h sprint.
-- Competitive Programming: 600+ problems solved; LeetCode 315+, CodeChef 2-Star (Peak 1434), Codeforces Pupil (Max 1227), HackerRank 5-Star (C++).
+- HackerRank Orchestrate (Dec 2026): Final Rank #198 / 4,459 for building and deploying an AI agent.
+- Google BigCode 2026: Round 2 Qualifier, Top 1,500; Smart India Hackathon (SIH 2024): Qualified in PCCOE's internal selection with a 24h disaster-preparedness MVP.
+- Competitive Programming: 650+ problems solved; LeetCode 371+, CodeChef 2-Star (Peak 1513), Codeforces Pupil (Max 1227), HackerRank 5-Star (C++).
 - Paid Client Engagement: Sole engineer for Shivkush Hi-Tech Nursery's ERP and customer website, from requirements to production (2025–2026).
     `.trim();
 
@@ -345,18 +347,19 @@ ACHIEVEMENTS & HONORS
 Software Engineering Intern | AI-ML, Data & Full Stack
 Pune, Maharashtra, India | +91-7058230773 | yashvardhanborude7@gmail.com
 GitHub: https://github.com/Yashvardhan-4 | LinkedIn: https://linkedin.com/in/yashvardhan-borude-8640a6319
-LeetCode: https://leetcode.com/u/yashvardhan_4/ (315+) | Codeforces: https://codeforces.com/profile/yashvardhanborude7 (Pupil 1227)
-CodeChef: https://www.codechef.com/users/cheer_swan_02 (2-Star 1434) | HackerRank: https://www.hackerrank.com/profile/yashvardhanboru9 (5-Star C++)
+LeetCode: https://leetcode.com/u/yashvardhan_4/ (371+) | Codeforces: https://codeforces.com/profile/yashvardhanborude7 (Pupil 1227)
+CodeChef: https://www.codechef.com/users/cheer_swan_02 (2-Star 1513) | HackerRank: https://www.hackerrank.com/profile/yashvardhanboru9 (5-Star C++ · Orchestrate #198/4,459)
 
 ================================================================================
 PROFESSIONAL SUMMARY
 ================================================================================
-Computer Engineering undergraduate (CGPA: 8.86/10, PCCOE Pune, Batch of 2028) who shipped
+Computer Engineering undergraduate (CGPA: 9.05/10, PCCOE Pune, Batch of 2028) who shipped
 a production ERP for a paying client around ACID transactions, an append-only financial
 ledger, and role-based access control. Builds deep learning models (PyTorch, 98.49%
 benchmark accuracy), financial-crime graph analytics (FastAPI, NetworkX), and full-stack
-TypeScript/Python systems. Google BigCode 2026 Top 1,500; 600+ DSA problems solved.
-Available for Software & AI Engineering Internships.
+TypeScript/Python systems. HackerRank Orchestrate Rank #198 / 4,459; Google BigCode 2026
+Round 2 Qualifier (Top 1,500); 650+ DSA problems solved. Available for Software & AI
+Engineering Internships.
 
 ================================================================================
 WORK EXPERIENCE (PAID COMMERCIAL CONTRACT)
@@ -403,15 +406,17 @@ FLAGSHIP PROJECTS
 EDUCATION & CERTIFICATIONS
 ================================================================================
 Pimpri Chinchwad College of Engineering (PCCOE), Pune (Expected May 2028)
-- B.Tech Computer Engineering | CGPA: 8.86 / 10.0 (Till Semester 4)
+- B.Tech Computer Engineering | CGPA: 9.05 / 10.0 (Through Semester 5)
+- HackerRank Orchestrate (Dec 2026): Final Rank #198 / 4,459 — Built and deployed an AI agent
 - NPTEL Elite (Top 5% Topper) — Internet of Things (IIT Kharagpur, 91/100; 82,864 learners)
 - NPTEL Elite + Silver — Algorithmic Graph Theory & DSA (IIT Madras / Kharagpur, 77/100)
 
 ================================================================================
 HONORS & TECHNICAL SKILLS
 ================================================================================
-- Google BigCode 2026: Global Top 1,500 | SIH 2024: Delivered 24h disaster-response MVP
-- Competitive Programming: 600+ solved (LeetCode 315+, Codeforces 1227, CodeChef 1434, HackerRank 5-Star)
+- HackerRank Orchestrate (Dec 2026): Final Rank #198 / 4,459 | AI Agent Challenge
+- Google BigCode 2026: Round 2 Qualifier, Top 1,500 | SIH 2024: Qualified in PCCOE's internal selection
+- Competitive Programming: 650+ solved (LeetCode 371+, Codeforces 1227, CodeChef 1513, HackerRank 5-Star)
 - Languages: Python, C++, SQL (PostgreSQL, PL/pgSQL), TypeScript, JavaScript, Java, HTML5, CSS3
 - AI/ML & Data: PyTorch, Mamba SSMs, Scikit-Learn, Pandas, NumPy, SciPy, NetworkX, PostgreSQL 15+
 - Web & Cloud: React 19, Next.js 16, Node.js, FastAPI, SQLAlchemy, Three.js, Docker, GitHub Actions, Vercel`}

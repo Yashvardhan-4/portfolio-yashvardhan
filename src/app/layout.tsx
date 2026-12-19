@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     "TurboIDM Download Accelerator",
     "Inkless Local-First Journal",
     "NPTEL Top 5% IoT",
-    "Competitive Programmer 600+",
+    "Competitive Programmer 650+",
     "Software & AI Engineering Internships",
     "Next.js WebGL Portfolio",
     "Three.js Developer",

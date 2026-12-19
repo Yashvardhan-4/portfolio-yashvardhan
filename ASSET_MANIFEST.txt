@@ -34,3 +34,6 @@
 - /images/earth-day.webp : Equirectangular 2048x1024 Planet Earth surface daylight texture
 - /images/earth-specular.webp : Equirectangular 1024x512 ocean specular reflection mask
 - /images/earth-clouds.webp : Equirectangular 1024x512 translucent cloud layer texture
+
+[VERIFIED CERTIFICATES & HONORS]
+- /images/hackerrank-orchestrate.webp : Verified HackerRank Orchestrate Dec 2026 Certificate (Final Rank #198 / 4,459, AI Agent)
