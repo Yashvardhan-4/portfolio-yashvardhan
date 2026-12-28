@@ -1,0 +1,193 @@
+/* Realistic Physical Studio Pinboard — Natural Cork (Light) & Architectural Charcoal Felt (Dark) */
+
+.studio-board-frame {
+  position: relative;
+  border-radius: 18px;
+  padding: 14px;
+  background:
+    linear-gradient(145deg, #2b231e 0%, #1b1613 48%, #261e19 100%);
+  box-shadow:
+    0 32px 72px -18px rgba(0, 0, 0, 0.55),
+    0 8px 20px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+  transition: background 400ms ease, box-shadow 400ms ease;
+}
+
+[data-theme="light"] .studio-board-frame {
+  background:
+    linear-gradient(145deg, #7c5838 0%, #5e3f25 46%, #745032 100%);
+  box-shadow:
+    0 30px 68px -20px rgba(56, 36, 18, 0.36),
+    0 8px 18px rgba(56, 36, 18, 0.18),
+    inset 0 1.5px 1px rgba(255, 232, 200, 0.32),
+    inset 0 -2px 5px rgba(34, 20, 9, 0.45);
+}
+
+.studio-board-surface {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  /* Dark mode: deep architectural charcoal wool-felt pinboard */
+  background-color: #14151c;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 22% 16%, rgba(168, 85, 247, 0.08), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 82% 84%, rgba(56, 189, 248, 0.06), transparent 60%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.16) 0px,
+      rgba(0, 0, 0, 0.16) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  box-shadow:
+    inset 0 12px 28px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="light"] .studio-board-surface {
+  /* Light mode: warm natural studio corkboard with subtle organic grain */
+  background-color: #d6b68c;
+  background-image:
+    radial-gradient(ellipse 90% 65% at 18% 14%, rgba(255, 244, 224, 0.42), transparent 58%),
+    radial-gradient(ellipse 75% 60% at 85% 88%, rgba(128, 84, 42, 0.24), transparent 62%),
+    radial-gradient(rgba(104, 66, 30, 0.18) 1px, transparent 0),
+    radial-gradient(rgba(255, 246, 228, 0.24) 1px, transparent 0),
+    repeating-linear-gradient(
+      115deg,
+      rgba(116, 74, 34, 0.05) 0px,
+      rgba(116, 74, 34, 0.05) 2px,
+      transparent 2px,
+      transparent 7px
+    );
+  background-size: 100% 100%, 100% 100%, 18px 18px, 23px 23px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0, 9px 11px, 0 0;
+  box-shadow:
+    inset 0 12px 26px rgba(58, 35, 14, 0.34),
+    inset 0 0 0 1px rgba(82, 51, 22, 0.25);
+}
+
+/* Realistic 3D Pushpin */
+.pin-head {
+  display: block;
+  z-index: 20;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  box-shadow:
+    0 5px 8px rgba(0, 0, 0, 0.42),
+    0 2px 3px rgba(0, 0, 0, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.38);
+}
+
+.pin-head::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.pin-brass {
+  background: radial-gradient(circle at 32% 30%, #fde68a 0%, #d97706 62%, #78350f 100%);
+}
+
+.pin-crimson {
+  background: radial-gradient(circle at 32% 30%, #fda4af 0%, #dc2626 58%, #7f1d1d 100%);
+}
+
+.pin-emerald {
+  background: radial-gradient(circle at 32% 30%, #a7f3d0 0%, #059669 60%, #064e3b 100%);
+}
+
+.pin-silver {
+  background: radial-gradient(circle at 32% 30%, #f8fafc 0%, #94a3b8 62%, #334155 100%);
+}
+
+/* Translucent Washi Tape Strip */
+.washi-tape {
+  height: 22px;
+  backdrop-filter: blur(2px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  clip-path: polygon(
+    2% 0%, 98% 2%, 100% 24%, 97% 50%, 100% 78%, 97% 100%,
+    3% 98%, 0% 74%, 3% 48%, 0% 22%
+  );
+}
+
+/* Perforated Ticket Stub Notches */
+.ticket-stub {
+  mask-image:
+    radial-gradient(circle 10px at 0% 54%, transparent 98%, black 100%),
+    radial-gradient(circle 10px at 100% 54%, transparent 98%, black 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+/* Ruled Index Card Lines */
+.index-card-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 23px,
+    rgba(100, 116, 139, 0.18) 23px,
+    rgba(100, 116, 139, 0.18) 24px
+  );
+}
+
+[data-theme="light"] .index-card-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 23px,
+    rgba(59, 130, 246, 0.16) 23px,
+    rgba(59, 130, 246, 0.16) 24px
+  );
+}
+
+/* Torn Receipt Bottom Edge */
+.receipt-zig {
+  background-image: linear-gradient(135deg, transparent 50%, currentColor 50%),
+    linear-gradient(225deg, transparent 50%, currentColor 50%);
+  background-position: top left;
+  background-size: 12px 12px;
+  background-repeat: repeat-x;
+}
+
+/* Artifact Physical Drop Shadow */
+.board-artifact {
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.28));
+  transition: filter 280ms ease;
+}
+
+.board-artifact:hover {
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.36));
+}
+
+[data-theme="light"] .board-artifact {
+  filter: drop-shadow(0 12px 16px rgba(52, 32, 12, 0.28));
+}
+
+[data-theme="light"] .board-artifact:hover {
+  filter: drop-shadow(0 20px 24px rgba(52, 32, 12, 0.36));
+}
+
+/* Engraved Brass Board Nameplate */
+.brass-plate {
+  background: linear-gradient(180deg, #e7c97a 0%, #b98b38 52%, #8c621d 100%);
+  color: #231606;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 246, 214, 0.65);
+}
