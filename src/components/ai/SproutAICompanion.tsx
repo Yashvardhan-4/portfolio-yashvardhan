@@ -7,9 +7,14 @@ import { SproutChatDrawer } from "./SproutChatDrawer";
 export function SproutAICompanion() {
   const [isOpen, setIsOpen] = useState(false);
 
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("sprout-chat-visibility", { detail: isOpen }));
+  }, [isOpen]);
+
   // Global keyboard shortcut (⌘/ or Ctrl+/) leaving ⌘K for Quick Command Palette
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if ((e.metaKey || e.ctrlKey) && e.key === "/") {
         e.preventDefault();
         setIsOpen((prev) => !prev);

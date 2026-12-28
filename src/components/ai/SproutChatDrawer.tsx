@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
 import { useTheme } from "@/context/ThemeContext";
 import { SproutPixelArt } from "@/components/mascot/SproutPixelArt";
 import { LIGHT_PALETTE, DARK_PALETTE } from "@/components/mascot/sprout-frames";
@@ -12,14 +11,6 @@ export interface ChatMessage {
   id: string;
   role: "user" | "model";
   content: string;
-  telemetry?: {
-    vectors: number;
-    cosTheta: number;
-    latencyMs: number;
-    topDoc?: string;
-    model?: string;
-    securityWarning?: string;
-  };
   actions?: Array<{
     label: string;
     href: string;
@@ -33,12 +24,16 @@ interface SproutChatDrawerProps {
 }
 
 const SUGGESTED_QUESTIONS = [
-  "What has Yashvardhan built?",
-  "Tell me about Shivkush Nursery.",
-  "Why should I hire him?",
-  "What are his academic metrics?",
-  "Replay the Genesis intro ✦",
+  "What has he built?",
+  "Tell me about Shivkush.",
+  "What are his skills?",
+  "Is he available?",
 ];
+
+function replayIntro() {
+  if (location.pathname === "/") window.dispatchEvent(new CustomEvent("replay-preloader"));
+  else location.assign("/?replay=1");
+}
 
 export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
   const { theme } = useTheme();
@@ -56,19 +51,14 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Auto scroll to bottom smoothly
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  useEffect(() => {
+    if (isOpen && !isStreaming) inputRef.current?.focus({ preventScroll: true });
+  }, [isOpen, isStreaming]);
 
   useEffect(() => {
-    if (isOpen) {
-      scrollToBottom();
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 120);
-    }
-  }, [isOpen, messages]);
+    const list = messagesEndRef.current?.parentElement;
+    if (isOpen && list) list.scrollTop = list.scrollHeight;
+  }, [messages, isOpen]);
 
   // Mascot state transitions
   useEffect(() => {
@@ -132,14 +122,14 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
         {
           id: `sprout-${Date.now() + 1}`,
           role: "model",
-          content: "Re-initiating the Genesis intro and realm chamber right now. Choose your realm wisely...",
+          content: "Replaying the intro.",
         },
       ]);
       setInputValue("");
       setTimeout(() => {
         onClose();
         setTimeout(() => {
-          window.dispatchEvent(new CustomEvent("replay-preloader"));
+          replayIntro();
         }, 250);
       }, 750);
       return;
@@ -206,7 +196,7 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
       const decoder = new TextDecoder("utf-8");
       let accumulatedRaw = "";
       let parsedActions: ChatMessage["actions"] = undefined;
-      let parsedTelemetry: ChatMessage["telemetry"] = undefined;
+
 
       while (true) {
         const { done, value } = await reader.read();
@@ -217,20 +207,13 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
 
         let displayContent = accumulatedRaw;
 
-        // Parse Vector RAG Telemetry if present
-        if (displayContent.includes("__RAG_TELEMETRY__")) {
-          const splitTelemetry = displayContent.split("__RAG_TELEMETRY__")[1];
-          const endIdx = splitTelemetry.indexOf("\n\n");
-          if (endIdx !== -1) {
-            const telemetryJson = splitTelemetry.substring(0, endIdx);
-            try {
-              parsedTelemetry = JSON.parse(telemetryJson);
-            } catch {}
-            displayContent = splitTelemetry.substring(endIdx + 2);
-          } else {
-            // Wait for full telemetry header
-            displayContent = "";
-          }
+        // The stream may split the internal header across chunks.
+        const marker = "__RAG_TELEMETRY__";
+        if (marker.startsWith(displayContent)) continue;
+        if (displayContent.startsWith(marker)) {
+          const end = displayContent.indexOf("\n\n");
+          if (end === -1) continue;
+          displayContent = displayContent.slice(end + 2);
         }
 
         // Backward compatibility for reasoning tag if any
@@ -260,7 +243,6 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
               ? {
                   ...msg,
                   content: displayContent,
-                  telemetry: parsedTelemetry || msg.telemetry,
                   actions: parsedActions || msg.actions,
                 }
               : msg
@@ -275,7 +257,7 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
             ? {
                 ...msg,
                 content:
-                  "🌱 *[Sprout shrugs politely]*\n\nOops, my synaptic roots got slightly tangled! You can browse Yashvardhan's projects directly or inspect his verified resume.",
+                  "Something went wrong. Please try again.",
                 actions: [
                   { label: "View Projects", href: "/#work" },
                   { label: "View PDF Resume", href: "/Resume/Yashvardhan_Borude_Resume.pdf", isExternal: true },
@@ -340,7 +322,7 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
     } else if (action.href === "#intro" || action.label.toLowerCase().includes("intro")) {
       onClose();
       setTimeout(() => {
-        window.dispatchEvent(new CustomEvent("replay-preloader"));
+        replayIntro();
       }, 250);
     }
   };
@@ -452,7 +434,7 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
 
       {/* Companion Window: Obsidian Royal Purple / Serene Ghibli Garden */}
       <div
-        className={`pointer-events-auto select-text relative w-full sm:w-[440px] md:w-[460px] h-[92vh] sm:h-[600px] max-h-[84vh] rounded-t-2xl sm:rounded-2xl border transition-all duration-300 flex flex-col overflow-hidden shadow-2xl ${
+        className={`pointer-events-auto select-text relative w-full sm:w-[440px] md:w-[460px] h-[92vh] sm:h-[440px] max-h-[84vh] rounded-t-2xl sm:rounded-2xl border transition-all duration-300 flex flex-col overflow-hidden shadow-2xl ${
           isDarkMode
             ? "bg-[#0C0A14] border-[#2A1E45] text-[#F3E8FF]"
             : "bg-[#FCFBF8] border-[#D5DEC9] text-[#20352B]"
@@ -481,30 +463,7 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
                 isDarkMode={isDarkMode}
               />
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5 leading-none">
-                <span className="font-medium text-sm tracking-tight text-[var(--fg)]">
-                  Sprout
-                </span>
-                <span
-                  className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border uppercase font-semibold ${
-                    isDarkMode
-                      ? "bg-purple-950/70 text-purple-300 border-purple-500/40"
-                      : "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
-                  }`}
-                  title="In-Memory Vector RAG Engine active"
-                >
-                  Vector RAG
-                </span>
-              </div>
-              <span
-                className={`text-[11px] mt-0.5 tracking-normal ${
-                  isDarkMode ? "text-[#A79BBF]" : "text-[#627768]"
-                }`}
-              >
-                Grounded portfolio companion
-              </span>
-            </div>
+            <span className="font-medium text-sm tracking-tight text-[var(--fg)]">Sprout</span>
           </div>
 
           {/* Right: Discreet Actions & Close */}
@@ -557,14 +516,14 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
                     setShowMenu(false);
                     onClose();
                     setTimeout(() => {
-                      window.dispatchEvent(new CustomEvent("replay-preloader"));
+                      replayIntro();
                     }, 250);
                   }}
                   className={`w-full text-left px-3 py-1.5 transition-colors flex items-center gap-2 ${
                     isDarkMode ? "hover:bg-[#1E1738] text-purple-300" : "hover:bg-[#F3F3E9] text-emerald-800"
                   }`}
                 >
-                  <span>✦</span> Replay Genesis Intro
+                  <span>✦</span> Replay intro
                 </button>
               </div>
             )}
@@ -595,64 +554,8 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
           {/* Welcome State: Warm, Personal, Non-Generic Introduction */}
           {messages.length === 0 ? (
             <div className="py-3 space-y-4">
-              {/* Sprout Mascot Intro Card */}
-              <div
-                className={`p-4 rounded-xl border transition-all ${
-                  isDarkMode
-                    ? "bg-[#130E24]/80 border-[#2A1E45]"
-                    : "bg-[#F3F3E9]/80 border-[#D5DEC9]"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="shrink-0 mt-0.5">
-                    <SproutPixelArt
-                      state="HAPPY"
-                      palette={palette}
-                      facing="right"
-                      pupilOffset={{ x: 0, y: 0 }}
-                      size={38}
-                      isDarkMode={isDarkMode}
-                    />
-                  </div>
-                  <div className="space-y-1.5 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p
-                        className={`text-xs font-mono tracking-tight font-semibold ${
-                          isDarkMode ? "text-purple-300" : "text-emerald-700"
-                        }`}
-                      >
-                        Sprout · Vector RAG Companion
-                      </p>
-                      <span
-                        className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border uppercase tracking-wider font-semibold ${
-                          isDarkMode
-                            ? "bg-[#1F1538] border-purple-500/40 text-purple-300"
-                            : "bg-[#E5EBDD] border-emerald-700/30 text-emerald-800"
-                        }`}
-                      >
-                        Cosine θ Rank
-                      </span>
-                    </div>
-                    <p
-                      className={`text-[13px] leading-relaxed ${
-                        isDarkMode ? "text-[#D4CBE5]" : "text-[#3D4C42]"
-                      }`}
-                    >
-                      Hey, I&apos;m Sprout! I&apos;m Yashvardhan&apos;s tiny, delightfully opinionated portfolio companion. Grounded strictly in his verified engineering archives via an in-memory Vector RAG index. Ask me about his projects, academic metrics, or why you should hire him!
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Suggested Questions Grid (Natural 2-column wrapping layout) */}
-              <div className="space-y-2 pt-1">
-                <span
-                  className={`text-[11px] font-mono uppercase tracking-wider block ${
-                    isDarkMode ? "text-[#A79BBF]" : "text-[#627768]"
-                  }`}
-                >
-                  Suggested explorations
-                </span>
+              <p className="text-2xl font-serif leading-tight">Ask me about Yashvardhan.</p>
+              <div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {SUGGESTED_QUESTIONS.map((question, qIdx) => (
                     <button
@@ -703,35 +606,6 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
                         : "bg-[#FFFFFF] border border-[#D5DEC9] text-[#20352B] rounded-tl-sm w-full"
                     }`}
                   >
-                    {/* Assistant Message Header Identity */}
-                    {!isUser && (
-                      <div className="flex items-center justify-between mb-1 pb-1 border-b border-inherit opacity-75">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isDarkMode ? "bg-purple-400" : "bg-emerald-600"
-                            }`}
-                          />
-                          <span
-                            className={`text-[10px] font-mono uppercase tracking-wider font-semibold ${
-                              isDarkMode ? "text-purple-300" : ""
-                            }`}
-                          >
-                            Sprout
-                          </span>
-                        </div>
-                        {/* Discreet Copy Message Action */}
-                        <button
-                          type="button"
-                          onClick={() => handleCopyMessage(message.id, message.content)}
-                          aria-label="Copy message text"
-                          className="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] hover:underline"
-                        >
-                          {copiedId === message.id ? "Copied ✓" : "Copy"}
-                        </button>
-                      </div>
-                    )}
-
                     {/* Formatted Content */}
                     <div>
                       {message.content ? (
@@ -759,51 +633,18 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
                               isDarkMode ? "text-[#A79BBF]" : "text-[#627768]"
                             }`}
                           >
-                            Sprout is querying vector index...
+                            Thinking…
                           </span>
                         </div>
                       )}
                     </div>
 
-                    {/* Vector RAG Telemetry Pill */}
-                    {!isUser && message.telemetry && (
-                      <div
-                        className={`mt-2.5 pt-1.5 flex items-center justify-between text-[10.5px] font-mono border-t border-inherit ${
-                          message.telemetry.securityWarning
-                            ? "text-amber-400 font-medium"
-                            : isDarkMode
-                            ? "text-purple-300/90"
-                            : "text-emerald-700/90"
-                        }`}
-                      >
-                        {message.telemetry.securityWarning ? (
-                          <span className="flex items-center gap-1.5">
-                            <span>🛡️</span>
-                            <span>Anti-Jailbreak Guard Active · Injection Deflected</span>
-                          </span>
-                        ) : (
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="inline-flex items-center gap-1 font-semibold">
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full inline-block animate-pulse ${
-                                  isDarkMode ? "bg-purple-400" : "bg-emerald-500"
-                                }`}
-                              />
-                              <span>
-                                {message.telemetry.model
-                                  ? `RAG · ${message.telemetry.model}`
-                                  : "Vector RAG"}
-                              </span>
-                            </span>
-                            <span className="opacity-40">|</span>
-                            <span>{message.telemetry.vectors} chunks retrieved</span>
-                            <span className="opacity-40">|</span>
-                            <span>cos θ {message.telemetry.cosTheta}</span>
-                            <span className="opacity-40">|</span>
-                            <span className="tabular-nums">{message.telemetry.latencyMs}ms</span>
-                          </div>
-                        )}
-                      </div>
+                    {!isUser && message.content && (
+                      <button type="button" onClick={() => handleCopyMessage(message.id, message.content)}
+                        aria-label="Copy message text"
+                        className="mt-2 block text-[11px] text-[var(--fg-muted)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:underline">
+                        {copiedId === message.id ? "Copied" : "Copy"}
+                      </button>
                     )}
 
                     {/* Interactive Contextual Action Pills */}
@@ -833,9 +674,10 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
                           }
 
                           return (
-                            <Link
+                            <a
                               key={aIdx}
                               href={action.href}
+                              onClick={() => { if (action.href.startsWith("/#")) onClose(); }}
                               target={action.isExternal ? "_blank" : undefined}
                               rel={action.isExternal ? "noopener noreferrer" : undefined}
                               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
@@ -846,7 +688,7 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
                             >
                               <span>↗</span>
                               <span>{action.label}</span>
-                            </Link>
+                            </a>
                           );
                         })}
                       </div>
@@ -880,9 +722,9 @@ export function SproutChatDrawer({ isOpen, onClose }: SproutChatDrawerProps) {
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isStreaming}
-              placeholder="Ask Sprout about Yashvardhan's work..."
+              placeholder="Ask a question…"
               aria-label="Ask Sprout a question"
-              className="flex-1 bg-transparent px-3 py-2 text-[13px] outline-none resize-none leading-relaxed placeholder:text-neutral-400 disabled:opacity-60 max-h-24"
+              className="flex-1 focus-visible:outline-none bg-transparent px-3 py-2 text-[13px] outline-none resize-none leading-relaxed placeholder:text-neutral-400 disabled:opacity-60 max-h-24"
               style={{ minHeight: "38px" }}
             />
 

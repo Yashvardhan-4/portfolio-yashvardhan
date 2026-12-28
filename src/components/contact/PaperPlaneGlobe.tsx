@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import {
   Send,
   Mail,
@@ -13,6 +13,8 @@ import {
   AlertCircle,
   Plane,
 } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useMaterialMotion } from "../originkit/useMaterialMotion";
 import { useTheme } from "@/context/ThemeContext";
 import { MagneticPill } from "@/components/ui/MagneticPill";
 
@@ -27,6 +29,8 @@ function latLonToVec3(lat: number, lon: number, radius: number): THREE.Vector3 {
     radius * Math.sin(phi) * Math.sin(theta)
   );
 }
+
+const SideRays = dynamic(() => import("../reactbits/SideRays"), { ssr: false });
 
 export function PaperPlaneGlobe() {
   const { theme } = useTheme();
@@ -52,6 +56,8 @@ export function PaperPlaneGlobe() {
   });
 
   const globeMountRef = useRef<HTMLDivElement | null>(null);
+  const visible = useInView(globeMountRef, { margin: "90px" });
+  const motionEnabled = useMaterialMotion();
   const isLightRef = useRef(isLight);
   isLightRef.current = isLight;
   const themeObjectsRef = useRef<{
@@ -554,6 +560,15 @@ export function PaperPlaneGlobe() {
             }}
             className="lg:col-span-6 relative min-h-[340px] sm:min-h-[430px] overflow-hidden flex flex-col justify-between p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-[var(--border)] transition-colors duration-300"
           >
+            {visible && motionEnabled && (
+              <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                <SideRays origin="top-right" lightMode={isLight}
+                  rayColor1={isLight ? "#ffc46b" : "#a78bfa"}
+                  rayColor2={isLight ? "#62ad89" : "#76baff"}
+                  speed={1.3} intensity={2.2} spread={2.5} density={7} dust={0.24}
+                  opacity={isLight ? 0.7 : 0.9} mouseInfluence={0.36} maxDevicePixelRatio={1} />
+              </div>
+            )}
             {/* Three.js Canvas Mount */}
             <div
               ref={globeMountRef}
@@ -615,7 +630,7 @@ export function PaperPlaneGlobe() {
                 </span>
               </button>
               <p className="font-mono text-[10px] text-[var(--fg-muted)] text-center">
-                Drag Earth to rotate · Sends live route on dispatch
+                Drag to rotate
               </p>
             </div>
           </div>
@@ -722,7 +737,7 @@ export function PaperPlaneGlobe() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)] font-semibold block">
-                    05 · Send a Postcard
+                    04 · Contact
                   </span>
                   <h2 className="font-serif text-3xl sm:text-4xl text-[var(--fg)] tracking-tight leading-tight">
                     Drop a{" "}
@@ -819,7 +834,7 @@ export function PaperPlaneGlobe() {
                   className="w-full py-2.5 px-6 font-mono text-xs font-semibold tracking-wider"
                 >
                   <Send className="h-3.5 w-3.5" />
-                  <span>{isSending ? "Folding & Launching..." : "Send & Fly Paper Plane"}</span>
+                  <span>{isSending ? "Folding & Launching..." : "Send postcard"}</span>
                 </MagneticPill>
               </form>
             )}

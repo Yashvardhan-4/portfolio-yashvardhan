@@ -1,78 +1,122 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
-interface SmoothScrollProviderProps {
-  children: React.ReactNode;
-}
+export const chapters = [
+  { id: "hero", label: "Intro" },
+  { id: "work", label: "Work" },
+  { id: "about", label: "Milestones" },
+  { id: "contact", label: "Contact" },
+] as const;
 
-/**
- * Luxury Kinetic Smooth Scroll Provider powered by Lenis
- * - Implements Awwwards-grade momentum inertia for desktop viewports
- * - Automatically respects prefers-reduced-motion
- * - Protects modal drawers & chat overlays from scroll-trap interference
- */
-export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
-  const lenisRef = useRef<Lenis | null>(null);
+type Jump = (id: string, immediate?: boolean) => void;
+const CenterContext = createContext<(item: HTMLElement) => void>(() => {});
+export const useCenterItem = () => useContext(CenterContext);
+const ChapterContext = createContext<Jump>(() => {});
+export const useChapterJump = () => useContext(ChapterContext);
 
+export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
+  const engine = useRef<Lenis | null>(null);
+
+  // Save the actual scroll offset on the outgoing history entry. A #work
+  // URL alone cannot distinguish which of the three articles was in view.
+  const pathname = usePathname();
+  const pending = useRef<{ path: string; y: number } | null>(null);
   useEffect(() => {
-    // Respect reduced motion accessibility preferences
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
-      return;
-    }
-
-    // Initialize Lenis with subtle, high-performance dampening
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential ease-out
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.0,
-      infinite: false,
-    });
-
-    lenisRef.current = lenis;
-
-    // Synchronize with requestAnimationFrame
-    let rafId: number;
-    function raf(time: number) {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
-    // Smoothly intercept in-page anchor links (e.g., #work, #about, #contact)
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
-      if (anchor) {
-        const href = anchor.getAttribute("href");
-        if (href && href.length > 1) {
-          const targetElement = document.querySelector(href);
-          if (targetElement) {
-            e.preventDefault();
-            lenis.scrollTo(targetElement as HTMLElement, {
-              offset: -40,
-              duration: 1.3,
-            });
-          }
-        }
-      }
+    const remember = (event: MouseEvent) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey ||
+          event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href^="/projects"]');
+      if (!link || link.target === "_blank" || link.pathname === location.pathname) return;
+      history.replaceState({ ...history.state, portfolioY: window.scrollY }, "");
     };
-
-    document.addEventListener("click", handleAnchorClick);
-
+    const restore = (event: PopStateEvent) => {
+      const y = event.state?.portfolioY;
+      pending.current = typeof y === "number" ? { path: location.pathname, y } : null;
+    };
+    document.addEventListener("click", remember, true);
+    window.addEventListener("popstate", restore);
     return () => {
-      document.removeEventListener("click", handleAnchorClick);
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
+      document.removeEventListener("click", remember, true);
+      window.removeEventListener("popstate", restore);
     };
   }, []);
 
-  return <>{children}</>;
+  useEffect(() => {
+    const saved = pending.current;
+    if (!saved || saved.path !== pathname) return;
+    const frame = requestAnimationFrame(() => {
+      pending.current = null;
+      engine.current?.resize();
+      if (engine.current) engine.current.scrollTo(saved.y, { immediate: true });
+      else window.scrollTo({ top: saved.y, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  const center = useCallback((item: HTMLElement) => {
+    const bounds = item.getBoundingClientRect();
+    const y = window.scrollY + bounds.top + (bounds.height - window.innerHeight) / 2 - 32;
+    if (engine.current) engine.current.scrollTo(y, { duration: 0.72 });
+    else window.scrollTo({ top: y, behavior: "instant" });
+  }, []);
+
+  const jump = useCallback<Jump>((id, immediate = false) => {
+    const target = document.getElementById(id);
+    if (!target) {
+      window.location.assign("/#" + id);
+      return;
+    }
+    if (window.location.hash !== "#" + id) {
+      window.history.pushState(null, "", "#" + id);
+    }
+    // Both native anchors and Lenis honor the chapter's CSS scroll-margin.
+    target.focus({ preventScroll: true });
+    if (engine.current) {
+      engine.current.scrollTo(target, { duration: 0.95, immediate });
+    } else {
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, []);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const configure = () => {
+      engine.current?.destroy();
+      engine.current = motion.matches ? null : new Lenis({
+        autoRaf: true,
+        duration: 0.92,
+        wheelMultiplier: 0.95,
+        syncTouch: false,
+      });
+    };
+    configure();
+    motion.addEventListener("change", configure);
+
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]');
+      if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      const id = link.hash.slice(1);
+      if (!chapters.some(chapter => chapter.id === id) || !document.getElementById(id)) return;
+      event.preventDefault();
+      jump(id);
+    };
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("click", onClick);
+      motion.removeEventListener("change", configure);
+      engine.current?.destroy();
+      engine.current = null;
+    };
+  }, [jump]);
+
+  return (
+    <ChapterContext.Provider value={jump}>
+      <CenterContext.Provider value={center}>{children}</CenterContext.Provider>
+    </ChapterContext.Provider>
+  );
 }

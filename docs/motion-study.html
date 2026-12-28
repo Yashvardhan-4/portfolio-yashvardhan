@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion study · Yashvardhan Borude</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#151519;color:#faf9fa;font:16px/1.5 Arial,sans-serif}
+button {font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;min-height:44px}
+button:focus-visible {outline:3px solid #509ee8;outline-offset:3px}
+.bar,.tools,header,footer,nav,.controls {display:flex;align-items:center;justify-content:space-between;gap:14px}
+main {width:min(1320px,96%);margin:auto}
+.bar {padding:10px 4px}
+.label,.mode,footer,.bar,nav,small {font:12px/1.4 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
+.bar span,.controls small {color:#bdbbc6}
+.tools button,.controls button {font:14px Arial;padding:0 14px;border-radius:30px;border:1px solid #48484f}
+.tools button:hover,.controls button:hover {background:#303039}
+.stage {--paper:#f4efe6;--ink:#161d19;--accent:#255841;--border:#22483538;--tint:#c3e6ee;position:relative;isolation:isolate;overflow:hidden;color:var(--ink);background:var(--paper);padding:0 6%;border-radius:20px}
+.dark {--paper:#09090e;--ink:#f5f4f5;--border:#fff3;--accent:#ccacff;--tint:#281941}
+.mist,.atmosphere {position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mist {background:radial-gradient(ellipse at 74% 27%,var(--tint),transparent 67%)}
+.atmosphere {background:linear-gradient(to right,var(--paper),transparent 74%),linear-gradient(transparent 26%,var(--paper) 98%),url(../public/images/ghibli-countryside-summer.jpg) center 11%/cover;opacity:.62}
+.dark .atmosphere {background:radial-gradient(ellipse at 70% 45%,#512c81,transparent 52%)}
+header {height:82px;border-bottom:1px solid var(--border)}
+strong {font-size:17px;letter-spacing:-.04em}
+nav {gap:28px;text-transform:none;letter-spacing:0;font-size:14px}
+nav button[aria-current=true] {color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.scene {position:relative;display:grid;place-items:center;grid-template-columns:51% 49%;min-height:clamp(420px,62svh,680px);padding:46px 0}
+.copy,.visual {grid-row:1;min-width:0;width:100%}
+.copy {grid-column:1;position:relative;z-index:1}
+.visual {grid-column:2;position:relative;height:100%;display:grid;place-items:center}
+.label {color:var(--accent);font-weight:bold}
+h1 {font:500 clamp(50px,6.3vw,91px)/1.03 Arial,sans-serif;letter-spacing:-.079em;margin:23px 0 18px}
+h1 span {display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+h1 i,h1 b {display:block;font-weight:500}
+h1 i {font-family:Georgia,serif;letter-spacing:-.067em;padding-right:.1em}
+p {max-width:39ch;width:91%;font-size:clamp(16px,1.35vw,19px);letter-spacing:-.02em;line-height:1.55;text-wrap:pretty}
+.action {display:inline-flex;align-items:center;gap:24px;padding:4px 5px 4px 22px;background:var(--ink);color:var(--paper);border-radius:100px;font-weight:600;font-size:14px;margin-top:12px}
+.action span {display:grid;place-items:center;width:40px;height:40px;background:var(--paper);color:var(--ink);border-radius:50%;font-size:20px;transition:transform .22s}
+.action:is(:hover,:focus-visible) span {transform:rotate(-35deg)}
+.art {position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center}
+.badge {height:min(32vw,340px);position:relative;transform-origin:50% -30%;transform:rotate(6deg);box-shadow:0 30px 55px -18px #1e3e4366;border-radius:6%}
+.badge img {height:100%;border-radius:inherit;display:block}
+.badge:before {content:"";position:absolute;width:12%;height:120%;background:#204036 url(../public/images/lanyard-strap.png) center/cover;bottom:99%;left:44%}
+.badge:after {content:"";position:absolute;width:14%;height:6%;background:linear-gradient(#72726f,#efefef,#909798);border-radius:3px;bottom:99%;left:43%}
+.portrait {display:none;width:85%;height:100%;background:url(../public/images/yashvardhan-cutout.webp) center/contain no-repeat;filter:grayscale(1);mask-image:radial-gradient(circle at center,black 1.4px,transparent 1.8px);mask-size:4px 4px}
+.dark .portrait {display:block}
+.dark .badge {display:none}
+.frame {width:100%;position:relative;box-shadow:0 24px 60px -19px #13111f66;border-radius:14px;overflow:hidden}
+.frame img {display:block;width:100%;aspect-ratio:1.6;object-fit:cover;object-position:top}
+.letter {width:83%;aspect-ratio:1.58;position:relative;border:1px solid var(--border);background:var(--paper);box-shadow:0 22px 52px -20px #13111f55;transform:rotate(-5deg);border-radius:5px}
+.letter svg {width:100%;height:100%;position:absolute;inset:0;color:var(--accent)}
+footer {height:72px;border-top:1px solid var(--border);position:relative}
+#progress {background:var(--accent);height:2px;position:absolute;top:-1px;left:0;width:100%;transform:scaleX(0);transform-origin:left}
+.controls {padding:14px 4px;flex-wrap:wrap}
+.controls p {margin:0;font:14px/1.5 Arial,sans-serif;max-width:none;width:auto;color:#dddde5}
+.controls small {margin-right:12px}
+.controls div {display:flex;align-items:center;gap:8px}
+[hidden] {display:none!important}
+@media(max-width:760px) {
+  main {width:96%}
+  .bar {letter-spacing:0;font-size:11px}
+  .bar span {display:none}
+  .tools {gap:5px}
+  .tools button,.controls button {font-size:13px;padding-inline:10px}
+  .stage {padding:0 5%;border-radius:13px}
+  header {height:64px;gap:6px}
+  strong {font-size:14px}
+  nav {gap:10px;font-size:12px}
+  .scene {grid-template-columns:100%;padding:30px 0 18px;gap:22px}
+  .visual {grid-row:2;grid-column:1;height:clamp(165px,49vw,240px);overflow:hidden;border-radius:10px}
+  h1 {font-size:clamp(37px,10.5vw,64px);margin:16px 0}
+  p {font-size:16px;width:100%;margin-bottom:6px}
+  .label,footer {font-size:10px}
+  .badge {height:clamp(129px,38vw,187px);align-self:end;margin-bottom:7px}
+  .frame {width:min(90%,360px)}
+  .letter {width:min(77%,300px)}
+  footer {height:54px}
+  .controls {gap:8px}
+  .controls small {display:block;margin:0 0 3px}
+  .atmosphere {background-position:center top}
+}
+@media(prefers-reduced-motion:reduce) { * {transition:none!important} }
+</style>
+<main>
+  <div class="bar"><div>Motion study <span> / YB &nbsp; 01</span></div>
+    <div class="tools"><button id="theme" aria-label="Switch to Obsidian">Petrichor ◐</button><button id="replay">↻ Replay</button></div>
+  </div>
+  <div class="stage">
+    <div class="mist"></div><div class="atmosphere"></div>
+    <header><strong>Yashvardhan Borude</strong>
+      <nav aria-label="Preview scenes"><button>Intro</button><button>Work</button><button>Contact</button></nav>
+    </header>
+    <section class="scene">
+      <div class="copy">
+        <div class="label"></div>
+        <h1 aria-live="polite"><span><i></i></span><span><b></b></span></h1>
+        <p></p>
+        <button class="action"><em style="font-style:normal"></em><span aria-hidden="true">→</span></button>
+      </div>
+      <div class="visual" aria-hidden="true">
+        <div class="art"><div class="badge"><img src="../public/images/lanyard-front.png" alt=""></div><div class="portrait"></div></div>
+        <div class="art" hidden><div class="frame"><img alt=""></div></div>
+        <div class="art" hidden><div class="letter">
+          <svg viewBox="0 0 360 228" fill="none" stroke="currentColor">
+            <rect x="287" y="17" width="55" height="64" stroke-dasharray="3 2"/>
+            <path d="M296 47l36-14-11 34-8-13-17-7 36-14-19 21" stroke-width="1.5"/>
+            <path d="M211 133h125m-125 23h125m-125 23h125M182 50v141" opacity=".42"/>
+            <path id="route" d="M28 167C12 108 126 183 118 119S35 125 99 137S187 24 284 50" pathLength="1" stroke-width="1.6"/>
+            <circle cx="28" cy="167" r="4" fill="currentColor"/>
+            <text x="24" y="191" font-size="11" font-family="monospace" stroke="none" fill="currentColor">PUNE · IN</text>
+          </svg>
+        </div></div>
+      </div>
+    </section>
+    <footer><div id="progress"></div><span id="chapter"></span><span>Pune, India</span></footer>
+  </div>
+  <div class="controls"><p><small id="cue"></small><span id="note"></span></p>
+    <div><button id="prev" aria-label="Previous scene">←</button><button id="next">Next scene →</button></div>
+  </div>
+</main>
+<script>
+const scenes = [
+  ['Computer engineering · Pune','Curiosity,','made tangible.','I’m Yashvardhan. I build software for real businesses and explore how AI can make complex data easier to understand.','Explore my work','Intro','620 ms','Two lines rise in sequence. The portrait settles once.'],
+  ['Client work · Full stack','Shivkush','Nursery','I built a bilingual storefront and an inventory system for a nursery, with offline plant previews for customers on slow connections.','Next project','Work · 01 / 03','480 ms','The portrait gives way to the first project cover.','shivkush'],
+  ['Financial systems · Prototype','TRACE-X','Risk studio','What happens if you remove one transfer? I built an interactive graph so analysts can test how the money trail changes.','Next project','Work · 02 / 03','480 ms','The frame stays put while the next cover slides in.','tracex'],
+  ['Machine learning · Research','CardioMamba','EM','I paired ECG traces with heart sounds in a compact research model for cardiac screening.','Go to contact','Work · 03 / 03','480 ms','The same transition keeps the focus on the work.','cardiomamba'],
+  ['Contact · Pune, India','Let’s work','together.','Open to software engineering and machine learning internships.','Preview the flight','Contact','900 ms','Use the button to simulate a successful send. No message is sent.']
+]
+const $=s=>document.querySelector(s), stage=$('.stage'), art=[...document.querySelectorAll('.art')], nav=[...document.querySelectorAll('nav button')]
+const calm=matchMedia('(prefers-reduced-motion: reduce)')
+let index=0, last=-1, running=[]
+const play=(el,frames,duration,delay=0,easing='cubic-bezier(.16,1,.3,1)')=>{
+  if(!calm.matches && el.animate) running.push(el.animate(frames,{duration,delay,easing,fill:'backwards'}))
+}
+function flight(){
+  $('#route').style.strokeDasharray='1'
+  play($('#route'),[{strokeDashoffset:1},{strokeDashoffset:0}],900,0,'ease-in-out')
+  $('#note').textContent='Flight preview only. No message was sent.'
+}
+function show(n){
+  running.forEach(a=>a.cancel()); running=[]
+  index=(n+scenes.length)%scenes.length
+  const [tag,a,b,desc,cta,chapter,time,note,img]=scenes[index]
+  const group=index===0?0:index===4?2:1
+  const direction=index<last?-1:1
+  const within=group===1&&last>=1&&last<=3
+  const old=$('.frame img')
+  $('.frame').querySelectorAll('img + img').forEach(el=>el.remove())
+  if(img){
+    if(within&&index!==last&&!calm.matches&&old.animate){
+      const copy=old.cloneNode()
+      copy.style.cssText='position:absolute;inset:0;z-index:-1'
+      old.after(copy)
+      old.style.position='relative'
+      $('.frame').style.isolation='isolate'
+    }
+    old.src='../public/projects/'+img+'.webp'
+  }
+  art.forEach((el,i)=>el.hidden=i!==group)
+  nav.forEach((el,i)=>el.setAttribute('aria-current',String(i===group)))
+  for(const [selector,value] of Object.entries({'.label':tag,'h1 i':a,'h1 b':b,'.copy p':desc,'.action em':cta,'#chapter':'0'+(group+1)+' / '+chapter,'#cue':calm.matches?'Reduced motion':time,'#note':calm.matches?'Static preview with instant scene changes.':note})) $(selector).textContent=value
+  $('.atmosphere').style.opacity=group===0?'.62':'0'
+  const line=$('#progress'),from=line.style.transform||'scaleX(0)'
+  line.style.transform='scaleX('+(group+1)/3+')'
+  play(line,[{transform:from},{transform:line.style.transform}],440)
+  const duration=index===0?540:400
+  ;[$('h1 i'),$('h1 b')].forEach((el,i)=>play(el,[{transform:'translateY(105%)'},{transform:'none'}],duration,i*80))
+  play($('.copy p'),[{opacity:.25,transform:'translateY(8px)'},{opacity:1,transform:'none'}],300,80)
+  if(within) play(old,[{clipPath:direction===1?'inset(100% 0 0)':'inset(0 0 100%)'},{clipPath:'inset(0 0 0)'}],480)
+  else if(group===0&&!stage.classList.contains('dark'))play($('.badge'),[{transform:'rotate(-6deg)'},{transform:'rotate(8deg)',offset:.62},{transform:'rotate(6deg)'}],620,0,'ease-in-out')
+  else play(art[group],[{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'none'}],group===0?620:480)
+  last=index
+}
+nav.forEach((el,i)=>el.onclick=()=>show([0,1,4][i]))
+$('#prev').onclick=()=>show(index-1)
+$('#next').onclick=()=>show(index+1)
+$('.action').onclick=()=>index===4?flight():show(index+1)
+$('#replay').onclick=()=>{last=-1;show(index)}
+$('#theme').onclick=()=>{
+  const dark=stage.classList.toggle('dark')
+  $('#theme').textContent=dark?'Obsidian ◑':'Petrichor ◐'
+  $('#theme').setAttribute('aria-label','Switch to '+(dark?'Petrichor':'Obsidian'))
+  show(index)
+}
+calm.addEventListener('change',()=>show(index))
+show(0)
+</script>
+</html>

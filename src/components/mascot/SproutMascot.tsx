@@ -105,9 +105,9 @@ export function SproutMascot() {
     setIsReducedMotion(prefersReduced);
 
     if (typeof window !== "undefined") {
-      let savedParked = false;
+      let savedParked = true;
       try {
-        savedParked = localStorage.getItem("sprout_mascot_parked") === "true";
+        savedParked = localStorage.getItem("sprout_mascot_parked") !== "false";
       } catch {}
 
       if (savedParked) {
@@ -666,7 +666,7 @@ export function SproutMascot() {
       {/* 1. Mascot Habitat / Greenhouse House Button (Fixed Bottom-Left) */}
       <aside
         aria-label="Mascot companion habitat controls"
-        className="fixed bottom-5 left-5 sm:bottom-6 sm:left-6 z-40 select-none group"
+        className="hidden lg:block fixed bottom-6 left-2 2xl:left-6 z-40 select-none group"
       >
         {/* Tooltip Monospace Pill */}
         <div
@@ -813,7 +813,7 @@ export function SproutMascot() {
       {/* 2. Interactive Mascot Companion Sprout Layer */}
       <aside
         aria-label="Interactive Mascot Companion Sprout"
-        className="fixed top-0 left-0 z-50 pointer-events-none select-none transition-opacity duration-300"
+        className="hidden lg:block fixed top-0 left-0 z-50 pointer-events-none select-none transition-opacity duration-300"
         style={{ willChange: "transform" }}
       >
         <div

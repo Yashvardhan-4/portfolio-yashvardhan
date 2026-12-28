@@ -2,19 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 
-interface ChapterNode {
-  id: string;
-  num: string;
-  label: string;
-}
-
-const CHAPTERS: ChapterNode[] = [
-  { id: "hero", num: "01", label: "Intro" },
-  { id: "craft", num: "02", label: "Craft" },
-  { id: "work", num: "03", label: "Work" },
-  { id: "about", num: "04", label: "Milestones" },
-  { id: "contact", num: "05", label: "Contact" },
-];
+import { chapters, useChapterJump } from "@/components/providers/SmoothScrollProvider";
 
 export function ChapterRail() {
   const [activeId, setActiveId] = useState<string>("hero");
@@ -27,67 +15,50 @@ export function ChapterRail() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    const observers: IntersectionObserver[] = [];
-    CHAPTERS.forEach(({ id }) => {
-      const el =
-        id === "hero"
-          ? document.querySelector("main > div:first-of-type")
-          : document.getElementById(id);
-      if (!el) return;
-      const io = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveId(id);
-          }
-        },
-        { rootMargin: "-35% 0px -45% 0px", threshold: 0.01 }
-      );
-      io.observe(el);
-      observers.push(io);
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActiveId(entry.target.id);
+      }
+    }, { rootMargin: "-35% 0px -64% 0px" });
+    chapters.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
     });
-
     return () => {
       window.removeEventListener("scroll", onScroll);
-      observers.forEach((o) => o.disconnect());
+      observer.disconnect();
     };
   }, []);
 
-  const scrollTo = (id: string) => {
-    if (id === "hero") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
+  const jump = useChapterJump();
 
   return (
     <aside
       aria-label="Chapter Navigation"
-      className={`hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3 transition-opacity duration-500 ${
+      className={`hidden xl:flex fixed right-3 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-3 transition-opacity duration-500 ${
         pastHero ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       }`}
     >
-      {CHAPTERS.map((chapter) => {
+      {chapters.map((chapter, index) => {
         const active = activeId === chapter.id;
         return (
           <button
             key={chapter.id}
             type="button"
-            onClick={() => scrollTo(chapter.id)}
-            className="group flex items-center gap-2.5 py-0.5 cursor-pointer focus-visible:outline-none"
+            tabIndex={pastHero ? 0 : -1}
+            aria-current={active ? "location" : undefined}
+            onClick={() => jump(chapter.id)}
+            className="group relative flex size-6 items-center justify-center cursor-pointer focus-visible:outline-offset-4"
             aria-label={`Jump to ${chapter.label}`}
           >
             <span
-              className={`font-mono text-[10px] tracking-[0.14em] uppercase transition-all duration-300 ${
+              className={`pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-md bg-[var(--bg)]/90 px-2 py-1 font-mono text-[10px] tracking-[0.14em] uppercase transition-[opacity,transform] duration-200 group-focus-visible:opacity-100 group-hover:opacity-100 ${
                 active
-                  ? "opacity-100 translate-x-0 text-[var(--accent)] font-semibold"
-                  : "opacity-0 translate-x-2 group-hover:opacity-90 group-hover:translate-x-0 text-[var(--fg-muted)]"
+                  ? "opacity-0 2xl:opacity-100 translate-x-0 text-[var(--accent)] font-semibold"
+                  : "opacity-0 translate-x-2 group-hover:translate-x-0 text-[var(--fg-muted)]"
               }`}
             >
-              {chapter.num} · {chapter.label}
+              0{index + 1} · {chapter.label}
             </span>
             <span
               className={`block rounded-full transition-all duration-300 ${

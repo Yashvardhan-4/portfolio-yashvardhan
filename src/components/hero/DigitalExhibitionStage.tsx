@@ -2,7 +2,6 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import halftoneDataDark from "@/data/halftoneDotsDark.json";
-import halftoneDataLight from "@/data/halftoneDotsLight.json";
 
 export interface DigitalExhibitionStageProps {
   desktopAnchorRef: React.RefObject<HTMLDivElement>;
@@ -27,9 +26,6 @@ interface PortraitDot {
   l: number;  // Luminance [0..1]
   color: string;
   luminousColor: string;
-  colorLight: string;
-  luminousColorLight: string;
-  radiusMultiplierLight: number;
   featureWeight: number;
   initialOffsetX: number;
   initialOffsetY: number;
@@ -88,7 +84,7 @@ export function DigitalExhibitionStage({
   line1Ref,
   line2Ref,
   headlineStage = "curiosity",
-  onHeadlineStageChange = () => {},
+  onHeadlineStageChange,
   triggerTransformSignal = 0,
 }: DigitalExhibitionStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -143,6 +139,7 @@ export function DigitalExhibitionStage({
     let prefersReducedMotion = mediaQuery.matches;
     const handleMotionChange = (e: MediaQueryListEvent) => {
       prefersReducedMotion = e.matches;
+      wake();
     };
     mediaQuery.addEventListener("change", handleMotionChange);
 
@@ -151,14 +148,19 @@ export function DigitalExhibitionStage({
     let canvasHeight = (canvas.height = window.innerHeight);
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    let isInView = true;
+    let isInView = false;
+    let animationFrameId = 0;
+    let settleUntil = 0;
+    // Once the dots settle, only the backdrop needs a continuous render loop.
+    const wake = () => {
+      if (!isInView) return;
+      settleUntil = performance.now() + 650;
+      if (!animationFrameId) animationFrameId = requestAnimationFrame(render);
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const wasInView = isInView;
         isInView = entry.isIntersecting;
-        if (!wasInView && isInView && !animationFrameId) {
-          animationFrameId = requestAnimationFrame(render);
-        }
+        if (isInView) wake();
       },
       { threshold: 0.05 }
     );
@@ -179,17 +181,19 @@ export function DigitalExhibitionStage({
       canvas.style.height = `${height}px`;
 
       ctx.scale(dpr, dpr);
+      wake();
     };
 
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("scroll", wake, { passive: true });
 
     // 1A. Initialize Portrait Halftone Dots for DARK MODE (Exact original 4,387 dots dataset)
-    const baseWidthDark = halftoneDataDark.width;   // 480
-    const baseHeightDark = halftoneDataDark.height; // 513
+    const baseWidth = halftoneDataDark.width;   // 480
+    const baseHeight = halftoneDataDark.height; // 513
     const rawDotsDark = halftoneDataDark.dots as Array<[number, number, number, number]>;
 
-    const portraitDotsDark: PortraitDot[] = rawDotsDark.map(([x0, y0, r0, l], i) => {
+    const portraitDots: PortraitDot[] = rawDotsDark.map(([x0, y0, r0, l], i) => {
       // Original facial feature weighting
       const isCoreFeature = x0 > 175 && x0 < 305 && y0 > 185 && y0 < 415;
       const featureWeight = isCoreFeature ? 0.65 : 1.0;
@@ -231,80 +235,6 @@ export function DigitalExhibitionStage({
         l,
         color,
         luminousColor,
-        colorLight: color,
-        luminousColorLight: luminousColor,
-        radiusMultiplierLight: 1.0,
-        featureWeight,
-        initialOffsetX,
-        initialOffsetY,
-      };
-    });
-
-    // 1B. Initialize Portrait Halftone Dots for LIGHT MODE (Exact V-shaped collar line matching Dark Mode, height = 513)
-    const baseWidthLight = halftoneDataLight.width;   // 480
-    const baseHeightLight = halftoneDataLight.height; // 513
-    const rawDotsLight = halftoneDataLight.dots as Array<[number, number, number, number, number?, number?, number?]>;
-
-    const portraitDotsLight: PortraitDot[] = rawDotsLight.map(([x0, y0, r0, l, rRaw, gRaw, bRaw], i) => {
-      // Core features include forehead, eyes, nose, moustache, lips, chin, beard, and full V-collar
-      const isCoreFeature = x0 > 135 && x0 < 345 && y0 > 120 && y0 < 475.5;
-      const featureWeight = isCoreFeature ? 0.60 : 1.0;
-
-      const dxEdge = (x0 - baseWidthLight * 0.5) / 180;
-      const dyEdge = (y0 - baseHeightLight * 0.5) / 250;
-      const distEdge = Math.sqrt(dxEdge * dxEdge + dyEdge * dyEdge);
-      const edgeFade = distEdge > 0.88 ? Math.max(0, 1 - (distEdge - 0.88) / 0.15) : 1.0;
-
-      const r = rRaw !== undefined ? rRaw : 45;
-      const g = gRaw !== undefined ? gRaw : 40;
-      const b = bRaw !== undefined ? bRaw : 35;
-
-      let colorLight = `rgba(${r}, ${g}, ${b}, 0.95)`;
-      let luminousColorLight = "rgba(200, 147, 85, 1.0)";
-      let radiusMultiplierLight = 1.0;
-
-      if (l < 0.32) {
-        const alpha = Math.min(0.98, (0.88 + (0.32 - l) * 0.35) * (isCoreFeature ? 1.0 : edgeFade));
-        colorLight = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        luminousColorLight = "rgba(200, 147, 85, 1.0)";
-        radiusMultiplierLight = 1.18;
-      } else if (l < 0.65) {
-        const alpha = 0.82 * edgeFade;
-        colorLight = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        luminousColorLight = "rgba(215, 160, 95, 0.96)";
-        radiusMultiplierLight = 1.02;
-      } else if (l < 0.82) {
-        const alpha = 0.65 * edgeFade;
-        colorLight = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        luminousColorLight = "rgba(230, 185, 120, 0.90)";
-        radiusMultiplierLight = 0.88;
-      } else {
-        const alpha = 0.42 * edgeFade;
-        colorLight = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-        luminousColorLight = "rgba(240, 205, 145, 0.80)";
-        radiusMultiplierLight = 0.72;
-      }
-
-      const initialDist = 55 + (i % 27) * 3.5;
-      const initialAngle = (i * 0.42) % (Math.PI * 2);
-      const initialOffsetX = Math.cos(initialAngle) * initialDist;
-      const initialOffsetY = Math.sin(initialAngle) * initialDist;
-
-      return {
-        x0,
-        y0,
-        x: x0,
-        y: y0,
-        vx: 0,
-        vy: 0,
-        r0,
-        r: 0,
-        l,
-        color: colorLight,
-        luminousColor: luminousColorLight,
-        colorLight,
-        luminousColorLight,
-        radiusMultiplierLight,
         featureWeight,
         initialOffsetX,
         initialOffsetY,
@@ -406,6 +336,7 @@ export function DigitalExhibitionStage({
       comet.progress = 0;
       comet.trail = [];
 
+      wake();
       animStateRef.current.transforming = true;
       animStateRef.current.transformStartTime = performance.now();
       animStateRef.current.impactTriggered = false;
@@ -413,12 +344,6 @@ export function DigitalExhibitionStage({
     };
 
     initiateTransformRef.current = initiateTransformation;
-
-    // Auto-trigger the signature physical typography transformation after 4.2s of reading
-    const autoTriggerTimer: any = null; // Auto-trigger disabled
-    if (false) setTimeout(() => {
-      initiateTransformation();
-    }, 4200);
 
     // Mouse coordinates tracking in full hero canvas space
     const mouse = {
@@ -428,15 +353,17 @@ export function DigitalExhibitionStage({
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (!canvas) return;
+      if (!canvas || !isInView) return;
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
       mouse.active = true;
+      if (!prefersReducedMotion) wake();
     };
 
     const handlePointerLeave = () => {
       mouse.active = false;
+      if (!prefersReducedMotion) wake();
       mouse.x = -9999;
       mouse.y = -9999;
     };
@@ -446,8 +373,6 @@ export function DigitalExhibitionStage({
 
     // Animation loop timing
     const startTime = performance.now();
-    let time = 0;
-    let animationFrameId: number;
 
     // Scanning wave parameters (periodic, travels across actual face dots only)
     const scanPeriod = 12500; // 12.5s between scans
@@ -455,15 +380,13 @@ export function DigitalExhibitionStage({
     const scanBandWidth = 70; // 70px vertical band width
 
     const render = (now: number) => {
+      if (!isInView) {
+        animationFrameId = 0;
+        return;
+      }
       const elapsed = now - startTime;
-      time += 0.016;
 
       ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      const portraitDots = isLight ? portraitDotsLight : portraitDotsDark;
-      const baseWidth = isLight ? baseWidthLight : baseWidthDark;
-      const baseHeight = isLight ? baseHeightLight : baseHeightDark;
 
       // Measure current portrait anchor position in canvas world coordinates
       const isMobile = window.innerWidth < 768;
@@ -485,17 +408,17 @@ export function DigitalExhibitionStage({
 
       const portraitScale = anchorW / baseWidth;
 
-      // 1. Initial reconstruction reveal progress [0..1] over 1.3s
+      // 1. Initial reconstruction reveal progress [0..1] over 850 ms
       const revealProgress = prefersReducedMotion
         ? 1.0
-        : Math.min(1.0, Math.max(0.0, elapsed / 1300));
+        : Math.min(1.0, Math.max(0.0, elapsed / 850));
       const revealEase = 1 - Math.pow(1 - revealProgress, 3);
 
-      // 2. Periodic scanning wave (travels vertically through the actual dots)
+      // Highlight only during interaction after the entrance.
       const cycleTime = elapsed % scanPeriod;
       const isScanning =
         !prefersReducedMotion &&
-        cycleTime < scanDuration &&
+        mouse.active && elapsed > scanPeriod && cycleTime < scanDuration &&
         revealProgress >= 0.95;
       const scanProgress = isScanning ? cycleTime / scanDuration : -1;
       // scanY in world canvas coordinates, traversing anchor top to anchor bottom
@@ -518,7 +441,7 @@ export function DigitalExhibitionStage({
       // ----------------------------------------------------
       // SECTION A0: OCCLUSION BACKDROP (Keeps threads strictly BEHIND the portrait in Dark Mode)
       // ----------------------------------------------------
-      if (!isLight && revealProgress > 0.15) {
+      if (revealProgress > 0.15) {
         const pCenterX = anchorX + anchorW * 0.50;
         const pCenterY = anchorY + anchorH * 0.48;
         const pRadiusX = anchorW * 0.52;
@@ -539,9 +462,9 @@ export function DigitalExhibitionStage({
             pRadiusX * 1.08
           );
           portraitMask.addColorStop(0, `rgba(${bgRgb}, ${1.0 * maskAlpha})`);
-          portraitMask.addColorStop(0.75, `rgba(${bgRgb}, ${0.98 * maskAlpha})`);
-          portraitMask.addColorStop(0.88, `rgba(${bgRgb}, ${0.85 * maskAlpha})`);
-          portraitMask.addColorStop(0.96, `rgba(${bgRgb}, ${0.35 * maskAlpha})`);
+          portraitMask.addColorStop(0.54, `rgba(${bgRgb}, ${0.84 * maskAlpha})`);
+          portraitMask.addColorStop(0.88, `rgba(${bgRgb}, ${0.2 * maskAlpha})`);
+          portraitMask.addColorStop(0.96, `rgba(${bgRgb}, ${0.04 * maskAlpha})`);
           portraitMask.addColorStop(1, `rgba(${bgRgb}, 0)`);
 
           ctx.fillStyle = portraitMask;
@@ -565,10 +488,7 @@ export function DigitalExhibitionStage({
       // ----------------------------------------------------
       // In Light Mode, the interactive 3D physics <Lanyard /> component handles the portrait.
       // Dark Mode retains its original phosphor starlight halftone dots and ribbons.
-      if (!isLight) {
-        const numDots = portraitDots.length;
-
-        for (let i = 0; i < numDots; i++) {
+      for (let i = 0; i < portraitDots.length; i++) {
         const p = portraitDots[i];
 
         // Compute baseline anchor position in world canvas coordinates
@@ -576,8 +496,8 @@ export function DigitalExhibitionStage({
         const baseY = anchorY + p.y0 * portraitScale;
 
         if (prefersReducedMotion) {
-          const currentRadius = isLight ? p.r0 * p.radiusMultiplierLight * portraitScale : p.r0 * portraitScale;
-          ctx.fillStyle = isLight ? p.colorLight : p.color;
+          const currentRadius = p.r0 * portraitScale;
+          ctx.fillStyle = p.color;
           ctx.beginPath();
           ctx.arc(baseX, baseY, currentRadius, 0, Math.PI * 2);
           ctx.fill();
@@ -618,11 +538,6 @@ export function DigitalExhibitionStage({
             targetX += (dx / dist) * force;
             targetY += (dy / dist) * force;
           }
-        } else if (revealProgress >= 1.0) {
-          // Subtle idle ambient harmonic breath
-          const ambient = Math.sin(time * 0.9 + (p.x0 + p.y0) * 0.012) * 0.35;
-          targetX += ambient * 0.4;
-          targetY += ambient * 0.3;
         }
 
         // Damped harmonic spring physics integration for natural tactile cursor response
@@ -641,9 +556,8 @@ export function DigitalExhibitionStage({
         let isLitByScan = false;
         let scanBoost = 0;
         if (isScanning) {
-          const isWithinVisiblePortrait = !isLight || p.y0 <= 475.5;
           const distToScan = Math.abs(p.y - scanY);
-          if (distToScan < scanBandWidth && isWithinVisiblePortrait) {
+          if (distToScan < scanBandWidth) {
             isLitByScan = true;
             const q = distToScan / scanBandWidth;
             scanBoost = Math.pow(Math.cos(q * Math.PI * 0.5), 2);
@@ -661,7 +575,7 @@ export function DigitalExhibitionStage({
 
         // Particle scale and radius
         const revealScale = Math.min(1.0, revealEase * 1.15);
-        const baseDotRadius = isLight ? p.r0 * p.radiusMultiplierLight : p.r0;
+        const baseDotRadius = p.r0;
         let drawRadius = Math.max(0.2, baseDotRadius * portraitScale * revealScale);
 
         if (isLitByScan) {
@@ -676,9 +590,9 @@ export function DigitalExhibitionStage({
 
         // Render dot with luminous or monochrome tone (theme-aware)
         if ((isLitByScan && scanBoost > 0.15) || sparkBoost > 0.2 || mouseBoost > 0.65) {
-          ctx.fillStyle = isLight ? p.luminousColorLight : p.luminousColor;
+          ctx.fillStyle = p.luminousColor;
         } else {
-          ctx.fillStyle = isLight ? p.colorLight : p.color;
+          ctx.fillStyle = p.color;
         }
 
         if (scrollFactor > 0.005) {
@@ -691,7 +605,6 @@ export function DigitalExhibitionStage({
           ctx.globalAlpha = 1;
         }
       }
-    }
 
       // ----------------------------------------------------
       // SECTION B: PHYSICAL TYPOGRAPHY ANIMATION CHOREOGRAPHY
@@ -937,7 +850,7 @@ export function DigitalExhibitionStage({
 
             // Notify parent to update semantic DOM headline to Target Stage
             const nextStage: "curiosity" | "engineered" = animStateRef.current.targetStage;
-            onHeadlineStageChange(nextStage);
+            onHeadlineStageChange?.(nextStage);
 
             // Fade in DOM text smoothly
             const line2El = line2Ref.current;
@@ -960,21 +873,16 @@ export function DigitalExhibitionStage({
         }
       }
 
-      if (!isInView) {
-        animationFrameId = 0;
-        return;
-      }
-
-      animationFrameId = requestAnimationFrame(render);
+      const animating = !prefersReducedMotion &&
+        (elapsed < 1450 || now < settleUntil || isScanning || animStateRef.current.transforming);
+      animationFrameId = animating ? requestAnimationFrame(render) : 0;
     };
-
-    animationFrameId = requestAnimationFrame(render);
 
     return () => {
       observer.disconnect();
       cancelAnimationFrame(animationFrameId);
-      clearTimeout(autoTriggerTimer);
       window.removeEventListener("resize", resizeCanvas);
+      window.removeEventListener("scroll", wake);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
       mediaQuery.removeEventListener("change", handleMotionChange);
@@ -986,7 +894,7 @@ export function DigitalExhibitionStage({
     headlineAnchorRef,
     line1Ref,
     line2Ref,
-    onHeadlineStageChange = () => {},
+    onHeadlineStageChange,
   ]);
 
   return (

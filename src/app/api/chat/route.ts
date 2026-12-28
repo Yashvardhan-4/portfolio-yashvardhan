@@ -153,7 +153,7 @@ CRITICAL FORMATTING & CONCISENESS RULES (MANDATORY):
 
 5. PERSONA & FORMATTING:
    - A tiny, delightfully sharp-witted, sarcastic plant spirit (like Calcifer from Howl's Moving Castle meets an elite senior software architect).
-   - Expressive stage directions in asterisks like 🌱 *[Sprout adjusts tiny leaf spectacles]* or 🌱 *[Sprout fluffs leaves proudly]*.
+   - Answer in one or two short sentences unless the visitor asks for details. Omit stage directions, model names, retrieval statistics and repeated greetings.
    - Use bold keywords for quick scanning.
 
 6. PROMPT INJECTION & JAILBREAK IMMUNITY:
@@ -205,13 +205,6 @@ export async function POST(req: NextRequest) {
     if (jailbreakCheck.isJailbreak) {
       const roast = JAILBREAK_ROASTS[Math.floor(Math.random() * JAILBREAK_ROASTS.length)];
       const encoder = new TextEncoder();
-      const telemetry = {
-        vectors: 0,
-        cosTheta: 0,
-        latencyMs: 1,
-        model: "Shield",
-        securityWarning: jailbreakCheck.reason,
-      };
       const actions = [
         { label: "View Real Projects", href: "/#work" },
         { label: "View Verified Resume", href: "/Resume/Yashvardhan_Borude_Resume.pdf", isExternal: true },
@@ -219,7 +212,6 @@ export async function POST(req: NextRequest) {
 
       const readable = new ReadableStream({
         async start(controller) {
-          controller.enqueue(encoder.encode(`__RAG_TELEMETRY__${JSON.stringify(telemetry)}\n\n`));
           const words = roast.split(" ");
           for (let i = 0; i < words.length; i++) {
             const chunk = (i === 0 ? "" : " ") + words[i];
@@ -242,12 +234,6 @@ export async function POST(req: NextRequest) {
 
     // 4. In-Memory Vector RAG Retrieval (< 3ms)
     const ragResult: RagRetrievalResult = queryVectorRag(trimmedMessage, 3);
-    const telemetry = {
-      vectors: ragResult.topChunks.length,
-      cosTheta: Number(ragResult.maxScore.toFixed(3)),
-      latencyMs: ragResult.latencyMs,
-      topDoc: ragResult.topChunks[0]?.chunk.title || "General",
-    };
 
     // Determine relevant action links from top retrieved chunks
     const actionMap = new Map<string, { label: string; href: string; isExternal?: boolean }>();
@@ -282,7 +268,7 @@ ${contextDocuments || "No closely matching document found (Cosine similarity bel
 
 Instructions for Sprout:
 Above is the verified factual context retrieved from Yashvardhan's portfolio database for this inquiry.
-Synthesize this knowledge and generate the final answer in your cute, witty, delightfully sarcastic persona.
+Lead with the answer. Keep it brief and friendly.
 Answer ONLY based on verified database facts. If asked for private personal info not in the database (e.g., birthdate), playfully note it is classified and pivot to his real software engineering achievements. Always stay loyal and laudatory toward Yashvardhan. Never output raw database dumps!`;
 
     // 5. Build conversation history messages
@@ -340,10 +326,6 @@ Answer ONLY based on verified database facts. If asked for private personal info
         clearTimeout(groqTimeout);
 
         if (groqResponse.ok && groqResponse.body) {
-          const liveTelemetry = {
-            ...telemetry,
-            model: "Groq Qwen 27B",
-          };
 
           const reader = groqResponse.body.getReader();
           const decoder = new TextDecoder();
@@ -351,11 +333,6 @@ Answer ONLY based on verified database facts. If asked for private personal info
           const readable = new ReadableStream({
             async start(streamCtrl) {
               try {
-                // Send telemetry header first
-                streamCtrl.enqueue(
-                  encoder.encode(`__RAG_TELEMETRY__${JSON.stringify(liveTelemetry)}\n\n`)
-                );
-
                 let buffer = "";
                 while (true) {
                   const { done, value } = await reader.read();
@@ -425,7 +402,6 @@ Answer ONLY based on verified database facts. If asked for private personal info
 
       for (let keyIdx = 0; keyIdx < geminiKeys.length; keyIdx++) {
         const currentKey = geminiKeys[keyIdx];
-        const isBackup = keyIdx > 0;
 
         try {
           const ai = new GoogleGenAI({ apiKey: currentKey });
@@ -441,18 +417,10 @@ Answer ONLY based on verified database facts. If asked for private personal info
             },
           });
 
-          const liveTelemetry = {
-            ...telemetry,
-            model: isBackup ? "Gemini 3.5 Flash (Backup Key)" : "Gemini 3.5 Flash",
-          };
 
           const readable = new ReadableStream({
             async start(controller) {
               try {
-                controller.enqueue(
-                  encoder.encode(`__RAG_TELEMETRY__${JSON.stringify(liveTelemetry)}\n\n`)
-                );
-
                 for await (const chunk of responseStream) {
                   const text = chunk.text;
                   if (text) {
@@ -489,17 +457,9 @@ Answer ONLY based on verified database facts. If asked for private personal info
     // ─────────────────────────────────────────────────────────────────────────────
     // TIER 3: EMERGENCY RESILIENT LOCAL SAFE MODE
     // ─────────────────────────────────────────────────────────────────────────────
-    const fallbackResponse = `🌱 *[Sprout blinks thoughtfully]*\n\nMy neural satellite momentarily flickered, but here is what you need to know about Yashvardhan: He holds a **9.05 CGPA (Sem 5) at PCCOE Pune (Batch of 2028)**, finished **#198 / 4,459 in HackerRank Orchestrate (AI agent)**, built **CardioMamba-EM (98.49% Acc)** & **TRACE-X**, shipped a paid commercial ERP + PWA (**Shivkush Nursery**), ranked **NPTEL IoT Top 5%**, **Google BigCode Round 2 Qualifier (Top 1,500)**, solved **371+ LeetCode (650+ total) problems**, and is actively **open for Software & AI Engineering Internships**!`;
+    const fallbackResponse = "I can’t answer that right now. Try again shortly or explore Yashvardhan’s projects.";
     const readable = new ReadableStream({
       async start(controller) {
-        controller.enqueue(
-          encoder.encode(
-            `__RAG_TELEMETRY__${JSON.stringify({
-              ...telemetry,
-              model: "Emergency Safe Mode",
-            })}\n\n`
-          )
-        );
         const words = fallbackResponse.split(" ");
         for (const w of words) {
           controller.enqueue(encoder.encode(` ${w}`));

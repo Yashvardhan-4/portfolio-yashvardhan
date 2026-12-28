@@ -1,10 +1,9 @@
+import { featuredWork } from "@/data/featuredWork";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { profile } from "@/data/profile";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
-import { RainRippleEffect } from "@/components/ui/RainRippleEffect";
-import { SproutMascot } from "@/components/mascot/SproutMascot";
 import { SproutAICompanion } from "@/components/ai/SproutAICompanion";
 import { ResumeModal } from "@/components/ui/ResumeModal";
 import { TactileToast } from "@/components/ui/TactileToast";
@@ -203,52 +202,17 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Featured Projects by Yashvardhan Borude",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "CardioMamba-EM — Deep Learning Cardiac Screening",
-        description:
-          "Bidirectional BiMamba SSM over synchronized 500 Hz ECG & heart-sound signals reaching 98.49% benchmark accuracy and 99.56% sensitivity.",
-        url: `${SITE_URL}/projects/cardiomamba-em`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "TRACE-X — Financial Crime & Insider Risk Engine",
-        description:
-          "7-engine AML and insider-risk studio built with FastAPI, NetworkX, Next.js 14, React Flow, and Docker.",
-        url: `${SITE_URL}/projects/trace-x`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: "Shivkush Nursery — Enterprise ERP & Bilingual 3D PWA",
-        description:
-          "Paid client contract combining Next.js 16 + PostgreSQL ACID ERP with an offline-first English/Marathi 3D plant PWA.",
-        url: `${SITE_URL}/projects/shivkush-nursery-pwa`,
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: "TurboIDM — Multi-Stream Download Accelerator",
-        description:
-          "Up to 8x faster cross-platform Electron download manager with 32 parallel HTTP Range streams and 0.00s merge.",
-        url: `${SITE_URL}/projects/turboidm`,
-      },
-      {
-        "@type": "ListItem",
-        position: 5,
-        name: "Inkless — Local-First Journal & Cloud Sync",
-        description:
-          "Sub-5ms atomic local IndexedDB journal synced via block-level Last-Write-Wins Postgres reconciliation and GLSL shaders.",
-        url: `${SITE_URL}/projects/inkless`,
-      },
-    ],
+    itemListElement: featuredWork.map((project, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: project.title,
+      description: project.summary,
+      url: `${SITE_URL}/projects/${project.slug}`,
+    })),
   };
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -293,6 +257,15 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
+                  var requestIntro = /[?&](intro|replay)=(1|true)(&|$)/.test(location.search);
+                  if (location.pathname === '/' && !location.hash &&
+                      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+                      (requestIntro || !sessionStorage.getItem('portfolio-intro'))) {
+                    document.documentElement.dataset.intro = 'pending';
+                    setTimeout(function () {
+                      if (document.documentElement.dataset.intro === 'pending') delete document.documentElement.dataset.intro;
+                    }, 4000);
+                  }
                   var t = localStorage.getItem('yashvardhan-theme');
                   if (t === 'light') {
                     document.documentElement.setAttribute('data-theme', 'light');
@@ -314,8 +287,6 @@ export default function RootLayout({
           <SmoothScrollProvider>
             <DevToolsProtection />
             <SpatialCursor />
-            <RainRippleEffect />
-            <SproutMascot />
             <SproutAICompanion />
             <ResumeModal />
             <CommandPalette />

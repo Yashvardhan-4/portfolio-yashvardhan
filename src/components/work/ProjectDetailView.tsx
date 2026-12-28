@@ -41,7 +41,6 @@ export function ProjectDetailView({
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4 font-mono text-xs">
           <Link
             href="/projects"
-            onClick={() => {}}
             className="inline-flex items-center gap-2 text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -56,7 +55,7 @@ export function ProjectDetailView({
         </div>
 
         {/* Hero Editorial Title Block */}
-        <header className="space-y-4">
+        <header className="case-heading space-y-4">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
             <span className="px-3 py-1 rounded-full border border-[var(--accent)]/40 bg-[var(--accent-muted)] text-[var(--accent)] font-semibold uppercase tracking-wider">
               {project.status}
@@ -103,8 +102,8 @@ export function ProjectDetailView({
           </div>
         </header>
 
-        {/* Full-Bleed Nano Banana 3 Cover Artwork */}
-        <div className="mt-10 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] shadow-2xl">
+        {/* Project cover */}
+        <div className="case-cover mt-10 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] shadow-2xl">
           <img
             src={project.image}
             alt={flagship?.alt || project.title}
@@ -262,7 +261,6 @@ export function ProjectDetailView({
         >
           <Link
             href={`/projects/${prevProject.slug}`}
-            onClick={() => {}}
             className="group bg-[var(--surface)] p-6 sm:p-7 flex flex-col justify-between hover:bg-[var(--bg)] transition-colors"
           >
             <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)] inline-flex items-center gap-1.5">
@@ -276,7 +274,6 @@ export function ProjectDetailView({
 
           <Link
             href={`/projects/${nextProject.slug}`}
-            onClick={() => {}}
             className="group bg-[var(--surface)] p-6 sm:p-7 flex flex-col justify-between items-end text-right hover:bg-[var(--bg)] transition-colors"
           >
             <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)] inline-flex items-center gap-1.5">

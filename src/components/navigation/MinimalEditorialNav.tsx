@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { ArrowUpRight, Menu, X, Search } from "lucide-react";
 import { AnimatedSVGUnderline } from "@/components/ui/AnimatedSVGUnderline";
 import { useTheme } from "@/context/ThemeContext";
@@ -38,8 +37,8 @@ export function MinimalEditorialNav() {
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-16 h-16 sm:h-20 flex items-center justify-between gap-3">
         {/* Left: Clean, Small Cool Typography for Name */}
-        <Link
-          href="/"
+        <a
+          href="/#hero"
           className="group flex flex-col focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] rounded py-1 shrink-0"
           aria-label="Yashvardhan Borude - Home"
         >
@@ -49,12 +48,12 @@ export function MinimalEditorialNav() {
           <span className="font-mono text-[10px] text-[var(--fg-subtle)] tracking-wider uppercase whitespace-nowrap">
             Software &amp; Systems
           </span>
-        </Link>
+        </a>
 
         {/* Center / Desktop Links with Animated SVG Underlines */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-4 lg:gap-8 text-xs font-mono tracking-wider text-[var(--fg-muted)] whitespace-nowrap"
+          className="hidden md:flex items-center gap-3 lg:gap-6 text-xs font-mono tracking-wider text-[var(--fg-muted)] whitespace-nowrap"
         >
           <a
             href="/#work"
@@ -94,7 +93,7 @@ export function MinimalEditorialNav() {
             }}
             className="hover:text-[var(--fg)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] flex items-center gap-1.5 cursor-pointer text-xs font-mono tracking-wider"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <AnimatedSVGUnderline strokeColor={accentColor}>Sprout AI</AnimatedSVGUnderline>
           </button>
         </nav>
@@ -136,7 +135,7 @@ export function MinimalEditorialNav() {
           </button>
 
           <a
-            href="#contact"
+            href="/#contact"
             className={`group hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-mono font-medium tracking-wider transition-all duration-300 active:scale-[0.98] ${
               theme === "light"
                 ? "border-[var(--border)] bg-[var(--surface-card)] text-[var(--fg)] hover:border-[var(--accent)] hover:bg-[var(--surface-hover)] shadow-sm"
@@ -144,7 +143,7 @@ export function MinimalEditorialNav() {
             }`}
             aria-label="Navigate to contact section"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-nature)] animate-pulse" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-nature)]" aria-hidden="true" />
             <span>LET&apos;S TALK</span>
             <ArrowUpRight className="h-3.5 w-3.5 text-[var(--fg-muted)] group-hover:text-[var(--accent)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
@@ -233,7 +232,7 @@ export function MinimalEditorialNav() {
               className="text-[var(--fg-muted)] hover:text-[var(--fg)] py-1 flex items-center justify-between text-left cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>Sprout AI Companion</span>
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-[var(--border)]">AI</span>

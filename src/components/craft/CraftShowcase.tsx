@@ -1,304 +1,143 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ElasticDivider } from "@/components/ui/ElasticDivider";
-import { LOGO_MAP, BRAND_LOGOS, BrandLogoMeta } from "./BrandLogos";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useInView } from "framer-motion";
+import { ArrowUpRight, Pause, Play, Plus, Wind } from "lucide-react";
+import { SproutPixelArt } from "@/components/mascot/SproutPixelArt";
+import { LIGHT_PALETTE } from "@/components/mascot/sprout-frames";
+import { BRAND_LOGOS } from "./BrandLogos";
 
-type DirectionEdge = "left" | "right" | "top" | "bottom";
+const GlyphMeadow = dynamic(() => import("@/components/originkit/ui/glyph-meadow"), { ssr: false });
 
-interface SelectionRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  label: string;
-}
+const decisions = [
+  {
+    slug: "shivkush-nursery-pwa",
+    title: "Shivkush Nursery",
+    decision: "For customers on patchy connections, I made 3D plant previews work offline.",
+  },
+  {
+    slug: "trace-x",
+    title: "TRACE-X",
+    decision: "I built a graph where analysts can remove a transfer and see how the money trail changes.",
+  },
+  {
+    slug: "cardiomamba-em",
+    title: "CardioMamba-EM",
+    decision: "I paired ECG signals with heart sounds in a research model small enough to fit in 448 KB.",
+  },
+];
 
-function detectDirection(e: React.PointerEvent<HTMLElement>): DirectionEdge {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
-  const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
-  const dLeft = relX;
-  const dRight = 1 - relX;
-  const dTop = relY;
-  const dBottom = 1 - relY;
-  const min = Math.min(dLeft, dRight, dTop, dBottom);
-  if (min === dLeft) return "left";
-  if (min === dRight) return "right";
-  if (min === dTop) return "top";
-  return "bottom";
-}
+function Meadow() {
+  const field = useRef<HTMLDivElement>(null);
+  const nearby = useInView(field, { once: true, margin: "320px 0px" });
 
-function directionInitial(dir: DirectionEdge) {
-  switch (dir) {
-    case "left":
-      return { x: "-100%", y: "0%" };
-    case "right":
-      return { x: "100%", y: "0%" };
-    case "top":
-      return { x: "0%", y: "-100%" };
-    case "bottom":
-      return { x: "0%", y: "100%" };
-  }
-}
+  const [paused, setPaused] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const fallback = useCallback(() => setUnavailable(true), []);
 
-interface SelectableLayerTokenProps {
-  logo: BrandLogoMeta;
-  active: boolean;
-  direction: DirectionEdge;
-  onSelect: (id: string, dir: DirectionEdge, el: HTMLButtonElement) => void;
-}
-
-function SelectableLayerToken({
-  logo,
-  active,
-  direction,
-  onSelect,
-}: SelectableLayerTokenProps) {
-  const btnRef = useRef<HTMLButtonElement | null>(null);
-  const initial = directionInitial(direction);
+  useEffect(() => {
+    const sync = (e: Event) => setChatOpen((e as CustomEvent<boolean>).detail);
+    window.addEventListener("sprout-chat-visibility", sync);
+    return () => window.removeEventListener("sprout-chat-visibility", sync);
+  }, []);
 
   return (
-    <button
-      ref={btnRef}
-      type="button"
-      onPointerEnter={(e) => {
-        if (btnRef.current) onSelect(logo.id, detectDirection(e), btnRef.current);
-      }}
-      onFocus={() => {
-        if (btnRef.current) onSelect(logo.id, "left", btnRef.current);
-      }}
-      onClick={() => {
-        if (btnRef.current) onSelect(logo.id, "left", btnRef.current);
-      }}
-      className={`relative inline-flex items-center gap-2 align-middle mx-1 my-1 px-3 py-1 rounded-lg border font-sans text-base sm:text-xl font-medium overflow-hidden transition-colors duration-200 cursor-pointer focus-visible:outline-none ${
-        active
-          ? "border-transparent text-white shadow-md"
-          : "border-[var(--border)] bg-[var(--bg)] text-[var(--fg)]"
-      }`}
-    >
-      {/* Direction-Aware Sliding Fill */}
-      <AnimatePresence>
-        {active && (
-          <motion.span
-            key={`${logo.id}-${direction}`}
-            aria-hidden="true"
-            initial={initial}
-            animate={{ x: "0%", y: "0%" }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            style={{ backgroundColor: logo.brandColor }}
-            className="absolute inset-0 z-0 pointer-events-none"
+    <div ref={field} className="relative isolate h-[72svh] min-h-[480px] max-h-[860px] overflow-hidden bg-[#05070a] text-white">
+      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,#14372e,transparent_70%)]">
+        {nearby && !unavailable && (
+          <GlyphMeadow
+            background="#05070a"
+            glyphSize={8}
+            scale={62}
+            placement={{ y: 10 }}
+            wind={3.8}
+            field={{ blades: 3, height: 5, flowers: 4, fireflies: 4 }}
+            look={{ glow: 6, shimmer: 3, stars: 5 }}
+            entrance={{ animate: true, delay: 0, duration: 1.15 }}
+            advanced={{ maxDpr: 1.1 }}
+            paused={paused || chatOpen}
+            onUnavailable={fallback}
           />
         )}
-      </AnimatePresence>
-
-      <span
-        className={`relative z-10 inline-flex items-center justify-center rounded px-1 py-0.5 transition-colors ${
-          active ? "bg-white/95 text-[#111827]" : "text-[var(--fg)]"
-        }`}
-      >
-        {logo.renderIcon("h-4 w-4 sm:h-5 sm:w-5")}
-      </span>
-      <span className="relative z-10 whitespace-nowrap">{logo.name}</span>
-    </button>
+      </div>
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#05070a70,transparent_46%,transparent_70%,#030907cc)]" />
+      <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-between px-5 py-9 sm:px-8 lg:px-16 lg:py-12">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-emerald-100">
+            03 · Craft
+          </span>
+          {!unavailable && (
+            <button
+              type="button"
+              className="motion-reduce:hidden pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-2 font-mono text-xs hover:bg-white/15"
+              onClick={() => setPaused(value => !value)}
+              aria-label={paused ? "Play meadow" : "Pause meadow"}
+            >
+              {paused ? <Play size={13} /> : <Pause size={13} />}
+              {paused ? "Play" : "Pause"}
+            </button>
+          )}
+        </div>
+        <div className="absolute inset-x-4 top-[16%] text-center">
+          <h2 className="font-serif text-6xl font-normal leading-none tracking-[-0.035em] sm:text-7xl lg:text-[clamp(4.5rem,min(7vw,12svh),8rem)]">
+            Beyond the <em className="text-[#c8efcb]">code.</em>
+          </h2>
+          <p className="mt-4 text-sm text-white/85 sm:text-base">I like building things that feel alive.</p>
+        </div>
+        <div className="flex items-center justify-end sm:justify-between">
+          <span className="hidden items-center gap-3 font-mono text-xs text-white/90 sm:motion-safe:flex">
+            {!unavailable && !paused && (
+              <><Wind size={17} /> Brush the grass or click for a gust</>
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-sprout-ai"))}
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/65 py-1.5 pl-3 pr-4 text-sm font-medium transition-colors hover:bg-black/90"
+          >
+            <SproutPixelArt state="HAPPY" palette={LIGHT_PALETTE} facing="right" size={32} pupilOffset={{ x: 0, y: 0 }} />
+            Ask Sprout <ArrowUpRight size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
 export function CraftShowcase() {
-  const canvasRef = useRef<HTMLDivElement | null>(null);
-  const [activeId, setActiveId] = useState<string>("antigravity");
-  const [direction, setDirection] = useState<DirectionEdge>("left");
-  const [selectionRect, setSelectionRect] = useState<SelectionRect | null>(null);
-
-  const measureToken = useCallback((el: HTMLButtonElement) => {
-    const parent = canvasRef.current;
-    if (!parent) return;
-    const pRect = parent.getBoundingClientRect();
-    const tRect = el.getBoundingClientRect();
-    setSelectionRect({
-      x: tRect.left - pRect.left,
-      y: tRect.top - pRect.top,
-      width: tRect.width,
-      height: tRect.height,
-      label: `${Math.round(tRect.width)} × ${Math.round(tRect.height)}`,
-    });
-  }, []);
-
-  const handleSelectLayer = useCallback(
-    (id: string, dir: DirectionEdge, el: HTMLButtonElement) => {
-      setActiveId(id);
-      setDirection(dir);
-      measureToken(el);
-    },
-    [measureToken]
-  );
-
-  // Measure initial active token cleanly on mount & resize
-  useEffect(() => {
-    const syncInitial = () => {
-      const firstBtn = canvasRef.current?.querySelector("button") as HTMLButtonElement | null;
-      if (firstBtn) measureToken(firstBtn);
-    };
-    const t = setTimeout(syncInitial, 120);
-    window.addEventListener("resize", syncInitial, { passive: true });
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("resize", syncInitial);
-    };
-  }, [measureToken]);
-
   return (
-    <section
-      id="craft"
-      aria-label="Tools and Engineering Layer Stack"
-      className="relative w-full bg-[var(--surface)] text-[var(--fg)] scroll-mt-16 transition-colors duration-300"
-    >
-      <ElasticDivider fill="var(--surface)" className="-mt-10 sm:-mt-16 relative z-20" />
-
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-16 pt-16 sm:pt-24 pb-16 sm:pb-24 space-y-16">
-        {/* PART A: DIRECTION-AWARE FIGMA LAYER SELECTION */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-3 space-y-2.5 pt-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold block">
-              02 · Layer &amp; Craft
-            </span>
-            <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed max-w-[26ch]">
-              Hover or focus any layer token — built to stay adaptable as AI reshapes software.
-            </p>
-          </div>
-
-          <div
-            ref={canvasRef}
-            className="lg:col-span-9 relative font-serif text-2xl sm:text-4xl lg:text-[2.5rem] leading-[2.05] sm:leading-[1.95] tracking-[-0.015em] text-[var(--fg)] select-none pt-4"
-          >
-            {/* Single Shared Sliding Selection Frame with Resize Handles + Dimension Pill */}
-            {selectionRect && (
-              <motion.div
-                aria-hidden="true"
-                initial={false}
-                animate={{
-                  x: selectionRect.x - 4,
-                  y: selectionRect.y - 4,
-                  width: selectionRect.width + 8,
-                  height: selectionRect.height + 8,
-                }}
-                transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.55 }}
-                className="pointer-events-none absolute top-0 left-0 z-20 rounded-xl border-[1.5px] border-[var(--accent)]"
-              >
-                <span className="absolute -top-1 -left-1 w-2 h-2 bg-[var(--bg)] border border-[var(--accent)]" />
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-[var(--bg)] border border-[var(--accent)]" />
-                <span className="absolute -bottom-1 -left-1 w-2 h-2 bg-[var(--bg)] border border-[var(--accent)]" />
-                <span className="absolute -bottom-1 -right-1 w-2 h-2 bg-[var(--bg)] border border-[var(--accent)]" />
-
-                <span className="absolute -top-6 right-0 px-1.5 py-0.5 rounded bg-[var(--accent)] text-white font-mono text-[9px] leading-none tracking-wider tabular-nums shadow-sm whitespace-nowrap">
-                  {selectionRect.label} px
-                </span>
-              </motion.div>
-            )}
-
-            <span>In an era reshaped by </span>
-            <SelectableLayerToken
-              logo={LOGO_MAP["antigravity"]}
-              active={activeId === "antigravity"}
-              direction={direction}
-              onSelect={handleSelectLayer}
-            />
-            <span>, </span>
-            <SelectableLayerToken
-              logo={LOGO_MAP["claude"]}
-              active={activeId === "claude"}
-              direction={direction}
-              onSelect={handleSelectLayer}
-            />
-            <span> and </span>
-            <SelectableLayerToken
-              logo={LOGO_MAP["chatgpt"]}
-              active={activeId === "chatgpt"}
-              direction={direction}
-              onSelect={handleSelectLayer}
-            />
-            <span>, stacks evolve overnight — so I rely on </span>
-            <SelectableLayerToken
-              logo={LOGO_MAP["first-principles"]}
-              active={activeId === "first-principles"}
-              direction={direction}
-              onSelect={handleSelectLayer}
-            />
-            <span>, </span>
-            <SelectableLayerToken
-              logo={LOGO_MAP["systems-design"]}
-              active={activeId === "systems-design"}
-              direction={direction}
-              onSelect={handleSelectLayer}
-            />
-            <span> and </span>
-            <SelectableLayerToken
-              logo={LOGO_MAP["product-craft"]}
-              active={activeId === "product-craft"}
-              direction={direction}
-              onSelect={handleSelectLayer}
-            />
-            <span> to adapt fast and build anything that matters.</span>
-          </div>
+    <section id="craft" tabIndex={-1} data-chapter="" aria-label="Engineering craft" className="relative bg-[var(--surface)]">
+      <Meadow />
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-16 lg:py-24">
+        <h3 className="mb-8 font-serif text-5xl tracking-tight sm:text-6xl">How I build.</h3>
+        <div className="grid gap-8 md:grid-cols-3">
+          {decisions.map(({ slug, title, decision }) => (
+            <Link key={slug} href={"/projects/" + slug} className="group border-t border-[var(--border)] pt-5">
+              <span className="flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+                {title}
+                <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+              <p className="mt-4 max-w-prose leading-relaxed text-[var(--fg-muted)]">{decision}</p>
+            </Link>
+          ))}
         </div>
-
-        {/* PART B: ONE CALM SINGLE-LINE SEAMLESS TECH & AI CAROUSEL */}
-        <div className="border-t border-[var(--border)] pt-10 space-y-6">
-          <div className="space-y-1">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)] font-semibold block">
-              02B · Full Toolchain
-            </span>
-            <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)]">
-              AI agents, protocols &amp; production runtimes — hover to pause ({BRAND_LOGOS.length} tools).
-            </p>
-          </div>
-
-          <div className="relative overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
-            <div
-              style={{ animationDuration: `${BRAND_LOGOS.length * 2.1}s` }}
-              className="flex w-max marquee-track animate-logo-scroll-left"
-            >
-              {[0, 1].map((dupIdx) => (
-                <div
-                  key={dupIdx}
-                  aria-hidden={dupIdx === 1}
-                  className="flex shrink-0 items-center gap-3 pr-3"
-                >
-                  {BRAND_LOGOS.map((logo) => (
-                    <div
-                      key={`${dupIdx}-${logo.id}`}
-                      className="group relative flex items-center gap-3 px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:border-[var(--accent)] transition-colors duration-300 shrink-0"
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{ backgroundColor: logo.brandColor }}
-                        className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                      />
-                      <span className="shrink-0 transition-transform duration-300 group-hover:scale-110">
-                        {logo.renderIcon("h-5 w-5 sm:h-6 sm:w-6")}
-                      </span>
-                      <div className="flex flex-col">
-                        <span className="font-mono text-xs font-semibold text-[var(--fg)] leading-tight whitespace-nowrap">
-                          {logo.name}
-                        </span>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)] whitespace-nowrap mt-0.5">
-                          {logo.role}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Full Stack Legend Summary for Accessibility */}
-        <p className="sr-only">
-          Technologies used: {BRAND_LOGOS.map((b) => b.name).join(", ")}.
-        </p>
+        <details className="group mt-12 border-y border-[var(--border)]">
+          <summary className="flex cursor-pointer list-none items-center justify-between py-5 font-mono text-xs uppercase tracking-widest">
+            Tools &amp; technologies ({BRAND_LOGOS.length})
+            <Plus size={18} className="transition-transform group-open:rotate-45" />
+          </summary>
+          <ul className="grid gap-4 pb-8 sm:grid-cols-2 lg:grid-cols-4">
+            {BRAND_LOGOS.map(logo => (
+              <li key={logo.id} className="flex items-center gap-3 text-sm">
+                {logo.renderIcon("h-6 w-6 shrink-0")}
+                <div>{logo.name}<div className="text-xs text-[var(--fg-muted)]">{logo.role}</div></div>
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </section>
   );

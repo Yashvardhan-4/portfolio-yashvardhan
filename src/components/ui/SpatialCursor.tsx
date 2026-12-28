@@ -42,6 +42,7 @@ export function SpatialCursor() {
 
     const updateLabelAt = (clientX: number, clientY: number) => {
       const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+      setVisible(!el?.closest("[data-native-cursor]"));
       const tagged = el?.closest("[data-cursor-label]") as HTMLElement | null;
       setLabel(tagged ? tagged.getAttribute("data-cursor-label") : null);
     };
@@ -55,7 +56,6 @@ export function SpatialCursor() {
       setEnabled(true);
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      setVisible(true);
       updateLabelAt(e.clientX, e.clientY);
     };
 

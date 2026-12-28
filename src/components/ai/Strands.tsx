@@ -618,7 +618,7 @@ export default function Strands({
       }
       draw();
       const settled =
-        reduced &&
+        (reduced || p.speed === 0) &&
         Math.abs(st.activity - target) < 1e-3 &&
         Math.abs(st.pulse) < 1e-3 &&
         Math.abs(st.pulseV) < 1e-3 &&

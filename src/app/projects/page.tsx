@@ -52,35 +52,23 @@ export default function ProjectsArchivePage() {
         <MinimalEditorialNav />
 
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-16 pt-28 sm:pt-32 pb-20 sm:pb-28">
-          <div className="mb-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>RETURN TO EXHIBITION</span>
-            </Link>
-          </div>
-
-          <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12 border-b border-[var(--border)] pb-10">
-            <div className="lg:col-span-7">
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent)] font-semibold block">
-                Archive · Complete Register
-              </span>
-              <h1 className="mt-2 font-serif text-4xl sm:text-6xl font-normal tracking-[-0.025em] text-[var(--fg)] leading-[0.98]">
-                Every system shipped.
-              </h1>
+          <header className="mb-10 border-b border-[var(--border)] pb-8">
+            <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4 font-mono text-[11px] uppercase tracking-[0.1em]">
+              <Link href="/#work" className="group inline-flex items-center gap-2 text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors">
+                <ArrowLeft aria-hidden className="h-3.5 w-3.5 motion-safe:transition-transform motion-safe:group-hover:-translate-x-1" />
+                Back to portfolio
+              </Link>
+              <span className="text-[var(--accent-secondary)]">Archive · {String(projects.length).padStart(2, "0")} projects</span>
             </div>
-            <div className="lg:col-span-5">
-              <p className="font-sans text-sm sm:text-base leading-[1.68] text-[var(--fg-muted)] max-w-prose [text-wrap:pretty]">
-                Eight verified builds spanning deep learning research, financial intelligence, paid full-stack commercial contracts, desktop tools, and national hackathon sprints.
-              </p>
-            </div>
+            <h1 className="mt-9 mb-5 font-serif text-center text-6xl tracking-tight sm:text-8xl">Work</h1>
+            <p className="text-center text-sm sm:text-base text-[var(--fg-muted)]">
+              Client work, research prototypes and independent projects.
+            </p>
           </header>
 
           {/* Exposed Hairline Exhibition Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border)] border border-[var(--border)] rounded-2xl overflow-hidden">
-            {projects.map((project, idx) => (
+            {projects.map(project => (
               <article
                 key={project.id}
                 className="group bg-[var(--bg)] p-6 sm:p-8 flex flex-col justify-between hover:bg-[var(--surface)] transition-colors duration-300"
@@ -91,6 +79,7 @@ export default function ProjectsArchivePage() {
                     className="block relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-card)] mb-6"
                   >
                     <img
+                      loading="lazy"
                       src={project.image}
                       alt={project.title}
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -99,7 +88,7 @@ export default function ProjectsArchivePage() {
 
                   <div className="flex items-center justify-between font-mono text-[11px] text-[var(--fg-muted)] mb-2.5">
                     <span className="text-[var(--accent)] font-semibold tabular-nums">
-                      0{idx + 1} · {project.year}
+                      {project.index} · {project.year}
                     </span>
                     <span className="border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 rounded-full text-[10px] uppercase">
                       {project.statusShort}

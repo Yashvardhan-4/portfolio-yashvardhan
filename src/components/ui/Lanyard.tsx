@@ -656,14 +656,17 @@ const solvePin = (body: Simulation['body'], grab: NonNullable<Simulation['grab']
 
 const placeHanging = (sim: Simulation, layout: CardLayout, intro: boolean) => {
   const { nodes, previous, velocities, body, anchor } = sim;
+  // Start at a gentle angle so the badge stays in frame during the first swing.
+  const angle = intro ? Math.PI / 15 : 0;
+  const dx = sim.rest * Math.sin(angle);
+  const dy = sim.rest * Math.cos(angle);
   nodes[0].copy(anchor);
   for (let i = 1; i <= JOINTS; i++) {
     nodes[i].copy(nodes[i - 1]);
-    if (intro) nodes[i].x += sim.rest;
-    else nodes[i].y -= sim.rest;
+    nodes[i].x += dx;
+    nodes[i].y -= dy;
   }
-  body.quaternion.identity();
-  if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+  body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle);
   body.hang.set(0, layout.hangY, 0);
   const offset = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
   body.position.copy(nodes[JOINTS]).sub(offset);

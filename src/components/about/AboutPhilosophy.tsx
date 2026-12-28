@@ -1,5 +1,6 @@
 "use client";
 
+import { MilestoneIris } from "./MilestoneIris";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { motion, useMotionValue, animate, AnimatePresence } from "framer-motion";
 import {
@@ -556,8 +557,10 @@ export function AboutPhilosophy() {
   return (
     <section
       id="about"
+      tabIndex={-1}
+      data-chapter=""
       aria-label="Milestones, Experience, Education, and Honors"
-      className="relative w-full bg-[var(--surface)] pb-16 sm:pb-24 overflow-hidden scroll-mt-20 transition-colors duration-300"
+      className="relative w-full bg-[var(--surface)] pb-16 sm:pb-24 overflow-hidden transition-colors duration-300"
     >
       {/* Elastic Silk Arch Transition */}
       <ElasticDivider fill="var(--surface)" className="-mt-10 sm:-mt-16 relative z-20" />
@@ -579,21 +582,18 @@ export function AboutPhilosophy() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-16 pt-12 sm:pt-16">
         {/* Section Header + Desk / Neat Grid Switch */}
-        <div className="mb-12 sm:mb-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end border-b border-[var(--border)] pb-8">
+        <div className="mb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end lg:pt-14 border-b border-[var(--border)] pb-8">
           <div className="lg:col-span-7">
             <span className="font-mono text-[11px] text-[var(--accent)] tracking-[0.14em] uppercase font-semibold flex items-center gap-2">
-              {isLight && <span aria-hidden="true">🍃</span>}
-              04 · Milestones &amp; Keepsakes
+              03 · Milestones
             </span>
             <h2 className="mt-2.5 font-serif text-4xl sm:text-5xl lg:text-[4rem] font-normal text-[var(--fg)] tracking-[-0.03em] leading-[0.98] [text-wrap:balance]">
-              Moments worth keeping.
+              Moments worth <em className="text-[var(--accent-secondary)]">keeping.</em>
             </h2>
           </div>
 
-          <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col justify-end lg:items-end gap-4">
-            <p className="font-sans text-sm sm:text-base leading-relaxed text-[var(--fg-muted)] max-w-prose [text-wrap:pretty]">
-              Click any keepsake to flip it over for the full story — or drag them freely across the table.
-            </p>
+          <MilestoneIris />
+          <div className="lg:col-span-2 flex lg:justify-end whitespace-nowrap">
 
             {/* Tactile Desk <-> Neat Grid Switch */}
             <div
@@ -611,7 +611,7 @@ export function AboutPhilosophy() {
                 }`}
               >
                 <Sparkles className="h-3 w-3" />
-                <span>Desk View</span>
+                <span>Desk</span>
               </button>
               <button
                 type="button"
@@ -623,7 +623,7 @@ export function AboutPhilosophy() {
                 }`}
               >
                 <LayoutGrid className="h-3 w-3" />
-                <span>Neat Grid</span>
+                <span>Grid</span>
               </button>
             </div>
           </div>
@@ -642,14 +642,14 @@ export function AboutPhilosophy() {
             <button
               type="button"
               onClick={() => setCertModalOpen(true)}
-              data-cursor-label="VIEW CERT"
+              data-native-cursor
               aria-label="Inspect verified HackerRank Orchestrate certificate"
-              className="lg:col-span-5 relative group overflow-hidden bg-[#060908] aspect-[16/10] lg:aspect-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="lg:col-span-5 relative isolate group overflow-hidden bg-[var(--bg-secondary)] aspect-[16/10] lg:aspect-auto cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <img
                 src="/images/hackerrank-orchestrate.webp"
                 alt="Verified HackerRank Orchestrate December 2026 Certificate — Final Rank #198 out of 4,459"
-                className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                className="absolute inset-[7%] w-[86%] h-[86%] object-contain object-center drop-shadow-xl motion-safe:transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.025]"
               />
               <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 font-mono text-[10px] text-white/95">
                 <span>Inspect</span>
@@ -666,7 +666,7 @@ export function AboutPhilosophy() {
                     <span>HackerRank · December 2026</span>
                   </div>
                   <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 font-semibold">
-                    Top 4.5% · Verified AI Agent
+                    Top 4.5%
                   </span>
                 </div>
 
@@ -679,12 +679,12 @@ export function AboutPhilosophy() {
                     #<CountUp to={198} decimals={0} duration={1.5} />
                   </span>
                   <span className="font-mono text-xs sm:text-sm text-[var(--fg-muted)]">
-                    / 4,459 Final Rank
+                    / 4,459
                   </span>
                 </div>
 
                 <p className="font-sans text-xs sm:text-sm leading-[1.68] text-[var(--fg-muted)] max-w-prose">
-                  Awarded a Certificate of Achievement in the December 2026 edition of HackerRank&apos;s Orchestrate for building and deploying an AI agent — finishing #198 out of 4,459 participants worldwide.
+                  Built and deployed an AI agent in HackerRank’s global challenge.
                 </p>
               </div>
 

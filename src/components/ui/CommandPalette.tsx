@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { carouselPlaceholderProjects } from "@/data/carouselProjects";
+import { chapters, useChapterJump } from "@/components/providers/SmoothScrollProvider";
 import { profile } from "@/data/profile";
 
 interface CommandAction {
@@ -68,20 +69,7 @@ export function CommandPalette() {
     }
   }, [open]);
 
-  const jumpTo = (hash: string) => {
-    setOpen(false);
-    if (window.location.pathname !== "/") {
-      router.push(`/${hash}`);
-      return;
-    }
-    const id = hash.replace("#", "");
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else if (!id) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
+  const jump = useChapterJump();
 
   const actions: CommandAction[] = useMemo(
     () => [
@@ -145,38 +133,17 @@ export function CommandPalette() {
           window.dispatchEvent(new CustomEvent("open-sprout-ai"));
         },
       },
-      {
-        id: "nav-craft",
-        label: "Jump to Tools & Stack",
-        hint: "Act 02",
-        group: "Navigate",
-        icon: <Compass className="h-4 w-4 text-[var(--fg-muted)]" />,
-        run: () => jumpTo("#craft"),
-      },
-      {
-        id: "nav-work",
-        label: "Jump to Selected Work Deck",
-        hint: "Act 03",
-        group: "Navigate",
-        icon: <Compass className="h-4 w-4 text-[var(--fg-muted)]" />,
-        run: () => jumpTo("#work"),
-      },
-      {
-        id: "nav-about",
-        label: "Jump to Milestones & Keepsakes",
-        hint: "Act 04",
-        group: "Navigate",
-        icon: <Compass className="h-4 w-4 text-[var(--fg-muted)]" />,
-        run: () => jumpTo("#about"),
-      },
-      {
-        id: "nav-contact",
-        label: "Jump to Contact Globe",
-        hint: "Act 05",
-        group: "Navigate",
-        icon: <Compass className="h-4 w-4 text-[var(--fg-muted)]" />,
-        run: () => jumpTo("#contact"),
-      },
+      ...chapters.map(({ id, label }, index) => ({
+        id: "nav-" + id,
+        label: "Jump to " + label,
+        hint: "Act 0" + (index + 1),
+        group: "Navigate" as const,
+        icon: <Compass className="h-4 w-4 text-[var(--accent)]" />,
+        run: () => {
+          setOpen(false);
+          jump(id);
+        },
+      })),
       ...carouselPlaceholderProjects.map((p) => ({
         id: `proj-${p.id}`,
         label: p.title,
@@ -189,7 +156,7 @@ export function CommandPalette() {
         },
       })),
     ],
-    [copiedEmail, theme, toggleTheme, router]
+    [copiedEmail, theme, toggleTheme, router, jump]
   );
 
   const filtered = useMemo(() => {

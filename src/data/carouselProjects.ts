@@ -79,7 +79,6 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
       "Cuts missed detections by 66.7% across 360 patients using rigorous 5-fold validation.",
       "Shrunk to a tiny 448 KB model (~160ms response time) ready for real clinical interfaces.",
     ],
-    githubUrl: "https://github.com/Yashvardhan-4",
   },
   {
     id: "trace-x",
@@ -159,7 +158,6 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
       "Offline-ready storefront with compressed WebP media (93.9% smaller) and 3D previews (83.9% smaller).",
     ],
     liveUrl: "https://shivkush-hi-tech-nursery.vercel.app/",
-    githubUrl: "https://github.com/Yashvardhan-4",
   },
   {
     id: "turboidm",

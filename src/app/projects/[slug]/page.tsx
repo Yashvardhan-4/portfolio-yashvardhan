@@ -69,7 +69,7 @@ export default function ProjectDetailPage({ params }: Props) {
     description: project.summary,
     author: { "@type": "Person", name: "Yashvardhan Borude", url: SITE_URL },
     programmingLanguage: project.technologies,
-    codeRepository: project.githubUrl || SITE_URL,
+    codeRepository: project.githubUrl,
     url: projectUrl,
   };
 

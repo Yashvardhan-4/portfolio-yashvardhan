@@ -37,11 +37,10 @@ export interface ProjectData {
   diagramType: "shivkush-pwa" | "pralayveer-geo" | "valuation-ml" | "graph-flow";
 }
 
-export const selectedProjects: ProjectData[] = [
+const catalog: Omit<ProjectData, "index">[] = [
   {
     id: "cardiomamba-em",
     slug: "cardiomamba-em",
-    index: "01",
     title: "CardioMamba-EM — Deep Learning Cardiac Screening",
     subtitle: "AI that listens to synchronized heartbeats & heart sounds to detect silent cardiac risks at 98.49% accuracy",
     status: "Deep Learning Research & App",
@@ -81,13 +80,11 @@ export const selectedProjects: ProjectData[] = [
     technologies: ["PyTorch", "Mamba SSM", "SciPy", "Python", "FastAPI", "React"],
     verificationNote: "Verified on PhysioNet CinC 2016 & 360-patient 5-fold CV benchmark suite.",
     metricsOrOutcome: "98.49% benchmark accuracy, 99.56% sensitivity, 66.7% fewer missed detections (448 KB distilled).",
-    githubUrl: "https://github.com/Yashvardhan-4",
     diagramType: "valuation-ml",
   },
   {
     id: "trace-x",
     slug: "trace-x",
-    index: "02",
     title: "TRACE-X — Financial Crime & Insider Risk Engine",
     subtitle: "Interactive AML & insider-risk studio connecting off-hours permission overrides to downstream money trails",
     status: "Financial Crime Intelligence",
@@ -134,7 +131,6 @@ export const selectedProjects: ProjectData[] = [
   {
     id: "shivkush-nursery-pwa",
     slug: "shivkush-nursery-pwa",
-    index: "03",
     title: "Shivkush Nursery — Enterprise ERP & Bilingual 3D PWA",
     subtitle: "Paid client production ERP (SNMS) with append-only financial ledger, row locking & offline-first 3D plant storefront",
     status: "Production Software Contract",
@@ -175,13 +171,11 @@ export const selectedProjects: ProjectData[] = [
     verificationNote: "Delivered paid production commercial engagement (Dec 2025 – May 2026) in Ahilyanagar, India.",
     metricsOrOutcome: "100% cashbook reconciliation, 0 overselling, <300ms 10K-row Excel exports, 93.9%/83.9% payload savings.",
     liveUrl: "https://shivkush-hi-tech-nursery.vercel.app/",
-    githubUrl: "https://github.com/Yashvardhan-4",
     diagramType: "shivkush-pwa",
   },
   {
     id: "turboidm",
     slug: "turboidm",
-    index: "04",
     title: "TurboIDM — Multi-Stream Download Accelerator",
     subtitle: "Cross-platform desktop download accelerator delivering up to 8x faster transfers with zero end-of-download merge wait",
     status: "Systems & Desktop Product",
@@ -228,7 +222,6 @@ export const selectedProjects: ProjectData[] = [
   {
     id: "inkless",
     slug: "inkless",
-    index: "05",
     title: "Inkless — Local-First Journal & Cloud Sync",
     subtitle: "Sub-5ms atomic local-first writing sanctuary with block-level cloud sync and RLS-protected PostgreSQL",
     status: "Local-First Web Product",
@@ -273,7 +266,6 @@ export const selectedProjects: ProjectData[] = [
   {
     id: "pralayveer-disaster-response",
     slug: "pralayveer-disaster-response",
-    index: "06",
     title: "PralayVeer — Rapid Disaster Preparedness",
     subtitle: "Emergency coordination & accessible shelter routing platform built in 24h for Smart India Hackathon 2024",
     status: "PCCOE Internal Selection MVP",
@@ -311,13 +303,11 @@ export const selectedProjects: ProjectData[] = [
     technologies: ["React.js", "JavaScript (ES6+)", "Tailwind CSS", "Leaflet API", "WCAG AA", "Git"],
     verificationNote: "Qualified in PCCOE's internal Smart India Hackathon (SIH 2024) selection.",
     metricsOrOutcome: "Qualified in PCCOE's internal SIH 2024 selection with a working 24h MVP.",
-    githubUrl: "https://github.com/Yashvardhan-4",
     diagramType: "pralayveer-geo",
   },
   {
     id: "startup-valuation-predictor",
     slug: "startup-valuation-predictor",
-    index: "07",
     title: "Startup Valuation Predictor",
     subtitle: "ML regression pipeline forecasting venture valuations across historical funding rounds",
     status: "Machine Learning Pipeline",
@@ -347,13 +337,11 @@ export const selectedProjects: ProjectData[] = [
     technologies: ["Python", "Scikit-Learn", "Pandas", "NumPy", "Matplotlib", "Seaborn"],
     verificationNote: "Cross-validated regression models predicting multi-stage benchmarks.",
     metricsOrOutcome: "Cross-validated regression suite modeling venture funding valuation bands.",
-    githubUrl: "https://github.com/Yashvardhan-4",
     diagramType: "valuation-ml",
   },
   {
     id: "algorithmic-graph-engine",
     slug: "algorithmic-graph-engine",
-    index: "08",
     title: "Algorithmic Graph Theory & Systems Engine",
     subtitle: "High-performance C++ graph algorithms and network flow benchmark suite",
     status: "Computational Theory & Benchmark",
@@ -385,11 +373,45 @@ export const selectedProjects: ProjectData[] = [
     technologies: ["C++", "TypeScript", "Graph Theory", "Algorithms", "Data Structures"],
     verificationNote: "Companion to NPTEL IIT Madras/Kharagpur Elite + Silver (77/100) and 650+ solved problems.",
     metricsOrOutcome: "Built alongside NPTEL Elite + Silver (77/100) and 650+ solved DSA problems.",
-    githubUrl: "https://github.com/Yashvardhan-4",
     diagramType: "graph-flow",
   },
 ];
 
-// Backward-compatible exports for archive pages
+// Homepage order also determines the first chapters in the archive.
+export const featuredSelection = [
+  {
+    slug: "shivkush-nursery-pwa",
+    kind: "Client work",
+    caption: "Bilingual storefront",
+    summary: "I built a Marathi and English storefront for a nursery in Ahilyanagar. Customers can explore plants in 3D even when their connection drops.",
+    tint: "#79a770",
+  },
+  {
+    slug: "trace-x",
+    kind: "Prototype",
+    caption: "Investigation dashboard",
+    summary: "I built a graph that connects changes in account permissions to money transfers. Analysts can remove a link and see how the trail changes.",
+    tint: "#799fe4",
+  },
+  {
+    slug: "cardiomamba-em",
+    kind: "Research",
+    caption: "ECG and heart sounds",
+    summary: "I trained a model to read ECG traces alongside heart sounds, then compressed it to 448 KB for devices with limited memory.",
+    tint: "#da836c",
+  },
+] as const;
+
+const featured = featuredSelection.map(item => {
+  const entry = catalog.find(project => project.slug === item.slug);
+  if (!entry) throw new Error(`Missing featured project: ${item.slug}`);
+  return entry;
+});
+
+export const projects: ProjectData[] = [
+  ...featured,
+  ...catalog.filter(project => !featured.includes(project)),
+].map((project, i) => ({ ...project, index: String(i + 1).padStart(2, "0") }));
+
 export type Project = ProjectData;
-export const projects = selectedProjects;
+export const selectedProjects = projects;
