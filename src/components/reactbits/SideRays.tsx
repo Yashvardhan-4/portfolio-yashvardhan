@@ -466,10 +466,12 @@ const SideRays = ({
     const onPointerUp = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') onLeave();
     };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
-    document.documentElement.addEventListener('pointerleave', onLeave);
+    if (followMouse && !reduced) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerup', onPointerUp, { passive: true });
+      window.addEventListener('pointercancel', onPointerUp, { passive: true });
+      document.documentElement.addEventListener('pointerleave', onLeave);
+    }
 
     const onLost = (event: Event) => {
       event.preventDefault();
@@ -519,7 +521,7 @@ const SideRays = ({
         gl.deleteProgram(shader.program);
       }
     };
-  }, [generation]);
+  }, [generation, followMouse]);
 
   return (
     <div ref={containerRef} className={`side-rays${className ? ` ${className}` : ''}`} style={style}>

@@ -55,6 +55,7 @@ function parseColor(input: string | undefined, fallback: RGBA): RGBA {
 
 function parseColorRaw(raw: string): RGBA | null {
     let s = raw.trim()
+    if (s === "transparent") return [0, 0, 0, 0]
     const v = /^var\(\s*--[^,]+,\s*(.+)\)$/.exec(s)
     if (v) s = v[1].trim()
     if (s[0] === "#") {
@@ -901,7 +902,7 @@ function __OriginkitBase_PlushTile({
         const canvasEl = canvasRef.current
         if (!rootEl || !canvasEl) return
         const ctx = canvasEl.getContext("webgl2", {
-            alpha: false,
+            alpha: true,
             antialias: false,
             depth: false,
             stencil: false,
@@ -1369,22 +1370,28 @@ function __OriginkitBase_PlushTile({
             gl.viewport(0, 0, canvas.width, canvas.height)
             gl.disable(gl.BLEND)
 
-            // 1. Studio.
-            project(0, 0, 0, tc)
-            project(0, -a, 0, tb)
-            const halfPx = a * 0.5 * Math.min(canvas.width, canvas.height)
-            gl.useProgram(bgProg)
-            U_BG.f2("uRes", canvas.width, canvas.height)
-            U_BG.f3("uBg", bgl0, bgl1, bgl2)
-            const wash = 0.006
-            U_BG.f3("uWash", lin(fc[0]) * wash, lin(fc[1]) * wash, lin(fc[2]) * wash)
-            U_BG.f4("uTileBox", tc[0], tc[1], halfPx, halfPx)
-            U_BG.f4("uShadowP", tb[0], tb[1] - halfPx * 0.08, halfPx * 1.0, halfPx * 0.16)
-            U_BG.f1("uGlow", clampN(adv.glow, 0, 100, DEFAULT_ADVANCED.glow) / 100)
-            U_BG.f1("uShadowK", clampN(adv.shadow, 0, 100, DEFAULT_ADVANCED.shadow) / 100)
-            U_BG.f1("uHorizon", (0.5 + (HORIZON * Math.min(canvas.width, canvas.height)) / (2 * canvas.height)) * canvas.height)
-            U_BG.f1("uFade", fade)
-            gl.drawArrays(gl.TRIANGLES, 0, 3)
+            // A standalone tile has no studio wall, floor or reflected light.
+            if (bg[3] === 0) {
+                gl.clearColor(0, 0, 0, 0)
+                gl.clear(gl.COLOR_BUFFER_BIT)
+            } else {
+                // 1. Studio.
+                project(0, 0, 0, tc)
+                project(0, -a, 0, tb)
+                const halfPx = a * 0.5 * Math.min(canvas.width, canvas.height)
+                gl.useProgram(bgProg)
+                U_BG.f2("uRes", canvas.width, canvas.height)
+                U_BG.f3("uBg", bgl0, bgl1, bgl2)
+                const wash = 0.006
+                U_BG.f3("uWash", lin(fc[0]) * wash, lin(fc[1]) * wash, lin(fc[2]) * wash)
+                U_BG.f4("uTileBox", tc[0], tc[1], halfPx, halfPx)
+                U_BG.f4("uShadowP", tb[0], tb[1] - halfPx * 0.08, halfPx * 1.0, halfPx * 0.16)
+                U_BG.f1("uGlow", clampN(adv.glow, 0, 100, DEFAULT_ADVANCED.glow) / 100)
+                U_BG.f1("uShadowK", clampN(adv.shadow, 0, 100, DEFAULT_ADVANCED.shadow) / 100)
+                U_BG.f1("uHorizon", (0.5 + (HORIZON * Math.min(canvas.width, canvas.height)) / (2 * canvas.height)) * canvas.height)
+                U_BG.f1("uFade", fade)
+                gl.drawArrays(gl.TRIANGLES, 0, 3)
+            }
 
             gl.enable(gl.BLEND)
             gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -1492,6 +1499,8 @@ function __OriginkitBase_PlushTile({
             gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (HALF_SEG + 1) * 2, count)
             gl.bindVertexArray(vao)
 
+            // Keep the CSS artwork as a fallback only until WebGL has drawn.
+            if (root.style.backgroundImage) root.style.backgroundImage = ""
             if (active || breezeK > 0) wake()
         }
         wake()

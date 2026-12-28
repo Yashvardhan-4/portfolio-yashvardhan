@@ -216,13 +216,39 @@ html[data-intro="playing"] { overflow: hidden; }
   from { transform: translateY(115%) rotate(9deg); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
-@keyframes intro-name {
-  from { opacity: 0; transform: translateY(20px); letter-spacing: .02em; }
+.intro-question { font-size: min(9vw, 15vh, 10rem); }
+.intro-word {
+  display: inline-block;
+  animation: intro-rise 620ms cubic-bezier(.17,.85,.24,1) both;
+}
+.intro-word + .intro-word { margin-left: .18em; }
+.intro-sign {
+  position: relative;
+  width: 5.8em;
+  height: 1.4em;
+  animation: intro-ignite 760ms 380ms cubic-bezier(.16,.8,.25,1) both;
+}
+.intro-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.25em;
+  line-height: 1;
+  color: var(--accent-secondary);
+}
+.intro-sign [data-painted] + .intro-fallback { display: none; }
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(.5em) rotate(6deg); }
+}
+@keyframes intro-ignite {
+  0% { opacity: 0; transform: translateY(.25em) scale(.86); clip-path: inset(0 100% 0 0); }
+  65% { opacity: 1; transform: scale(1.035); clip-path: inset(0); }
+  100% { opacity: 1; transform: scale(1); clip-path: inset(0); }
 }
 @keyframes intro-out {
   to { clip-path: inset(0 0 100%); }
 }
-.intro-name { animation: intro-name 750ms cubic-bezier(.2,.8,.2,1) both; }
 .intro-exit { animation: intro-out 440ms cubic-bezier(.65,0,.22,1) forwards; }
 @media (prefers-reduced-motion: no-preference) {
   @media (scripting: enabled) {

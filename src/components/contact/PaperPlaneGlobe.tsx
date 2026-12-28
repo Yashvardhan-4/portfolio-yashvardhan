@@ -566,7 +566,7 @@ export function PaperPlaneGlobe() {
                   rayColor1={isLight ? "#ffc46b" : "#a78bfa"}
                   rayColor2={isLight ? "#62ad89" : "#76baff"}
                   speed={1.3} intensity={2.2} spread={2.5} density={7} dust={0.24}
-                  opacity={isLight ? 0.7 : 0.9} mouseInfluence={0.36} maxDevicePixelRatio={1} />
+                  opacity={isLight ? 0.7 : 0.9} followMouse={false} maxDevicePixelRatio={1} />
               </div>
             )}
             {/* Three.js Canvas Mount */}

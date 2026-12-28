@@ -26,14 +26,13 @@ export function SproutTile({ dark }: { dark: boolean }) {
   const image = useMemo(() => sproutImage(palette), [palette]);
   const fallback = <SproutPixelArt state="HAPPY" palette={palette} facing="right"
     pupilOffset={{ x: 0, y: 0 }} size={42} isDarkMode={dark} />;
-  const background = dark ? "#21182f" : "#e5ebdd";
   return (
-    <div data-native-cursor aria-hidden="true" className="grid h-full w-full shrink-0 place-items-center overflow-hidden rounded-2xl" style={{ background }}>
+    <div data-native-cursor aria-hidden="true" className="grid h-full w-full shrink-0 place-items-center">
       {enabled ? (
         <Suspense fallback={fallback}>
-          <PlushTile image={image} background={background} furColor={dark ? "#b5a0d5" : "#ccdfbe"}
-            fur={{ length: 1.2, frizz: 2, density: 4, lift: 3 }}
-            artwork={{ size: 94 }} breeze={2.4} entrance={{ animate: true, duration: .65, delay: 0 }}
+          <PlushTile image={image} background="transparent" scale={110} furColor={dark ? "#b5a0d5" : "#ccdfbe"}
+            fur={{ length: 1.6, frizz: 2, density: 4, lift: 3 }}
+            artwork={{ size: 85 }} breeze={2.4} entrance={{ animate: true, duration: .65, delay: 0 }}
             response={{ reach: 6, parallax: 6, strength: 5 }} />
         </Suspense>
       ) : fallback}

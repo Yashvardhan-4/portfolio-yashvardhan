@@ -31,15 +31,12 @@ export function ResumeModal() {
     };
   }, []);
 
-  // Escape key handler
+  const dialog = React.useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const el = dialog.current;
+    if (!isOpen || !el) return;
+    el.showModal();
+    return () => el.close();
   }, [isOpen]);
 
   const handleCopyATS = () => {
@@ -111,25 +108,18 @@ ACHIEVEMENTS & HONORS
   if (!isOpen) return null;
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-50 transition-opacity duration-300"
-        style={{
-          backgroundColor: isDarkMode ? "rgba(0, 0, 0, 0.88)" : "rgba(25, 30, 27, 0.55)",
-          backdropFilter: "blur(8px)",
-        }}
-        onClick={() => setIsOpen(false)}
-        aria-hidden="true"
-      />
-
-      {/* Modal Dialog Container */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Yashvardhan Borude Resume / Curriculum Vitae"
-        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6"
-      >
+    <dialog
+      ref={dialog}
+      aria-label="Yashvardhan Borude Resume / Curriculum Vitae"
+      onCancel={() => setIsOpen(false)}
+      onClick={() => setIsOpen(false)}
+      data-lenis-prevent
+      className="fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none open:flex items-center justify-center p-2 sm:p-4 md:p-6 backdrop:bg-transparent"
+      style={{
+        backgroundColor: isDarkMode ? "rgba(0, 0, 0, 0.88)" : "rgba(25, 30, 27, 0.55)",
+        backdropFilter: "blur(8px)",
+      }}
+    >
         <div
           data-lenis-prevent
           onClick={(e) => e.stopPropagation()}
@@ -425,8 +415,7 @@ HONORS & TECHNICAL SKILLS
             )}
           </div>
         </div>
-      </div>
-    </>
+    </dialog>
   );
 }
 

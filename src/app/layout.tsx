@@ -257,10 +257,7 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var requestIntro = /[?&](intro|replay)=(1|true)(&|$)/.test(location.search);
-                  if (location.pathname === '/' && !location.hash &&
-                      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-                      (requestIntro || !sessionStorage.getItem('portfolio-intro'))) {
+                  if (location.pathname === '/') {
                     document.documentElement.dataset.intro = 'pending';
                     setTimeout(function () {
                       if (document.documentElement.dataset.intro === 'pending') delete document.documentElement.dataset.intro;
