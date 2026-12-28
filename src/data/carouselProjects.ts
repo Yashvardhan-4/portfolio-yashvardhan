@@ -52,7 +52,7 @@ export const carouselPlaceholderProjects: ProjectItem[] = [
     year: "2026 – Present",
     roleOrType: "Deep Learning Research & App",
     src: "/projects/cardiomamba.webp",
-    alt: "Sculptural translucent glass and warm crimson acoustic ribbon artwork representing CardioMamba-EM cardiac AI",
+    alt: "Mamba-Based ECG-PCG Fusion Architecture diagram showing dual-stream BiMamba backbone, Symmetric CMA + CS3 gating, and Tri-Pool Head for cardiovascular disease detection",
     humanHook:
       "Helping doctors spot hidden heart abnormalities by listening to electrical and acoustic signals together.",
     humanStory:

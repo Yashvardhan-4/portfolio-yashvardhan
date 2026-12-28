@@ -13,8 +13,6 @@ import {
   AlertCircle,
   Plane,
 } from "lucide-react";
-import dynamic from "next/dynamic";
-import { useMaterialMotion } from "../originkit/useMaterialMotion";
 import { useTheme } from "@/context/ThemeContext";
 import { MagneticPill } from "@/components/ui/MagneticPill";
 
@@ -29,8 +27,6 @@ function latLonToVec3(lat: number, lon: number, radius: number): THREE.Vector3 {
     radius * Math.sin(phi) * Math.sin(theta)
   );
 }
-
-const SideRays = dynamic(() => import("../reactbits/SideRays"), { ssr: false });
 
 export function PaperPlaneGlobe() {
   const { theme } = useTheme();
@@ -56,8 +52,7 @@ export function PaperPlaneGlobe() {
   });
 
   const globeMountRef = useRef<HTMLDivElement | null>(null);
-  const visible = useInView(globeMountRef, { margin: "90px" });
-  const motionEnabled = useMaterialMotion();
+  const nearContact = useInView(globeMountRef, { once: true, margin: "360px" });
   const isLightRef = useRef(isLight);
   isLightRef.current = isLight;
   const themeObjectsRef = useRef<{
@@ -93,7 +88,7 @@ export function PaperPlaneGlobe() {
   // Interactive Draggable Three.js 3D Globe with Paper-Plane Arc Flight
   useEffect(() => {
     const container = globeMountRef.current;
-    if (!container) return undefined;
+    if (!container || !nearContact) return undefined;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -117,7 +112,7 @@ export function PaperPlaneGlobe() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(0, 0, 5.1);
+    camera.position.set(0, 0, 4.35);
     camera.lookAt(0, 0, 0);
 
     // Sunlit Earth Lighting
@@ -130,7 +125,7 @@ export function PaperPlaneGlobe() {
     scene.add(ambientLight, hemiLight, sunLight, rimLight);
 
     const globeGroup = new THREE.Group();
-    globeGroup.position.y = 0.04;
+    globeGroup.position.y = 0;
     scene.add(globeGroup);
 
     const arcColor = initialLight ? 0xf59e0b : 0x38bdf8;
@@ -205,7 +200,7 @@ export function PaperPlaneGlobe() {
       `,
     });
     const atmoSphere = new THREE.Mesh(atmoGeo, atmoMat);
-    atmoSphere.position.y = 0.04;
+    atmoSphere.position.y = 0;
     scene.add(atmoSphere);
 
     // 5. Pune Pin (18.52°N, 73.85°E) & London Origin (51.5°N, -0.1°E)
@@ -428,7 +423,7 @@ export function PaperPlaneGlobe() {
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, []);
+  }, [nearContact]);
 
   // Update lighting and shader accents in-place on theme flip (zero WebGL teardown)
   useEffect(() => {
@@ -548,196 +543,175 @@ export function PaperPlaneGlobe() {
   };
 
   return (
-    <div className="relative w-full max-w-5xl mx-auto">
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] shadow-2xl transition-colors duration-300">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* LEFT PANE: INTERACTIVE 3D DRAGGABLE REAL EARTH GLOBE */}
-          <div
-            style={{
-              background: isLight
-                ? "radial-gradient(circle at 50% 48%, #dce9f5 0%, #eaf1f8 58%, #dfe8f2 100%)"
-                : "radial-gradient(circle at 50% 48%, #0b162c 0%, #070d1b 58%, #040710 100%)",
-            }}
-            className="lg:col-span-6 relative min-h-[340px] sm:min-h-[430px] overflow-hidden flex flex-col justify-between p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-[var(--border)] transition-colors duration-300"
-          >
-            {visible && motionEnabled && (
-              <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-                <SideRays origin="top-right" lightMode={isLight}
-                  rayColor1={isLight ? "#ffc46b" : "#a78bfa"}
-                  rayColor2={isLight ? "#62ad89" : "#76baff"}
-                  speed={1.3} intensity={2.2} spread={2.5} density={7} dust={0.24}
-                  opacity={isLight ? 0.7 : 0.9} followMouse={false} maxDevicePixelRatio={1} />
-              </div>
-            )}
-            {/* Three.js Canvas Mount */}
-            <div
-              ref={globeMountRef}
-              data-cursor-label="DRAG EARTH"
-              className="absolute inset-0 z-0"
-            />
+    <div className="relative w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-center">
+      {/* FREE-FLOATING, UNBOXED 3D PLANET EARTH */}
+      <div className="relative z-10 w-full max-w-[400px] sm:max-w-[480px] lg:max-w-[560px] h-[340px] sm:h-[430px] lg:h-[510px] shrink-0 select-none">
+        {/* Soft ambient grounding shadow directly beneath the floating planet */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 w-[54%] h-7 rounded-full blur-2xl"
+          style={{
+            background: isLight
+              ? "radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, transparent 72%)"
+              : "radial-gradient(ellipse at center, rgba(56, 189, 248, 0.22) 0%, transparent 72%)",
+          }}
+        />
 
-            {/* Top Stamp Bar */}
-            <div className="pointer-events-none relative z-10 flex items-start justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md text-[var(--fg)]">
-                <MapPin className="h-3 w-3 text-[var(--accent)]" />
-                <span>Destination · Pune, IN</span>
-              </span>
+        {/* Transparent Three.js WebGL Stage */}
+        <div
+          ref={globeMountRef}
+          data-cursor-label="DRAG EARTH"
+          className="absolute inset-0 z-0"
+        />
 
-              <div className="border border-dashed border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md px-2.5 py-1 text-right font-mono select-none">
-                <span className="block text-[8px] uppercase tracking-widest text-[var(--fg-subtle)]">
-                  AIR MAIL
-                </span>
-                <span className="block text-[10px] font-semibold tracking-wider text-[var(--fg)] tabular-nums">
-                  {stampTime}
-                </span>
-              </div>
-            </div>
+        {/* Floating Destination Pill */}
+        <div className="pointer-events-none absolute top-3 left-3 sm:top-5 sm:left-5 z-10">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-widest uppercase px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md text-[var(--fg)] shadow-sm">
+            <MapPin className="h-3 w-3 text-[var(--accent)]" />
+            <span>Destination · Pune, IN</span>
+          </span>
+        </div>
 
-            {/* Paper-Plane Flight Status Pill */}
-            <div className="pointer-events-none relative z-10 my-auto flex justify-center">
-              <AnimatePresence>
-                {flightStage === "arrived" && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 12, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--accent)]/50 bg-[var(--bg)]/90 backdrop-blur-md text-[var(--fg)] font-mono text-[11px] font-semibold shadow-lg"
-                  >
-                    <Plane className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    <span>Paper plane landed in Pune ✓</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Bottom Direct Email Copy Sticker */}
-            <div className="relative z-10 space-y-2">
-              <button
-                type="button"
-                onClick={handleCopyDirectEmail}
-                data-cursor-label="COPY EMAIL"
-                className="group flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg)] border border-[var(--border)] text-left hover:border-[var(--accent)] transition-all shadow-sm cursor-pointer"
-                aria-label="Copy direct email address to clipboard"
+        {/* Paper-Plane Flight Arrival Toast */}
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <AnimatePresence>
+            {flightStage === "arrived" && (
+              <motion.div
+                initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0 }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--accent)]/50 bg-[var(--bg)]/90 backdrop-blur-md text-[var(--fg)] font-mono text-[11px] font-semibold shadow-lg"
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  <Mail className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
-                  <span className="font-mono text-[11px] text-[var(--fg)] truncate">
-                    {recipientEmail}
-                  </span>
-                </div>
-                <span className="font-mono text-[10px] text-[var(--fg-muted)] group-hover:text-[var(--accent)] shrink-0 ml-2">
-                  {copiedEmail ? "✓ Copied" : "Copy"}
+                <Plane className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>Paper plane landed in Pune ✓</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Quiet Drag Cue */}
+        <p className="pointer-events-none absolute bottom-1 inset-x-0 z-10 font-mono text-[10px] tracking-wider uppercase text-[var(--fg-muted)] text-center opacity-80">
+          Drag Earth to rotate
+        </p>
+      </div>
+
+      {/* OVERLAPPING TACTILE PHYSICAL AIR-MAIL LETTER */}
+      <div className="relative z-20 w-full max-w-[470px] -mt-10 sm:-mt-12 lg:mt-0 lg:-ml-24 xl:-ml-28 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)]/92 backdrop-blur-xl shadow-[0_28px_70px_-18px_rgba(0,0,0,0.3)] lg:-rotate-[1deg] hover:rotate-0 transition-[transform,background-color,border-color] duration-500 overflow-hidden">
+        {/* Subtle Air-Mail Postage Stripe along the top lip */}
+        <div
+          aria-hidden="true"
+          className="h-[5px] w-full opacity-80"
+          style={{
+            backgroundImage: isLight
+              ? "repeating-linear-gradient(135deg, #c26a4a 0px, #c26a4a 10px, transparent 10px, transparent 18px, #4f7a65 18px, #4f7a65 28px, transparent 28px, transparent 36px)"
+              : "repeating-linear-gradient(135deg, #8b5cf6 0px, #8b5cf6 10px, transparent 10px, transparent 18px, #38bdf8 18px, #38bdf8 28px, transparent 28px, transparent 36px)",
+          }}
+        />
+
+        <div className="p-5 sm:p-7 flex flex-col justify-between relative">
+          {/* Folding Paper Plane Burst on Submit */}
+          <AnimatePresence>
+            {flightStage === "flying" && (
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 1, x: 0, y: 20, scale: 1, rotate: 0 }}
+                animate={{ opacity: 0, x: -240, y: -60, scale: 0.55, rotate: -18 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                className="pointer-events-none hidden lg:flex absolute top-1/2 left-6 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--accent)] text-white font-mono text-[10px] shadow-xl"
+              >
+                <Send className="h-3 w-3" />
+                <span>Folding note...</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {submitted ? (
+            <div className="my-auto space-y-5 relative py-3">
+              <motion.div
+                initial={{ scale: 2.1, opacity: 0, rotate: -20 }}
+                animate={{ scale: 1, opacity: 0.9, rotate: -8 }}
+                transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                className="hidden sm:flex absolute -top-2 right-0 w-24 h-24 rounded-full border-2 border-dashed border-[var(--accent)] items-center justify-center text-center p-2 pointer-events-none select-none"
+              >
+                <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[var(--accent)] leading-tight">
+                  FLIGHT
+                  <br />
+                  DISPATCHED
                 </span>
-              </button>
-              <p className="font-mono text-[10px] text-[var(--fg-muted)] text-center">
-                Drag to rotate
+              </motion.div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-muted)] border border-[var(--accent)]/30 font-mono text-xs text-[var(--accent)] font-medium">
+                <Check className="h-3.5 w-3.5" />
+                <span>
+                  {serverDelivered ? "Postcard Delivered Directly" : "Postcard Prepared & Copied"}
+                </span>
+              </div>
+
+              <h3 className="font-serif text-3xl text-[var(--fg)] tracking-tight">
+                Thank you, {name || "friend"}.
+              </h3>
+
+              <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed max-w-md">
+                {serverDelivered ? (
+                  <>
+                    Your note flew straight to{" "}
+                    <strong className="text-[var(--fg)]">{recipientEmail}</strong>.
+                  </>
+                ) : (
+                  <>
+                    Your note is formatted for{" "}
+                    <strong className="text-[var(--fg)]">{recipientEmail}</strong> and copied straight to your clipboard.
+                  </>
+                )}
               </p>
-            </div>
-          </div>
 
-          {/* RIGHT PANE: LIVE-PRINTED CHAT-STYLE POSTCARD COMPOSER */}
-          <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between relative">
-            {/* Folding Paper Plane Burst on Submit */}
-            <AnimatePresence>
-              {flightStage === "flying" && (
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ opacity: 1, x: 0, y: 20, scale: 1, rotate: 0 }}
-                  animate={{ opacity: 0, x: -240, y: -60, scale: 0.55, rotate: -18 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-                  className="pointer-events-none hidden lg:flex absolute top-1/2 left-6 z-30 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--accent)] text-white font-mono text-[10px] shadow-xl"
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <a
+                  href={`mailto:${recipientEmail}?subject=${encodeURIComponent(
+                    generateEmailDraft().subject
+                  )}&body=${encodeURIComponent(generateEmailDraft().body)}`}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--fg)] text-[var(--bg)] font-mono text-xs font-semibold hover:opacity-90 transition-all"
                 >
-                  <Send className="h-3 w-3" />
-                  <span>Folding note...</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>Open Email App ↗</span>
+                </a>
 
-            {submitted ? (
-              <div className="my-auto space-y-5 relative">
-                <motion.div
-                  initial={{ scale: 2.1, opacity: 0, rotate: -20 }}
-                  animate={{ scale: 1, opacity: 0.9, rotate: -8 }}
-                  transition={{ type: "spring", stiffness: 320, damping: 18 }}
-                  className="hidden sm:flex absolute -top-2 right-0 w-24 h-24 rounded-full border-2 border-dashed border-[var(--accent)] items-center justify-center text-center p-2 pointer-events-none select-none"
+                <button
+                  type="button"
+                  onClick={handleCopyAgain}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border)] bg-[var(--surface)] font-mono text-xs text-[var(--fg)] hover:border-[var(--accent)] transition-all cursor-pointer"
                 >
-                  <span className="font-mono text-[9px] font-bold uppercase tracking-widest text-[var(--accent)] leading-tight">
-                    FLIGHT
-                    <br />
-                    DISPATCHED
-                  </span>
-                </motion.div>
-
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-muted)] border border-[var(--accent)]/30 font-mono text-xs text-[var(--accent)] font-medium">
-                  <Check className="h-3.5 w-3.5" />
-                  <span>
-                    {serverDelivered ? "Postcard Delivered Directly" : "Postcard Prepared & Copied"}
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-3xl text-[var(--fg)] tracking-tight">
-                  Thank you, {name || "friend"}.
-                </h3>
-
-                <p className="font-sans text-xs sm:text-sm text-[var(--fg-muted)] leading-relaxed max-w-md">
-                  {serverDelivered ? (
+                  {copied ? (
                     <>
-                      Your note flew straight to{" "}
-                      <strong className="text-[var(--fg)]">{recipientEmail}</strong>.
+                      <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      Your note is formatted for{" "}
-                      <strong className="text-[var(--fg)]">{recipientEmail}</strong> and copied straight to your clipboard.
+                      <Copy className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
+                      <span>Copy Draft</span>
                     </>
                   )}
-                </p>
+                </button>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                  <a
-                    href={`mailto:${recipientEmail}?subject=${encodeURIComponent(
-                      generateEmailDraft().subject
-                    )}&body=${encodeURIComponent(generateEmailDraft().body)}`}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--fg)] text-[var(--bg)] font-mono text-xs font-semibold hover:opacity-90 transition-all"
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    <span>Open Email App ↗</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={handleCopyAgain}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border)] bg-[var(--surface)] font-mono text-xs text-[var(--fg)] hover:border-[var(--accent)] transition-all cursor-pointer"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5 text-[var(--fg-muted)]" />
-                        <span>Copy Draft</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition-all cursor-pointer"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    <span>Write Another</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] transition-all cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Write Another</span>
+                </button>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Letter Header + Perforated Air-Mail Stamp (Landing target for PaperFlight) */}
+              <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--accent)] font-semibold block">
-                    04 · Contact
+                    04 · Air Mail
                   </span>
                   <h2 className="font-serif text-3xl sm:text-4xl text-[var(--fg)] tracking-tight leading-tight">
                     Drop a{" "}
@@ -745,100 +719,133 @@ export function PaperPlaneGlobe() {
                   </h2>
                 </div>
 
-                {/* Live-Printed Postcard Preview Bubble (prints while typing) */}
-                {(name || message) && (
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/80 px-3.5 py-2.5 space-y-1 font-mono text-[11px] text-[var(--fg-muted)]">
-                    <div className="flex items-center justify-between text-[9px] uppercase tracking-widest text-[var(--accent)]">
-                      <span>LIVE POSTCARD PRINT</span>
-                      <span>TO: PUNE, IN</span>
-                    </div>
-                    <p className="font-sans text-xs text-[var(--fg)] line-clamp-2 italic">
-                      &ldquo;{message || "Typing message..."}&rdquo;
-                    </p>
-                    {name && (
-                      <span className="block text-[10px] text-[var(--fg-subtle)]">
-                        — {name}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label htmlFor="globe-name" className="font-mono text-[10px] text-[var(--fg-subtle)] block">
-                      Your name <span className="text-[var(--accent)]">*</span>
-                    </label>
-                    <input
-                      id="globe-name"
-                      type="text"
-                      placeholder="Jane Doe"
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (errorMessage) setErrorMessage(null);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-sans text-[var(--fg)] placeholder-[var(--fg-subtle)]/50 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-all"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label htmlFor="globe-email" className="font-mono text-[10px] text-[var(--fg-subtle)] block">
-                      Email address <span className="text-[var(--accent)]">*</span>
-                    </label>
-                    <input
-                      id="globe-email"
-                      type="email"
-                      placeholder="jane@company.com"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        if (errorMessage) setErrorMessage(null);
-                      }}
-                      className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-sans text-[var(--fg)] placeholder-[var(--fg-subtle)]/50 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-all"
-                    />
-                  </div>
+                <div
+                  data-air-mail
+                  className="shrink-0 border border-dashed border-[var(--border)] bg-[var(--bg)]/85 px-2.5 py-1.5 text-right font-mono select-none rounded-sm"
+                >
+                  <span className="block text-[8px] uppercase tracking-widest text-[var(--fg-subtle)]">
+                    AIR MAIL
+                  </span>
+                  <span className="block text-[10px] font-semibold tracking-wider text-[var(--fg)] tabular-nums">
+                    {stampTime}
+                  </span>
                 </div>
+              </div>
 
+              {/* Live-Printed Postcard Preview Bubble */}
+              {(name || message) && (
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/80 px-3.5 py-2.5 space-y-1 font-mono text-[11px] text-[var(--fg-muted)]">
+                  <div className="flex items-center justify-between text-[9px] uppercase tracking-widest text-[var(--accent)]">
+                    <span>LIVE POSTCARD PRINT</span>
+                    <span>TO: PUNE, IN</span>
+                  </div>
+                  <p className="font-sans text-xs text-[var(--fg)] line-clamp-2 italic">
+                    &ldquo;{message || "Typing message..."}&rdquo;
+                  </p>
+                  {name && (
+                    <span className="block text-[10px] text-[var(--fg-subtle)]">
+                      — {name}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label htmlFor="globe-message" className="font-mono text-[10px] text-[var(--fg-subtle)] block">
-                    Message <span className="text-[var(--accent)]">*</span>
+                  <label htmlFor="globe-name" className="font-mono text-[10px] text-[var(--fg-subtle)] block">
+                    Your name <span className="text-[var(--accent)]">*</span>
                   </label>
-                  <textarea
-                    id="globe-message"
-                    rows={3}
-                    placeholder="Hiring for an internship, building something ambitious, or just saying hello..."
-                    value={message}
+                  <input
+                    id="globe-name"
+                    type="text"
+                    placeholder="Jane Doe"
+                    value={name}
                     onChange={(e) => {
-                      setMessage(e.target.value);
+                      setName(e.target.value);
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-sans text-[var(--fg)] placeholder-[var(--fg-subtle)]/50 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-all resize-none"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-sans text-[var(--fg)] placeholder-[var(--fg-subtle)]/50 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-all"
                   />
                 </div>
 
-                {errorMessage && (
-                  <div
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 font-mono text-[11px]"
-                    role="alert"
-                  >
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
+                <div className="space-y-1">
+                  <label htmlFor="globe-email" className="font-mono text-[10px] text-[var(--fg-subtle)] block">
+                    Email address <span className="text-[var(--accent)]">*</span>
+                  </label>
+                  <input
+                    id="globe-email"
+                    type="email"
+                    placeholder="jane@company.com"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-sans text-[var(--fg)] placeholder-[var(--fg-subtle)]/50 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-all"
+                  />
+                </div>
+              </div>
 
-                <MagneticPill
-                  as="button"
-                  type="submit"
-                  variant="primary"
-                  cursorLabel="LAUNCH PLANE"
-                  className="w-full py-2.5 px-6 font-mono text-xs font-semibold tracking-wider"
+              <div className="space-y-1">
+                <label htmlFor="globe-message" className="font-mono text-[10px] text-[var(--fg-subtle)] block">
+                  Message <span className="text-[var(--accent)]">*</span>
+                </label>
+                <textarea
+                  id="globe-message"
+                  rows={3}
+                  placeholder="Hiring for an internship, building something ambitious, or just saying hello..."
+                  value={message}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
+                  className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-sans text-[var(--fg)] placeholder-[var(--fg-subtle)]/50 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-all resize-none"
+                />
+              </div>
+
+              {errorMessage && (
+                <div
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 font-mono text-[11px]"
+                  role="alert"
                 >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>{isSending ? "Folding & Launching..." : "Send postcard"}</span>
-                </MagneticPill>
-              </form>
-            )}
-          </div>
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              <MagneticPill
+                as="button"
+                type="submit"
+                variant="primary"
+                cursorLabel="LAUNCH PLANE"
+                className="w-full py-2.5 px-6 font-mono text-xs font-semibold tracking-wider"
+              >
+                <Send className="h-3.5 w-3.5" />
+                <span>{isSending ? "Folding & Launching..." : "Send postcard"}</span>
+              </MagneticPill>
+
+              {/* Direct Email Copy Footer inside Letter */}
+              <div className="pt-2 border-t border-[var(--border)]/60">
+                <button
+                  type="button"
+                  onClick={handleCopyDirectEmail}
+                  data-cursor-label="COPY EMAIL"
+                  className="group flex items-center justify-between w-full px-3 py-2 rounded-lg bg-[var(--bg)]/70 border border-[var(--border)]/70 text-left hover:border-[var(--accent)] transition-all cursor-pointer"
+                  aria-label="Copy direct email address to clipboard"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Mail className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
+                    <span className="font-mono text-[11px] text-[var(--fg)] truncate">
+                      {recipientEmail}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[10px] text-[var(--fg-muted)] group-hover:text-[var(--accent)] shrink-0 ml-2">
+                    {copiedEmail ? "✓ Copied" : "Copy"}
+                  </span>
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>

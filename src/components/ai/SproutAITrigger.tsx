@@ -19,7 +19,7 @@ export function SproutAITrigger({ isOpen, onToggle }: { isOpen: boolean; onToggl
     <button ref={button} type="button" onClick={() => { openedHere.current = true; onToggle(); }}
       aria-label="Ask Sprout AI" aria-haspopup="dialog"
       data-native-cursor title="Ask Sprout (Ctrl+/)"
-      className="sprout-launcher hidden lg:block fixed bottom-5 right-5 z-40 size-[88px] rounded-2xl bg-transparent p-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-110 motion-safe:active:scale-95">
+      className="sprout-launcher hidden lg:block fixed bottom-5 right-5 z-40 size-[88px] rounded-2xl bg-transparent p-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.2] motion-safe:active:scale-95">
       <SproutTile dark={theme === "dark"} />
     </button>
   );

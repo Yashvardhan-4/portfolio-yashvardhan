@@ -1,0 +1,143 @@
+:root {
+  --scene-ink:#fff9ee;
+  --scene-muted:#f0e7fc;
+  --sunrise:0;
+}
+[data-theme="light"] {
+  --scene-ink:#092d36;
+  --scene-muted:#103848;
+  --sunrise:1;
+}
+.landscape {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  height:100svh;
+  min-height:600px;
+  color:var(--scene-ink);
+  transition:color .48s;
+  --travel:0;
+}
+.vista,.vista > div {position:absolute;inset:0;pointer-events:none}
+.vista {overflow:hidden;z-index:-1;background:#162454}
+.sky-night,.sky-day {
+  background-position:center bottom;
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  transform:translate3d(0,calc(var(--travel)*8vh),0);
+}
+.sky-night {background-image:url('/images/sahyadri-night.webp')}
+.sky-day {
+  background-image:linear-gradient(#e5f9ff40,transparent 54%),url('/images/sahyadri-day.webp');
+  opacity:var(--sunrise);
+  transition:opacity .73s cubic-bezier(.35,.02,.25,1);
+}
+.vista .field {
+  top:40%;
+  pointer-events:auto;
+  opacity:.8;
+  mask-image:radial-gradient(ellipse 62% 102% at 51% -6%,transparent 78%,black 104%);
+}
+[data-theme=light] .field {opacity:.58}
+.vista .breeze {position:absolute;bottom:0;left:0;width:100%;height:55%}
+.vista::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(transparent 72%,var(--bg) 99%);
+  opacity:clamp(0,var(--travel)*1.7,1);
+}
+.pollen i {
+  position:absolute;
+  height:3px;
+  width:3px;
+  background:#fffac6;
+  border-radius:50%;
+  box-shadow:0 0 6px 2px #ffcd679c;
+  opacity:.65;
+}
+.vista .kites {
+  inset:50% auto auto 15%;
+  width:11vw;
+  height:7vh;
+  fill:#101835;
+  transform:translateY(calc(var(--travel)*13vh));
+}
+.kites svg {position:absolute;width:16%;transform:rotate(-9deg)}
+.kites svg:nth-child(2) {left:27%;top:23%;width:12%;transform:rotate(13deg)}
+.kites svg:nth-child(3) {left:47%;top:1%;width:9%}
+.kites svg:nth-child(4) {left:66%;top:-18%;width:7%;transform:rotate(19deg)}
+.kites svg:nth-child(5) {left:73%;top:-5%;width:6%}
+.byline {
+  position:absolute; width:100%; left:0; top:40%;
+  text-align:center;
+  transform:translateY(calc(-50% + var(--travel)*11vh));
+  opacity:clamp(0,1.2 - var(--travel)*3,1);
+  pointer-events:none;
+}
+.location,.role-line {color:var(--scene-muted);transition:color .48s}
+.location {
+  display:flex;align-items:center;justify-content:center;gap:1em;
+  font:500 clamp(.7rem,.86vw,.875rem)/1.4 var(--font-mono);
+  letter-spacing:.085em;text-transform:uppercase;
+}
+.location span {border-radius:50%;width:.62em;height:.62em;background:#78edbc;box-shadow:0 0 0 4px #50e89620;transition:background-color .4s}
+[data-theme=light] .location span {background:#157353}
+.location i {width:1.75em;height:1px;background:currentColor;opacity:.55}
+.hero-title {
+  font:600 min(9.9vw,17.7vh)/1.05 "Cormorant Garamond",Georgia,serif;
+  letter-spacing:-.05em;
+  display:flex;align-items:center;justify-content:center;
+  margin:.08em auto .12em;
+}
+.given-name {white-space:nowrap;perspective:900px}
+.given-name [aria-hidden] span {display:inline-block;transform-origin:center bottom}
+.given-name [aria-hidden] span:first-child {margin-right:-.04em}
+.signature {width:3.35em;margin-left:.17em;transform:rotate(-5deg)}
+.signature svg {display:block;width:100%;overflow:visible}
+.role-line {font:500 clamp(1rem,1.33vw,1.4rem)/1.45 var(--font-sans);letter-spacing:-.024em}
+.discover {
+  display:inline-flex;align-items:center;gap:2rem;pointer-events:auto;
+  padding:.92rem 1.5rem;background:var(--scene-ink);color:#121732;
+  font:600 .94rem var(--font-display);
+  border-radius:99px;margin-top:clamp(1.3rem,3.3vh,2.75rem);
+  transition:transform .4s,color .4s,background-color .4s;
+}
+[data-theme=light] .discover {color:#faf6ed}
+.discover svg {transition:transform .42s}
+.discover:hover {transform:translateY(-3px)}
+.discover:hover svg {transform:translateY(4px)}
+@keyframes turn-page {
+  0% {opacity:0;transform:translate3d(.17em,.26em,0) rotateY(-68deg) rotateX(22deg);filter:blur(6px)}
+  75% {opacity:1;filter:blur(0)}
+  100% {transform:none}
+}
+@keyframes sign-name {from {stroke-dashoffset:1;opacity:0} 2% {opacity:1} to {stroke-dashoffset:0}}
+@keyframes sky-rise {from {opacity:0;translate:0 16px}}
+@keyframes drift {from {translate:-2vw 1.5vh} to {translate:3vw -2vh}}
+@keyframes flap {to {scale:1 .45}}
+@keyframes float-seed {
+  0%,100% {transform:translate3d(0,10px,0);opacity:0}
+  38% {transform:translate3d(14px,-12px,0);opacity:.95}
+  82% {transform:translate3d(42px,-36px,0);opacity:.12}
+}
+@media(prefers-reduced-motion:no-preference) {
+  @media(scripting:enabled){.landscape:not(.awake) .byline {visibility:hidden}}
+  .awake .given-name [aria-hidden] span {animation:turn-page .92s cubic-bezier(.19,.78,.25,1) backwards}
+  .awake .ink-path {stroke-dasharray:1;animation:sign-name linear backwards}
+  .awake :is(.location,.role-line,.discover) {animation:sky-rise .7s .28s backwards}
+  .awake .discover {animation-delay:.52s}
+  .awake .kites {animation:drift 24s ease-in-out infinite alternate}
+  .awake .kites svg {animation:flap 1.6s ease-in-out infinite alternate}
+  .kites svg:nth-child(2n) {animation-delay:-1s}
+  .awake .pollen i {animation:float-seed ease-in-out infinite}
+  .breeze {animation:sky-rise .6s backwards}
+}
+@media (max-width:767px), (max-aspect-ratio: 1/1) {
+  .hero-title {font-size:14.8vw;line-height:1;flex-direction:column;margin:1rem auto .65rem}
+  .signature {width:2.85em;margin:-.12em 0 0 .9em}
+  .location {font-size:.625rem}
+  .vista .kites {top:60%;left:4%;width:17vw}
+  .role-line {font-size:clamp(.875rem,4vw,1.1rem)}
+  .sky-day,.sky-night {background-size:cover}
+}

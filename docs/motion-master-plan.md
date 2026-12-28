@@ -2,7 +2,22 @@
 
 [Try the motion study](./motion-study.html) · [Live site](https://www.yashvardhanborude.tech/) · [OriginKit](https://www.originkit.dev/)
 
-**Updated direction** · [See the placement plan for all 16 favorite components](#the-16-originkit-favorites). Glyph Meadow anchors Craft in both themes. The motion study shows the earlier pacing concept and does not include these effects.
+## Current desktop direction
+
+A paper plane leaves the initials in the header and lands on the postcard in Contact. The trip follows the visitor's scroll in both directions. Each stop uses an existing section.
+
+1. **Opening** — The required introduction folds away. The first name turns into view, then eight pen strokes draw the surname and underline. Use Shift + I to replay the sequence.
+2. **Landscape** — Two paintings share a horizon, hill fort and winding river. Switching themes crossfades the daylight and moonlight views in place. Glyph Meadow starts after the last pen stroke and falls back to a small canvas on slow graphics hardware.
+3. **Work and Milestones** — The plane leaves the title, turns into the margin and travels alongside the work. The logo stays clickable. View work is the only hero action.
+4. **Contact** — The plane settles beside the air mail stamp. The fur tile opens Sprout and responds directly to the pointer.
+
+Reduced motion keeps the introduction, shows the finished lettering, and leaves the plane beside the logo. Check both themes and reverse direction mid-scroll when reviewing changes.
+
+[Divith Chhajed](https://divithchhajed.com/) inspired the traveling mark. The [daytime meadow](https://www.pinterest.com/pin/622130136025351191/) and [night sky](https://in.pinterest.com/pin/909586455960343657/) informed the palette. [The Spark](https://tympanus.net/codrops/2026/01/09/the-spark-engineering-an-immersive-story-first-web-experience/) informed the pacing between sections.
+
+## Earlier motion study
+
+The storyboard and [component placement plan](#the-16-originkit-favorites) below document the earlier concept. The desktop direction above supersedes its portrait, Craft section and optional introduction.
 
 **Give the most memorable movement to the work.** Open straight on the person, carry the eye from the portrait into three projects, then let the page settle so visitors can read and reach out. The final flourish belongs to the visitor who sends a message.
 

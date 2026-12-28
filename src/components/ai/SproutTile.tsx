@@ -30,10 +30,10 @@ export function SproutTile({ dark }: { dark: boolean }) {
     <div data-native-cursor aria-hidden="true" className="grid h-full w-full shrink-0 place-items-center">
       {enabled ? (
         <Suspense fallback={fallback}>
-          <PlushTile image={image} background="transparent" scale={110} furColor={dark ? "#b5a0d5" : "#ccdfbe"}
-            fur={{ length: 1.6, frizz: 2, density: 4, lift: 3 }}
-            artwork={{ size: 85 }} breeze={2.4} entrance={{ animate: true, duration: .65, delay: 0 }}
-            response={{ reach: 6, parallax: 6, strength: 5 }} />
+          <PlushTile image={image} background="transparent" scale={108} furColor={dark ? "#b5a0d5" : "#ccdfbe"}
+            fur={{ length: 3.1, frizz: 2, density: 5, lift: 4 }}
+            artwork={{ size: 85 }} breeze={0} entrance={{ animate: true, duration: .65, delay: 0 }}
+            response={{ reach: 8, parallax: 10, strength: 8 }} />
         </Suspense>
       ) : fallback}
     </div>

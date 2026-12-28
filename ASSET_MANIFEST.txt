@@ -9,7 +9,7 @@
 - /images/lanyard-strap.png : Woven forest strap texture for 3D lanyard
 
 [FLAGSHIP PROJECT VISUALS — 1600x1000 WEBP]
-- /projects/cardiomamba.webp : CardioMamba-EM cardiac waveform & translucent sculpture visual (awaiting local screenshot)
+- /projects/cardiomamba.webp : Mamba-Based ECG-PCG Fusion Architecture diagram (1600x1000 WebP)
 - /projects/tracex.webp : Real live website screenshot captured from https://frontend-chi-pied-40.vercel.app
 - /projects/shivkush.webp : Real Shivkush Hi-Tech Nursery bilingual storefront & 3D plant portal screenshot
 - /projects/turboidm.webp : Real TurboIDM desktop download manager landing interface screenshot

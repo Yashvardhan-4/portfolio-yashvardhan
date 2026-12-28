@@ -486,6 +486,9 @@ void main() {
     vec2 dv = P0.xy - uBrush.xy;
     float dd = dot(dv, dv);
     float fb = uBrush.w * exp(-dd / (uBrush.z * uBrush.z));
+    // Part the pile at the fingertip. A raised rim catches the key light.
+    float part = min(fb, 1.0);
+    L *= 1.0 + 0.82 * part;
     vec3 bp = vec3(dv * inversesqrt(dd + 1e-6), 0.0);
     bp -= N * dot(bp, N);
     vec3 D0 = normalize(N * lift * (1.0 - 0.7 * min(fb, 1.0)) + T + bp * fb * 1.5);
@@ -544,6 +547,8 @@ void main() {
     vec3 warm = mix(vec3(1.0, 0.8, 0.62), vec3(1.0), mix(1.0, smoothstep(0.08, 0.6, lam * kg), pale));
     vec3 col = alb * (uKeyC * warm * lam * (0.55 + 0.45 * kk) * kg * ao * uKey + uBounceC * max(dot(Nw.xy, uDown), 0.0) * ao + uKeyC * rimL)
              + uKeyC * (sheenC * spec + alb * pow(sh, 8.0) * uSheen * 0.35 * kg);
+    col *= 1.0 - 0.28 * part;
+    col += uKeyC * (0.55 * part * (1.0-part) + 0.048 * part * s) * (0.4 + hj);
     float al = cov * uFade * (1.0 - uTipFade * smoothstep(0.55, 1.0, s));
     vCol = vec4(toSrgb(col) * al, al);
 }`
@@ -1331,7 +1336,7 @@ function __OriginkitBase_PlushTile({
                         sm.bx = lx
                         sm.by = ly
                     }
-                    const kf = movedNow || dt > 0 ? 1 - Math.exp(-dt * 18) : 0
+                    const kf = movedNow || dt > 0 ? 1 - Math.exp(-dt * 28) : 0
                     sm.bx += (lx - sm.bx) * kf
                     sm.by += (ly - sm.by) * kf
                 }
@@ -1475,7 +1480,7 @@ function __OriginkitBase_PlushTile({
             setShared(U_ST)
             U_ST.f2("uRes", canvas.width, canvas.height)
             U_ST.f3("uGrav", gx, gy, gz)
-            U_ST.f4("uBrush", sm.bx, sm.by, a * (0.08 + 0.035 * reach), sm.bw)
+            U_ST.f4("uBrush", sm.bx, sm.by, a * (0.08 + 0.037 * reach), sm.bw)
             U_ST.f1("uLen", a * lenK)
             U_ST.f1("uFrizz", frizz)
             U_ST.f1("uGrow", 0.15 + 0.85 * grow)

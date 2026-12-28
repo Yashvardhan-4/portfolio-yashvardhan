@@ -1,0 +1,38 @@
+.folio-nav {
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  color:var(--fg); transition:background-color .38s, color .45s, box-shadow .38s;
+}
+.folio-nav.solid {background:color-mix(in srgb,var(--bg) 94%, transparent); color:var(--fg); box-shadow:0 1px var(--border)}
+.nav-inside {display:flex; height:clamp(72px,9vh,90px); align-items:center; justify-content:space-between; width:90%; max-width:1560px;margin:auto}
+.wordmark {display:flex;align-items:center; font:italic 700 2.25rem/1 Georgia,serif;letter-spacing:-.1em}
+.wordmark span {color:var(--accent-secondary);margin-right:9px}
+.wordmark .flight-slot {margin-right:0}
+.folio-nav nav {display:flex; align-items:center; gap:clamp(2rem,3.2vw,4rem);font:500 .93rem var(--font-display);letter-spacing:-.015em}
+.folio-nav nav :is(a,button) {position:relative;padding:.6rem 0}
+.folio-nav nav button:first-of-type {display:flex;gap:4px;align-items:center}
+.folio-nav nav :is(a,button)::after {content:""; position:absolute;bottom:5px;left:0;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.folio-nav nav :is(a,button):hover::after {transform:scaleX(1)}
+.day-button {width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 26%,transparent);transition:background .3s}
+.day-button:hover {background:color-mix(in srgb,currentColor 9%,transparent)}
+.day-button svg {grid-area:1 / 1;transition:transform .65s cubic-bezier(.2,.75,.22,1),opacity .38s}
+.day-button svg:last-child,[data-theme=light] .day-button svg:first-child {opacity:0;transform:rotate(-112deg) scale(.25)}
+[data-theme=light] .day-button svg:last-child {opacity:1;transform:none}
+@media(max-width:767px) {
+  .folio-nav nav {display:none}
+  .folio-nav nav.menu-open {display:flex;position:absolute;top:100%;left:0;width:100%;flex-direction:column;align-items:stretch;padding:1rem 6vw 2rem;gap:.45rem;background:var(--bg);box-shadow:0 12px 16px #0001}
+  .menu-open button {text-align:left}
+  .wordmark {font-size:1.85rem}
+}
+.flight-slot {position:relative;width:36px;height:36px}
+.plane-trace {position:absolute;top:0;left:0;width:4px;height:4px;border-radius:50%;background:var(--accent-secondary);pointer-events:none;opacity:0}
+@media(max-width:1023px),(prefers-reduced-motion:reduce){.plane-trace {display:none}}
+.paper-wing {width:36px;height:36px;display:block;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px #100b241f)}
+.paper-wing path {transition:fill .55s}
+.paper-wing .wing-top {fill:#dbcbff}
+.paper-wing .wing-front {fill:#ad83f2}
+.paper-wing .wing-fold {fill:#7654b6}
+.paper-wing .wing-back {fill:#563f97}
+[data-theme=light] .paper-wing .wing-top {fill:#6da58a}
+[data-theme=light] .paper-wing .wing-front {fill:#266754}
+[data-theme=light] .paper-wing .wing-fold {fill:#0d4036}
+[data-theme=light] .paper-wing .wing-back {fill:#1a493d}

@@ -19,7 +19,7 @@ export function FooterBloom({ target, light }: Props) {
   const accentColor = light ? "#fff4bf" : "#e5cfff";
 
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] [mask-image:linear-gradient(transparent,black_64%)]"
+    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] [mask-image:linear-gradient(transparent,black_58%)]"
       style={{ background: `radial-gradient(ellipse at bottom, ${baseColor}, ${background} 75%)` }}>
       {nearby && enabled && (
         <Suspense fallback={null}>

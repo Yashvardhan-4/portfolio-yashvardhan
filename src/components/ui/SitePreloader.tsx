@@ -57,7 +57,7 @@ export function SitePreloader({ onReadyChange }: { onReadyChange: (ready: boolea
     root.dataset.intro = "playing";
     if (!el.open) el.showModal();
     const timer = window.setTimeout(() => setPhase(phase === "intro" && !reduced ? "exit" : "idle"),
-      phase === "intro" ? 1900 : 440);
+      phase === "intro" ? 1750 : 610);
     return () => {
       clearTimeout(timer);
       delete root.dataset.intro;

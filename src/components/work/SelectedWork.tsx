@@ -6,7 +6,7 @@ import { useInView } from "framer-motion";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, AudioLines, Network, Sprout } from "lucide-react";
+import { ArrowUpRight, AudioLines, Network, Sprout, Zap } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { useCenterItem } from "@/components/providers/SmoothScrollProvider";
 import type { FeaturedWork } from "@/data/featuredWork";
@@ -15,7 +15,7 @@ import styles from "./SelectedWork.module.css";
 
 const FluxLines = dynamic(() => import("../reactbits/FluxLines"), { ssr: false });
 const number = (value: number) => String(value).padStart(2, "0");
-const symbols = { "shivkush-nursery-pwa": Sprout, "trace-x": Network, "cardiomamba-em": AudioLines };
+const symbols = { "shivkush-nursery-pwa": Sprout, "trace-x": Network, "cardiomamba-em": AudioLines, turboidm: Zap };
 const desktop = "(min-width: 1024px) and (min-height: 680px)";
 
 export function SelectedWork({ items }: { items: FeaturedWork[] }) {

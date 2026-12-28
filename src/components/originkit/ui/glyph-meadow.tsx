@@ -133,6 +133,8 @@ export interface GlyphMeadowProps {
     interaction?: Partial<InteractionOptions>
     /** Optional ancestor selector for hover through overlaid content. */
     brushTarget?: string
+    /** Lift the outer edges of the field to follow the hills. */
+    valley?: number
     wind?: number
     advanced?: Partial<AdvancedOptions>
     style?: CSSProperties
@@ -848,12 +850,15 @@ uniform ivec2 uGrid;
 uniform ivec2 uCell;
 uniform vec2 uRes;
 uniform vec2 uGridPx;
+uniform float uValley;
 uniform float uGlowA;
 uniform float uGlowB;
 uniform int uSplit;
 out vec4 o;
 void main() {
     vec2 dp = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+    float lateral = dp.x / uRes.x * 2.0 - 1.0;
+    dp.y += (uRes.y - dp.y) * uValley * lateral * lateral;
     ivec2 ct = ivec2(dp) / uCell;
     ivec2 cc = ivec2(ct.x, uGrid.y - 1 - ct.y);
     vec4 B = texelFetch(uCellTex, cc, 0);
@@ -912,6 +917,7 @@ export default function GlyphMeadow({
     entrance,
     interaction,
     brushTarget,
+    valley = 0,
     wind = 5,
     advanced,
     style,
@@ -921,6 +927,7 @@ export default function GlyphMeadow({
 
     const settings = {
         paused,
+        valley: clamp(valley, 0, .7),
         colors: { ...DEFAULT_COLORS, ...colors },
         field: { ...DEFAULT_FIELD, ...field },
         glyphSize: num(glyphSize, DEFAULT_GLYPH_SIZE),
@@ -1031,6 +1038,7 @@ export default function GlyphMeadow({
 
         const initGL = () => {
             gl = canvas.getContext("webgl2", {
+                failIfMajorPerformanceCaveat: !!(onUnavailable && settingsRef.current.valley),
                 antialias: false,
                 alpha: true,
                 premultipliedAlpha: true,
@@ -1201,6 +1209,7 @@ export default function GlyphMeadow({
         let lagN = 0
         let lagI = 0
         let slowFrames = 0
+        let missedBudget = 0
         let quickTime = 0
         let dirty = true
         const median = (src: Float32Array, scratch: Float32Array, n: number) => {
@@ -1312,6 +1321,8 @@ export default function GlyphMeadow({
          */
         const pointerOnGround = (u: number, v: number, out: { x: number; z: number }) => {
             const S = settingsRef.current
+            // Match the final projection for both taps and hover.
+            v += (1 - v) * S.valley * (2*u-1)**2
             const planeY = Math.min(CAM_H * 0.75, 0.24 * (0.25 + 0.15 * clamp(num(S.field.height, 5), 0, 10)))
             let x = 2 * u - 1 - offX
             let y = 1 - 2 * v - offY
@@ -1502,6 +1513,18 @@ export default function GlyphMeadow({
             raf = 0
             const gap = lastRaf ? now - lastRaf : 0
             lastRaf = now
+            // Adapt to sustained frame starvation, including software WebGL.
+            // An isolated shader compile or restored tab cannot trigger this.
+            if (onUnavailable && settingsRef.current.valley && gap > 0) {
+                missedBudget = gap > 48
+                    ? missedBudget + Math.min(3, Math.floor(gap / 48))
+                    : Math.max(0, missedBudget - 2)
+                if (missedBudget >= 9) {
+                    inFrame = running = false
+                    onUnavailable()
+                    return
+                }
+            }
             if (gap > 0 && gap < 100) {
                 gaps[gapI] = gap
                 gapI = (gapI + 1) % gaps.length
@@ -1509,7 +1532,11 @@ export default function GlyphMeadow({
             }
             // Pace by vsync count: every frame at 60 Hz, every other at 120 Hz.
             const period = gapN >= 5 ? median(gaps, gapSort, gapN) : 16.7
-            const every = Math.max(1, Math.floor(16.7 / period + 0.1))
+            // Keep ambient wind at 30 fps. Give input and the entrance the
+            // full refresh budget so the rest of the page can use idle frames.
+            const calm = settingsRef.current.valley && !ptrMoved && !rings.length &&
+                entT() > 1.8 && liveAmt < .01
+            const every = Math.max(1, Math.round((calm ? 33.3 : 16.7) / period))
             tick++
             if (tick % every !== 0 && !dirty) {
                 inFrame = false
@@ -1730,6 +1757,10 @@ export default function GlyphMeadow({
             g.drawArrays(g.TRIANGLES, 0, 3)
         }
 
+        // Reuse the same WebGL scene while the sky changes time of day.
+        const keys = ["grass", "tips", "flowers", "fireflies", "sky"] as const
+        const palette = keys.map(key => [...rgbOf(settingsRef.current.colors[key])])
+        let lastColorTime = 0
         const draw = () => {
             const g = gl
             if (!g || lost) return
@@ -1748,8 +1779,13 @@ export default function GlyphMeadow({
             const s = settingsRef.current
             const C = s.colors
             const e = entT()
-            const grassRGB = rgbOf(C.grass)
-            const tipsRGB = rgbOf(C.tips)
+            const mix = reduced || !lastColorTime ? 1 : 1 - Math.exp((lastColorTime - clock) * 6)
+            lastColorTime = clock
+            for (let i = 0; i < keys.length; i++) {
+                const target = rgbOf(C[keys[i]])
+                for (let j = 0; j < 3; j++) palette[i][j] += (target[j] - palette[i][j]) * mix
+            }
+            const [grassRGB, tipsRGB, flowerRGB, flyRGB, sky] = palette
             const skyIn = e >= 1e4 ? 1 : clamp((e - 0.2) / 1.2, 0, 1)
             const minPx = 1.6 / Math.max(1, rows) // sprites keep ≥ ~1.6 scene px
 
@@ -1770,14 +1806,13 @@ export default function GlyphMeadow({
             g.useProgram(moonP.p)
             setCommon(g, moonP.u)
             g.uniform1i(moonP.u.uKind, 2)
-            const sky = rgbOf(C.sky)
             const moonK = 0.55 + 0.45 * skyIn
             g.uniform3f(moonP.u.uCol, (0.55 + 0.45 * sky[0]) * moonK * skyIn, (0.55 + 0.45 * sky[1]) * moonK * skyIn, (0.55 + 0.45 * sky[2]) * moonK * skyIn)
             g.uniform1f(moonP.u.uMinPx, 0)
             // Fixed in the world, up over the far field, beside the centered heading.
             g.uniform3f(moonP.u.uMoon, -0.72 * MOON_DIST, CAM_H + Math.tan((9 * Math.PI) / 180) * MOON_DIST, -MOON_DIST)
             g.bindVertexArray(quadVao)
-            if (skyIn > 0) g.drawArrays(g.TRIANGLES, 0, 6)
+            if (!s.valley && skyIn > 0) g.drawArrays(g.TRIANGLES, 0, 6)
 
             g.useProgram(groundP.p)
             setCommon(g, groundP.u)
@@ -1800,7 +1835,7 @@ export default function GlyphMeadow({
             if (flowerCount && s.field.flowers > 0) {
                 g.useProgram(flowerP.p)
                 setCommon(g, flowerP.u)
-                g.uniform3fv(flowerP.u.uFlower, rgbOf(C.flowers))
+                g.uniform3fv(flowerP.u.uFlower, flowerRGB)
                 g.uniform1f(flowerP.u.uHeightK, heightK)
                 g.uniform1f(flowerP.u.uEnt, ent)
                 g.uniform1f(flowerP.u.uMinPx, minPx)
@@ -1816,7 +1851,7 @@ export default function GlyphMeadow({
             const flies = Math.round((clamp(num(s.field.fireflies, 5), 0, 10) / 10) * MAX_FLIES)
             if (flies > 0) {
                 g.uniform1i(spriteP.u.uKind, 0)
-                g.uniform3fv(spriteP.u.uCol, rgbOf(C.fireflies))
+                g.uniform3fv(spriteP.u.uCol, flyRGB)
                 g.uniform1f(spriteP.u.uFlyAlpha, clamp((e - 1) / 1.5, 0, 1))
                 g.uniform1f(spriteP.u.uPart, 4)
                 g.bindVertexArray(quadVao)
@@ -1908,10 +1943,19 @@ export default function GlyphMeadow({
             g.uniform2f(fu.uRes, Wd, Hd)
             g.uniform2f(fu.uGridPx, cols * cw, rows * ch)
             const glow = clamp(num(s.look.glow, 5), 0, 10) / 5
+            g.uniform1f(fu.uValley, s.valley)
             g.uniform1f(fu.uGlowA, 0.36 * glow)
             g.uniform1f(fu.uGlowB, 0.2 * glow)
             g.uniform1i(fu.uSplit, Math.max(1, Math.round(D * 0.7)))
+            // The panoramic hero masks the sky. Skip its full-resolution shading.
+            if (s.valley) {
+                g.clearColor(0, 0, 0, 0)
+                g.clear(g.COLOR_BUFFER_BIT)
+                g.enable(g.SCISSOR_TEST)
+                g.scissor(0, 0, Wd, Math.ceil(.72 * Hd))
+            }
             g.drawArrays(g.TRIANGLES, 0, 3)
+            if (s.valley) g.disable(g.SCISSOR_TEST)
             g.bindVertexArray(null)
             g.activeTexture(g.TEXTURE0)
         }

@@ -11,7 +11,6 @@ export function SproutAICompanion() {
     window.dispatchEvent(new CustomEvent("sprout-chat-visibility", { detail: isOpen }));
   }, [isOpen]);
 
-  // Global keyboard shortcut (⌘/ or Ctrl+/) leaving ⌘K for Quick Command Palette
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (document.querySelector("dialog[open]")) return;

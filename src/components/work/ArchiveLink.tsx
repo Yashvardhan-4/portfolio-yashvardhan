@@ -13,7 +13,7 @@ const label = "View all projects";
 
 export function ArchiveLink({ isLight }: { isLight: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const nearby = useInView(ref, { once: true, margin: "250px" });
+  const nearby = useInView(ref, { margin: "24px" });
   const enabled = useMaterialMotion();
   const fallback = (
     <Link

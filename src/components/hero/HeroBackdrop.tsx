@@ -1,55 +1,56 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useCallback, useEffect, useState } from "react";
+import { useTheme } from "@/context/ThemeContext";
+import { useMaterialMotion } from "../originkit/useMaterialMotion";
+import { MeadowBreeze } from "./MeadowBreeze";
 
 const GlyphMeadow = dynamic(() => import("@/components/originkit/ui/glyph-meadow"), { ssr: false });
-const CloudSky = dynamic(() => import("@/components/originkit/ui/cloud-sky"), { ssr: false });
-const fit = { minHeight: 0, minWidth: 0 };
 
-export function HeroBackdrop({ light, enabled }: { light: boolean; enabled: boolean }) {
+export function HeroBackdrop({ enabled }: { enabled: boolean }) {
+  const motion = useMaterialMotion();
+  const { theme } = useTheme();
+  const [lightweight, setLightweight] = useState(false);
+  const [signed, setSigned] = useState(false);
+  // Keep shader compilation out of the pen strokes, including on intro replay.
+  useEffect(() => {
+    if (!enabled) {
+      setSigned(false);
+      return;
+    }
+    const id = window.setTimeout(() => setSigned(true), 1950);
+    return () => window.clearTimeout(id);
+  }, [enabled]);
+  const simplify = useCallback(() => setLightweight(true), []);
   return (
-    <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
-      {light && (
-        <div className="absolute inset-0 bg-gradient-to-b from-[#a8d8ed] to-[#f4eee5]">
-          {enabled && (
-            <CloudSky
-              style={fit}
-              background="#76bde7"
-              baseColor="#e7f0ef"
-              density={95}
-              size={130}
-              speed={27}
-              clouds={{ softness: 155, cirrus: 45, shadow: 56 }}
-              pointer={{ wind: 68, parallax: 48, damping: 36 }}
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#f7f3ecca] via-[#f7f3ec60] to-transparent" />
-        </div>
-      )}
-      <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--bg)_3%,transparent_45%)]" />
-      {enabled && (
-        <div className="absolute inset-0 pointer-events-auto"
-          style={{
-            // Keep the foreground type and portrait clear as the taller blades sway.
-            maskImage: [
-              "radial-gradient(ellipse 35% 41% at 21% 44%, transparent 58%, #0002 72%, black)",
-              "radial-gradient(ellipse 22% 40% at 77% 40%, #0003 40%, black)",
-              "linear-gradient(transparent 5%, #0009 38%, black 65%, black 93%, transparent)",
-            ].join(","),
-            maskComposite: "intersect",
-            filter: light ? "invert(1) hue-rotate(180deg) saturate(1.65) contrast(1.15)" : undefined,
-          }}>
-          <GlyphMeadow background="transparent" glyphSize={9} scale={70} wind={4}
-            placement={{ y: 22, angle: 2 }} field={{ blades: 4, height: 6.5, flowers: 3, fireflies: 6 }}
-            brushTarget="#hero"
-            interaction={{ brush: true, reach: 3, strength: 0.35, tap: true, brushFloor: 0.76 }}
-            colors={light
-              ? { grass: "#33e293", tips: "#7fef94", flowers: "#ffa77b", fireflies: "#fabe83", sky: "#54867a" }
-              : { grass: "#a065ff", tips: "#ddb3ff", flowers: "#ffafe3", fireflies: "#fbe0ff", sky: "#ac89ff" }}
-            look={{ glow: light ? 3 : 5, shimmer: 3, stars: 4 }} advanced={{ maxDpr: 1 }}
-            entrance={{ animate: true, duration: 1.65, delay: 0 }} />
-        </div>
-      )}
+    <div className="vista" aria-hidden>
+      <div className="sky-night" />
+      <div className="sky-day" />
+      <div className="kites">
+        {[0,1,2,3,4].map(i=><svg viewBox="0 0 60 24" key={i}>
+          <path d="M0 2Q21 3 31 14Q44 2 60 3Q42 6 31 20Q25 10 0 2" />
+        </svg>)}
+      </div>
+      <div className="field">
+        {motion && enabled && signed && (lightweight ? <MeadowBreeze /> :
+          <GlyphMeadow background="transparent" glyphSize={12} scale={72} wind={3.2}
+            placement={{ y: 41 }} field={{ blades: 3, height: 6, flowers: 3, fireflies: 6 }}
+            brushTarget="#hero" valley={.55} onUnavailable={simplify}
+            interaction={{ brush: true, reach: 3, strength: .35, tap: true, brushFloor: .84 }}
+            colors={theme === "light"
+              ? { grass: "#e3f7a0", tips: "#fff3ae", flowers: "#fff5c2", fireflies: "#fffbc5", sky: "#367e71" }
+              : { grass: "#8f86f4", tips: "#ebc5fc", flowers: "#ffb8e0", fireflies: "#ffdf82", sky: "#9180cc" }}
+            look={{ glow: 3, shimmer: 2, stars: 0 }} advanced={{ maxDpr: .85 }}
+            entrance={{ animate: true, duration: 1.35, delay: 0 }} />
+        )}
+      </div>
+      <div className="pollen">
+        {Array.from({ length: 32 }, (_, i) => (
+          <i key={i} style={{left: ((i*31.47)%100)+"%",bottom:(4+(i*13.81)%29)+"%",
+            animationDelay: (-i*.68)+"s",animationDuration: (6+i%6)+"s"}} />
+        ))}
+      </div>
     </div>
   );
 }

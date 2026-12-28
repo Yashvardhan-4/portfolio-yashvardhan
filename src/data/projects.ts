@@ -400,6 +400,13 @@ export const featuredSelection = [
     summary: "I trained a model to read ECG traces alongside heart sounds, then compressed it to 448 KB for devices with limited memory.",
     tint: "#da836c",
   },
+  {
+    slug: "turboidm",
+    kind: "Desktop app",
+    caption: "Multi-stream downloader",
+    summary: "I built a cross-platform desktop download manager that splits throttled transfers across 32 HTTP Range streams and writes directly to pre-allocated byte offsets with zero merge wait.",
+    tint: "#e68646",
+  },
 ] as const;
 
 const featured = featuredSelection.map(item => {
