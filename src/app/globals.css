@@ -119,6 +119,20 @@ body {
   transition: background-color 300ms ease, color 300ms ease;
 }
 
+/* Hide native browser scrollbar while preserving full scrolling */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 [data-chapter] {
   scroll-margin-top: 96px;
   outline: none;
@@ -301,5 +315,107 @@ html[data-intro="playing"] { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .footer-firefly {
     animation: footer-firefly ease-in-out infinite;
+  }
+}
+
+/* Consistent Hero ambient lighting carried subtly across all sections */
+.ambient-hero-light {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 400ms ease;
+}
+
+.ambient-hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  transition: background 600ms ease, opacity 600ms ease;
+}
+
+/* Dark Mode: Sahyadri Twilight (Moonlit Indigo-Violet + Subtle Rose-Amber Bounce) */
+.ambient-hero-light {
+  mix-blend-mode: screen;
+}
+
+.ambient-hero-orb-a {
+  top: -18vh;
+  right: -14vw;
+  width: min(64vw, 760px);
+  height: min(64vw, 760px);
+  background: radial-gradient(
+    circle at center,
+    rgba(143, 134, 244, 0.17) 0%,
+    rgba(168, 85, 247, 0.07) 36%,
+    transparent 68%
+  );
+}
+
+.ambient-hero-orb-b {
+  bottom: -20vh;
+  left: -14vw;
+  width: min(58vw, 680px);
+  height: min(58vw, 680px);
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 184, 224, 0.09) 0%,
+    rgba(255, 223, 130, 0.04) 38%,
+    transparent 66%
+  );
+}
+
+/* Light Mode: Sahyadri Daylight (Warm Golden-Hour Sunwash + Soft Alpine Sky-Mint Bounce) */
+[data-theme="light"] .ambient-hero-light {
+  mix-blend-mode: normal;
+}
+
+[data-theme="light"] .ambient-hero-orb-a {
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 214, 130, 0.24) 0%,
+    rgba(255, 243, 174, 0.09) 38%,
+    transparent 68%
+  );
+}
+
+[data-theme="light"] .ambient-hero-orb-b {
+  background: radial-gradient(
+    circle at center,
+    rgba(98, 173, 137, 0.14) 0%,
+    rgba(54, 126, 113, 0.05) 38%,
+    transparent 66%
+  );
+}
+
+@keyframes ambient-light-breathe-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(-2.5vw, 3vh, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes ambient-light-breathe-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(2.5vw, -3vh, 0) scale(1.05);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-hero-orb-a {
+    animation: ambient-light-breathe-a 16s ease-in-out infinite;
+  }
+  .ambient-hero-orb-b {
+    animation: ambient-light-breathe-b 19s ease-in-out infinite;
   }
 }
