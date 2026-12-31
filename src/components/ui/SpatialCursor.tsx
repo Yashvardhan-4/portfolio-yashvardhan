@@ -40,8 +40,7 @@ export function SpatialCursor() {
 
     syncEligibility();
 
-    const updateLabelAt = (clientX: number, clientY: number) => {
-      const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+    const updateLabel = (el: Element | null) => {
       setVisible(!el?.closest("[data-native-cursor]"));
       const tagged = el?.closest("[data-cursor-label]") as HTMLElement | null;
       setLabel(tagged ? tagged.getAttribute("data-cursor-label") : null);
@@ -56,7 +55,7 @@ export function SpatialCursor() {
       setEnabled(true);
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      updateLabelAt(e.clientX, e.clientY);
+      updateLabel(e.target instanceof Element ? e.target : null);
     };
 
     const onScroll = () => {
@@ -64,7 +63,7 @@ export function SpatialCursor() {
       const cx = mouseX.get();
       const cy = mouseY.get();
       if (cx >= 0 && cy >= 0) {
-        updateLabelAt(cx, cy);
+        updateLabel(document.elementFromPoint(cx, cy));
       }
     };
 

@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { useEffect, useRef, type CSSProperties, type HTMLAttributes, type RefObject } from 'react';
 import './FluxLines.css';
 
 export type FluxLinesFlow = 'up' | 'down' | 'left' | 'right';
 
 export interface FluxLinesProps extends HTMLAttributes<HTMLDivElement> {
+  /** Optional opaque foreground, sharing the same scroll container. */
+  occluder?: RefObject<HTMLElement>;
   colors?: string[];
   speed?: number;
   scale?: number;
@@ -265,6 +267,7 @@ const FluxLines = ({
   paused = false,
   dpr,
   mixBlendMode,
+  occluder,
   className = '',
   style,
   ...rest
@@ -353,11 +356,14 @@ const FluxLines = ({
     let reveal = settingsRef.current.intro && !reduce ? 0 : 1;
     let raf = 0;
     let last = 0;
-    let visible = true;
+    let visible = false;
+    let painted = false;
+    let ratio = 1;
+    let strips: [number, number, number, number][] = [];
 
     const render = () => {
       const s = settingsRef.current;
-      const ratio = canvas.width / Math.max(1, container.clientWidth);
+      painted = true;
       s.colors.forEach((value, index) => palette.set(parse(value, [1, 1, 1]), index * 3));
       const intro = Math.min(1, reveal);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -387,7 +393,19 @@ const FluxLines = ({
       gl.uniform1f(u.uOpaque, s.transparent ? 0 : 1);
       gl.uniform3fv(u.uBackground, parse(s.backgroundColor, s.lightMode ? [1, 1, 1] : [0.0706, 0.0588, 0.0902]));
       gl.uniform1f(u.uOpacity, s.opacity);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!strips.length) {
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        return;
+      }
+      // Keep the same viewport, noise coordinates and detail everywhere
+      // visible. Only shade the four strips outside the opaque preview.
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.SCISSOR_TEST);
+      for (const [x, y, width, height] of strips) {
+        gl.scissor(x, y, width, height);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      gl.disable(gl.SCISSOR_TEST);
     };
 
     const frame = (now: number) => {
@@ -426,10 +444,27 @@ const FluxLines = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(width * ratio));
-      canvas.height = Math.max(1, Math.round(height * ratio));
-      render();
+      ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(width * ratio));
+      const h = Math.max(1, Math.round(height * ratio));
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      strips = [];
+      const cover = occluder?.current;
+      if (cover && s.transparent) {
+        const box = container.getBoundingClientRect();
+        const rect = cover.getBoundingClientRect();
+        // Leave room for the rounded corners and the pressed state.
+        const pad = 24;
+        const x0 = Math.ceil((rect.left - box.left + pad) * ratio);
+        const x1 = Math.floor((rect.right - box.left - pad) * ratio);
+        const y0 = Math.ceil((box.bottom - rect.bottom + pad) * ratio);
+        const y1 = Math.floor((box.bottom - rect.top - pad) * ratio);
+        if (x0 > 0 && x0 < x1 && x1 < w && y0 > 0 && y0 < y1 && y1 < h) {
+          strips = [[0, 0, w, y0], [0, y1, w, h - y1],
+                    [0, y0, x0, y1 - y0], [x1, y0, w - x1, y1 - y0]];
+        }
+      }
       wake();
     };
 
@@ -444,6 +479,7 @@ const FluxLines = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!visible || document.hidden) return;
       const wasInside = pointer.inside;
       locate(event);
       if (pointer.inside && !wasInside && magnet.active < 0.05) {
@@ -477,11 +513,14 @@ const FluxLines = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    if (occluder?.current) resizeObserver.observe(occluder.current);
     const intersection = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
+      } else {
+        pointer.inside = false;
       }
     });
     intersection.observe(container);
@@ -493,6 +532,13 @@ const FluxLines = ({
     document.addEventListener('visibilitychange', onVisibility);
     resize();
 
+    // Trigger the driver's first draw in spare time, before scrolling to
+    // the pinned preview. The entrance clock still starts on visibility.
+    const warm = typeof window.requestIdleCallback === 'function'
+      ? window.requestIdleCallback(() => {
+          if (!visible && !painted && !document.hidden && canvas.width > 1 &&
+              !document.documentElement.classList.contains('lenis-scrolling')) render();
+        }) : undefined;
     let lastDpr = settingsRef.current.dpr;
     wakeRef.current = () => {
       const s = settingsRef.current;
@@ -501,12 +547,12 @@ const FluxLines = ({
         resize();
         return;
       }
-      if (!raf) render();
       wake();
     };
 
     return () => {
       cancelAnimationFrame(raf);
+      if (warm !== undefined) window.cancelIdleCallback(warm);
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
@@ -521,7 +567,7 @@ const FluxLines = ({
       gl.deleteVertexArray(vao);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [occluder]);
 
   useEffect(() => {
     wakeRef.current?.();

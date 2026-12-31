@@ -22,6 +22,7 @@ export function PaperFlight({ fly }: { fly: boolean }) {
     let frame = 0;
     let left = 0, top = 0, height = 1;
     let lastY = window.scrollY, lastDrop = -1, nextDot = 0;
+    const parallax = hero.querySelectorAll<HTMLElement>(".sky-day, .sky-night, .kites, .horizon-fade, .byline");
     const dots = start.querySelectorAll<HTMLElement>(".plane-trace");
     function travel() {
       frame = 0;
@@ -44,13 +45,16 @@ export function PaperFlight({ fly }: { fly: boolean }) {
         dot.animate([{ opacity: .7 }, { opacity: 0 }], { duration: 380 });
         lastDrop = y;
       }
-      if (y <= height || lastY <= height) hero!.style.setProperty("--travel", String(Math.min(1,y / height)));
+      if (y <= height || lastY <= height) {
+        const progress = String(Math.min(1, y / height));
+        parallax.forEach(node => node.style.setProperty("--travel", progress));
+      }
       lastY = y;
     }
     function measure() {
       if (!media.matches) {
         wing!.style.removeProperty("transform");
-        hero!.style.removeProperty("--travel");
+        parallax.forEach(node => node.style.removeProperty("--travel"));
         stops = [];
         return;
       }
@@ -67,7 +71,7 @@ export function PaperFlight({ fly }: { fly: boolean }) {
       const clear = Math.min(h*.19, 132);
       const base = Math.min(landing-h*.74, honors + about!.offsetHeight*.58);
       // Lift off, skim the mountain ridge, bank into the page margin,
-      // then follow the three project rows to the stamp on the postcard.
+      // then follow the project rows to the stamp on the postcard.
       stops = [
         [0,left,top,0,1],
         [workY*.26,w*.098,h*.38,54,1.5],

@@ -51,6 +51,7 @@ export function HeroBackdrop({ enabled }: { enabled: boolean }) {
             animationDelay: (-i*.68)+"s",animationDuration: (6+i%6)+"s"}} />
         ))}
       </div>
+      <div className="horizon-fade" />
     </div>
   );
 }

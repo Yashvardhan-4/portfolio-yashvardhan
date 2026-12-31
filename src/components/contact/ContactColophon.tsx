@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useInView } from "framer-motion";
 import {
   Github,
   Linkedin,
@@ -36,30 +37,27 @@ const FOOTER_FIREFLIES = Array.from({ length: 18 }, (_, i) => ({
   warm: i % 3 !== 0,
 }));
 
+function PuneClock() {
+  const ref = React.useRef<HTMLTimeElement>(null);
+  const nearby = useInView(ref, { margin: "120px" });
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    if (!nearby) return;
+    const format = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
+    });
+    const update = () => setTime(format.format(new Date()));
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [nearby]);
+  return <time ref={ref} className="text-[var(--fg)] tabular-nums">{time || "--:--:-- --"}</time>;
+}
+
 export function ContactColophon() {
   const footer = React.useRef<HTMLElement>(null);
   const { theme } = useTheme();
   const jump = useChapterJump();
-  const [currentTime, setCurrentTime] = useState("");
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setCurrentTime(
-        now.toLocaleTimeString("en-US", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-        })
-      );
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
   const dockItems: DockActionItem[] = [
     {
       id: "dock-resume",
@@ -131,8 +129,7 @@ export function ContactColophon() {
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
         aria-hidden="true"
       >
-        {theme === "light" ? (
-          <>
+        <div className="footer-horizon day">
             <img
               src="/images/footer-horizon-day.webp"
               alt=""
@@ -146,7 +143,7 @@ export function ContactColophon() {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to bottom, var(--bg) 0%, var(--bg) 12%, color-mix(in srgb, var(--bg) 65%, transparent) 34%, transparent 60%, transparent 88%, color-mix(in srgb, var(--bg) 55%, transparent) 100%)",
+                  "linear-gradient(to bottom, #f5efeb 0%, #f5efeb 12%, #f5efeba6 34%, transparent 60%, transparent 88%, #f5efeb8c 100%)",
               }}
             />
             {/* Gentle drifting golden sunlit pollen motes */}
@@ -166,9 +163,8 @@ export function ContactColophon() {
                 }}
               />
             ))}
-          </>
-        ) : (
-          <>
+        </div>
+        <div className="footer-horizon night">
             <img
               src="/images/footer-horizon-night.webp"
               alt=""
@@ -182,7 +178,7 @@ export function ContactColophon() {
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to bottom, var(--bg) 0%, var(--bg) 10%, color-mix(in srgb, var(--bg) 55%, transparent) 32%, transparent 58%, transparent 86%, color-mix(in srgb, var(--bg) 62%, transparent) 100%)",
+                  "linear-gradient(to bottom, black 0%, black 10%, #0008 32%, transparent 58%, transparent 86%, #0000009e 100%)",
               }}
             />
             {FOOTER_STARS.map((star, idx) => (
@@ -214,8 +210,7 @@ export function ContactColophon() {
                 }}
               />
             ))}
-          </>
-        )}
+        </div>
 
         {/* Closing Editorial Colophon Watermark */}
         <div
@@ -254,9 +249,7 @@ export function ContactColophon() {
             <div className="flex items-center gap-5">
               <div className="flex items-center gap-1.5">
                 <Clock className="h-3 w-3 text-[var(--accent)]" />
-                <span className="text-[var(--fg)] tabular-nums">
-                  {currentTime || "Live IST"}
-                </span>
+                <PuneClock />
                 <span>IST</span>
               </div>
 

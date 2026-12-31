@@ -22,11 +22,21 @@ export function SelectedWork({ items }: { items: FeaturedWork[] }) {
   const { theme } = useTheme();
   const center = useCenterItem();
   const rows = useRef<HTMLDivElement>(null);
-  const inView = useInView(rows, { margin: "100px" });
+  const nearby = useInView(rows, { once: true, margin: "100px" });
+  const [prepared, setPrepared] = useState(false);
+  const preview = useRef<HTMLAnchorElement>(null);
   const motion = useMaterialMotion();
   const images = useRef<(HTMLImageElement | null)[]>([]);
   const [slide, setSlide] = useState({ index: 0, previous: -1, animate: false });
   const current = items[slide.index];
+
+  // Visitors who linger on the landscape can prepare the next effect
+  // after the signature. Fast scrollers use the proximity trigger instead.
+  useEffect(() => {
+    if (!motion || nearby || !matchMedia(desktop).matches) return;
+    const timer = window.setTimeout(() => setPrepared(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, [motion, nearby]);
 
   useEffect(() => {
     const list = rows.current;
@@ -35,15 +45,15 @@ export function SelectedWork({ items }: { items: FeaturedWork[] }) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let target = -1;
+    let top = 0, height = 0;
     let disposed = false;
 
     // Equal-height articles share the same center line as the pinned image.
     // Only measure one element, even during a fast wheel or scrollbar drag.
     function measure() {
       frame = 0;
-      if (!wide.matches || !list) return;
-      const { top, height } = list.getBoundingClientRect();
-      const position = (window.innerHeight / 2 + 32 - top) / height;
+      if (!wide.matches || !height) return;
+      const position = (window.scrollY + window.innerHeight / 2 + 32 - top) / height;
       const next = Math.max(0, Math.min(items.length - 1, Math.floor(position * items.length)));
       if (next === target) return;
       const initial = target === -1;
@@ -64,17 +74,24 @@ export function SelectedWork({ items }: { items: FeaturedWork[] }) {
     const schedule = () => {
       if (!frame && wide.matches) frame = requestAnimationFrame(measure);
     };
-    const observer = new ResizeObserver(schedule);
+    const layout = () => {
+      const rect = list.getBoundingClientRect();
+      top = rect.top + window.scrollY;
+      height = rect.height;
+      schedule();
+    };
+    const observer = new ResizeObserver(layout);
     observer.observe(list);
+    observer.observe(document.body);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    schedule();
+    window.addEventListener("resize", layout);
+    layout();
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", layout);
     };
   }, [items]);
 
@@ -93,14 +110,14 @@ export function SelectedWork({ items }: { items: FeaturedWork[] }) {
           <div className={styles.stage}>
             <div className={styles.frame}>
               <div className={styles.tint} style={{ backgroundColor: current.tint }} />
-              {motion && inView && (
+              {motion && (nearby || prepared) && (
                 <div className={styles.flux} aria-hidden="true">
-                  <FluxLines colors={[current.tint, theme === "light" ? "#366b51" : "#b389ff", current.tint]}
+                  <FluxLines occluder={preview} colors={[current.tint, theme === "light" ? "#366b51" : "#b389ff", current.tint]}
                     lightMode={theme === "light"} speed={0.26} lineWidth={1.35} glow={1.8} shimmer={0.65}
                     flowDirection="right" clickSwirl={false} mouseStrength={0.35} transparent dpr={1} />
                 </div>
               )}
-              <Link href={`/projects/${current.slug}`} className={styles.preview}
+              <Link href={`/projects/${current.slug}`} ref={preview} className={styles.preview}
                 aria-label={`View ${current.title} case study`} data-cursor-label="VIEW CASE">
                 {items.map((item, i) => {
                   const active = slide.index === i;

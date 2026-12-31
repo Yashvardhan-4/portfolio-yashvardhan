@@ -15,7 +15,12 @@ export function MinimalEditorialNav() {
   const { theme, toggleTheme } = useTheme();
   const home = usePathname() === "/";
   useEffect(() => {
-    const sync = () => setScrolled(window.scrollY > 25);
+    let previous: boolean | undefined;
+    const sync = () => {
+      const solid = window.scrollY > 25;
+      if (solid !== previous) setScrolled(solid);
+      previous = solid;
+    };
     sync();
     window.addEventListener("scroll", sync, { passive: true });
     return () => window.removeEventListener("scroll", sync);

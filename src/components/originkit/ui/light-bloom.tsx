@@ -318,9 +318,20 @@ export default function LightBloom(props: Props) {
         let last = performance.now()
         let clock = 0
 
+        const palette = {
+            bg: [...vRef.current.bg],
+            base: [...vRef.current.base],
+            accent: [...vRef.current.accent],
+        }
         const render = (now: number) => {
             if (paused.current) return
-            const dt = Math.min(0.05, (now - last) / 1000)
+            // The slow ambient breathing barely changes between frames.
+            // Keep full resolution and update at display rate while tracking.
+            const pointer = ptrRef.current
+            const tracking = Math.abs(pointer.onTarget - pointer.on) > 0.001 ||
+                (pointer.on > 0.001 && Math.abs(pointer.target - pointer.x) > 0.001)
+            if (!tracking && clock > 0 && now - last < 1000 / 18 - 1) return
+            const dt = Math.min(0.1, (now - last) / 1000)
             last = now
             const v = vRef.current
             // Wrapped on the CPU: an unbounded accumulator eventually costs
@@ -353,9 +364,14 @@ export default function LightBloom(props: Props) {
             gl.uniform1f(u.time, clock)
             gl.uniform1i(u.style, v.style)
             gl.uniform1i(u.direction, v.direction)
-            gl.uniform3f(u.bg, v.bg[0], v.bg[1], v.bg[2])
-            gl.uniform3f(u.base, v.base[0], v.base[1], v.base[2])
-            gl.uniform3f(u.accent, v.accent[0], v.accent[1], v.accent[2])
+            // Interpolate the same WebGL uniforms on reversal, keeping
+            // the clock and pointer response intact throughout.
+            const mix = 1 - Math.exp(-dt * 9)
+            for (const key of ["bg", "base", "accent"] as const) {
+                const color = palette[key]
+                for (let i = 0; i < 3; i++) color[i] += (v[key][i] - color[i]) * mix
+                gl.uniform3f(u[key], color[0], color[1], color[2])
+            }
             gl.uniform1f(u.rise, v.rise)
             gl.uniform1f(u.spread, v.spread)
             gl.uniform1f(u.originX, originX)

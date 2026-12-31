@@ -7,7 +7,7 @@ import { MinimalEditorialNav } from "@/components/navigation/MinimalEditorialNav
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col transition-colors duration-300">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col">
       <div className="ambient-hero-light" aria-hidden="true">
         <div className="ambient-hero-orb ambient-hero-orb-a" />
         <div className="ambient-hero-orb ambient-hero-orb-b" />

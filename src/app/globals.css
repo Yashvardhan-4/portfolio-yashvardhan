@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -107,7 +105,6 @@ html {
   scroll-behavior: auto;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 300ms ease, color 300ms ease;
 }
 
 body {
@@ -116,7 +113,6 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   position: relative;
-  transition: background-color 300ms ease, color 300ms ease;
 }
 
 /* Hide native browser scrollbar while preserving full scrolling */
@@ -318,33 +314,31 @@ html[data-intro="playing"] { overflow: hidden; }
   }
 }
 
-/* Consistent Hero ambient lighting carried subtly across all sections */
-.ambient-hero-light {
+/* Keep the two pools of light on independent layers. A full-window
+   blend forced the browser to composite the whole scene on every frame. */
+.ambient-hero-light { display: contents; }
+.ambient-hero-orb {
   position: fixed;
-  inset: 0;
   z-index: 25;
   pointer-events: none;
-  overflow: hidden;
-  transition: opacity 400ms ease;
+  border-radius: 50%;
 }
-
-.ambient-hero-orb {
+.ambient-hero-orb::before, .ambient-hero-orb::after {
+  content: "";
   position: absolute;
-  border-radius: 9999px;
-  will-change: transform, opacity;
-  transition: background 600ms ease, opacity 600ms ease;
+  inset: 0;
+  transition: opacity 480ms ease;
 }
-
-/* Dark Mode: Sahyadri Twilight (Moonlit Indigo-Violet + Subtle Rose-Amber Bounce) */
-.ambient-hero-light {
-  mix-blend-mode: screen;
-}
+.ambient-hero-orb::after, [data-theme="light"] .ambient-hero-orb::before { opacity: 0; }
+[data-theme="light"] .ambient-hero-orb::after { opacity: 1; }
 
 .ambient-hero-orb-a {
   top: -18vh;
   right: -14vw;
   width: min(64vw, 760px);
   height: min(64vw, 760px);
+}
+.ambient-hero-orb-a::before {
   background: radial-gradient(
     circle at center,
     rgba(143, 134, 244, 0.17) 0%,
@@ -358,6 +352,8 @@ html[data-intro="playing"] { overflow: hidden; }
   left: -14vw;
   width: min(58vw, 680px);
   height: min(58vw, 680px);
+}
+.ambient-hero-orb-b::before {
   background: radial-gradient(
     circle at center,
     rgba(255, 184, 224, 0.09) 0%,
@@ -367,11 +363,7 @@ html[data-intro="playing"] { overflow: hidden; }
 }
 
 /* Light Mode: Sahyadri Daylight (Warm Golden-Hour Sunwash + Soft Alpine Sky-Mint Bounce) */
-[data-theme="light"] .ambient-hero-light {
-  mix-blend-mode: normal;
-}
-
-[data-theme="light"] .ambient-hero-orb-a {
+.ambient-hero-orb-a::after {
   background: radial-gradient(
     circle at center,
     rgba(255, 214, 130, 0.24) 0%,
@@ -380,7 +372,7 @@ html[data-intro="playing"] { overflow: hidden; }
   );
 }
 
-[data-theme="light"] .ambient-hero-orb-b {
+.ambient-hero-orb-b::after {
   background: radial-gradient(
     circle at center,
     rgba(98, 173, 137, 0.14) 0%,
@@ -411,11 +403,37 @@ html[data-intro="playing"] { overflow: hidden; }
   }
 }
 
+/* The soft gradients travel under a pixel per step. Hold their exact
+   position during scrolling and let the foreground move at display rate. */
 @media (prefers-reduced-motion: no-preference) {
+  .lenis-scrolling .ambient-hero-orb { animation-play-state: paused; }
   .ambient-hero-orb-a {
-    animation: ambient-light-breathe-a 16s ease-in-out infinite;
+    animation: ambient-light-breathe-a 16s steps(72, end) infinite;
   }
   .ambient-hero-orb-b {
-    animation: ambient-light-breathe-b 19s ease-in-out infinite;
+    animation: ambient-light-breathe-b 19s steps(84, end) infinite;
   }
 }
+
+
+/* Paint the correct palette immediately in hidden chapters. Don't start
+   transitions or keep fireflies, pollen and birds moving offscreen. */
+[data-chapter][data-offscreen],
+[data-chapter][data-offscreen] * {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+[data-offscreen] :is(.pollen i, .kites, .kites svg, .footer-firefly, .animate-pulse) {
+  animation-play-state: paused !important;
+}
+
+.footer-horizon {
+  position: absolute;
+  inset: 0;
+  transition: opacity 520ms ease;
+}
+.footer-horizon.day, [data-theme="light"] .footer-horizon.night { opacity: 0; }
+[data-theme="light"] .footer-horizon.day { opacity: 1; }
+.footer-horizon.day .footer-firefly,
+[data-theme="light"] .footer-horizon.night .footer-firefly { animation-play-state: paused; }
+[data-theme="light"] .footer-horizon.day .footer-firefly { animation-play-state: running; }
